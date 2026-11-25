@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project
 
-Beekeeping records system: a Django 5.2 + PostgreSQL 16 web app for managing apiaries, colonies, inspections, diary reminders, and varroa treatments. Deployed via Docker Compose.
+Beekeeping records system: a Django & PostgreSQL 16 web app for managing apiaries, colonies, inspections, diary reminders, and varroa treatments. Deployed via Docker Compose.
 
 ## Common commands
 
