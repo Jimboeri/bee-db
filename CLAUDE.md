@@ -44,7 +44,7 @@ Use Nextcloud Deck as the source of truth.
 When starting work:
 
 - Select the top suitable card from Faults if one exists
-- If not select the top suitable card from Ready.
+- If not select the top suitable card from To do.
 - Move it to Doing.
 - Add a brief implementation note to the card.
 

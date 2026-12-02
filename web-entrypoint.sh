@@ -1,6 +1,9 @@
 #!/usr/bin/env sh
 set -eu
 
+echo "Applying migrations..."
+python manage.py migrate --noinput
+
 if [ "${DJANGO_DEBUG:-}" = "True" ] || [ "${DJANGO_DEBUG:-}" = "true" ]; then
     echo "DEBUG mode: starting Django development server..."
     exec python manage.py runserver 0.0.0.0:8005

@@ -528,6 +528,34 @@ def inspectDetail(request, ins_ref):
 
 
 @login_required
+def inspectPhotoAdd(request, ins_ref):
+    ins = get_object_or_404(Inspection, pk=ins_ref)
+    if ins.colony.apiary.beek != request.user:
+        return render(request, "beedb/not_authorised.html")
+
+    if request.method == "POST":
+        pf = forms.PhotoForm2(request.POST, request.FILES)
+
+        if pf.is_valid():
+            # Link all levels so the photo also shows on the colony/apiary pages,
+            # matching apPhotoAdd/colPhotoAdd.
+            obj = Picture.objects.create(title=pf.cleaned_data.get("title"))
+            obj.beek = ins.colony.apiary.beek
+            obj.apiary = ins.colony.apiary
+            obj.colony = ins.colony
+            obj.inspection = ins
+            obj.img = pf.cleaned_data.get("img")  # type: ignore
+            obj.save()
+
+            return HttpResponseRedirect(reverse("beedb:inspectDetail", args=[ins.id]))  # type: ignore
+    else:
+        pf = forms.PhotoForm2()
+
+    context = {"form": pf, "ins": ins}
+    return render(request, "beedb/inspectPhotoAdd.html", context)
+
+
+@login_required
 def inspectMod(request, ins_ref):
     ins = get_object_or_404(Inspection, pk=ins_ref)
     if ins.colony.apiary.beek != request.user:
