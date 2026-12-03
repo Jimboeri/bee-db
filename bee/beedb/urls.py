@@ -47,6 +47,7 @@ urlpatterns = [
         views.inspectPhotoAdd,
         name="inspectPhotoAdd",
     ),
+    path("picture/edit/<int:pic_ref>/", views.photoEdit, name="photoEdit"),
     path("diary/<int:diary_ref>/", views.diaryDetail, name="diaryDetail"),
     path("diary/modify/<int:diary_ref>/", views.diaryMod, name="diaryMod"),
     path(

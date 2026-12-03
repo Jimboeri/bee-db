@@ -113,10 +113,19 @@ Colony Details
           <tr class="d-flex">
             <td><a href="{% url 'beedb:inspectDetail' ins.id %}{{usrInfo.getParams}}" class="text-warning">{{ins.dt|date:"D d/m/Y"}}</a></td>
             <td>{{ ins.notes }}</td>
+            <td class="col-thumb-cell text-right ml-auto">
+              {% if ins.thumb %}
+                <a href="{% url 'beedb:inspectDetail' ins.id %}{{usrInfo.getParams}}">
+                  <img class="col-thumb" width="60" height="60" style="width:60px;height:60px;max-width:none;object-fit:cover;" src="{{ ins.thumb.img.url }}" alt="{{ ins.thumb.title }}" title="{{ ins.thumb.title }}">
+                </a>
+              {% endif %}
+            </td>
           </tr>
         {% endfor %}
       </table>
     </div>
+
+    <a href="{% url 'beedb:apDetail' col.apiary.id %}{{usrInfo.getParams}}" class="btn btn-warning" role="button">Return to Apiary</a>
 
     {% if pastTreatments %}
     <div id="col_treatments" class="bd_content_block">
@@ -132,17 +141,17 @@ Colony Details
     </div>
     {% endif %}
 
-    {% if col.picture_set.all %}
-    <div>
-      {% for picture in col.picture_set.all %}
+    {% if colPics %}
+    <div id="col_pictures">
+      {% for picture in colPics %}
         <div class="responsive">
           <div class="gallery">
-            {% if picture.width_field < 600 %}
-              <img src="{{ picture.img.url}}" alt="{{ picture.title }}" width="{{picture.width_field}}" height="auto">
-            {% else %}
-              <img src="{{ picture.img.url}}" alt="{{ picture.title }}" width="600" height="auto">
-            {% endif %}
-            <div class="desc">{{picture.title}}</div>
+            <img src="{{ picture.img.url }}" alt="{{ picture.title }}">
+            <div class="desc">{{picture.title}}
+              {% if usrInfo.isOwner %}
+                <a href="{% url 'beedb:photoEdit' picture.id %}?next={% url 'beedb:colDetail' col.id %}">Edit</a>
+              {% endif %}
+            </div>
           </div>
         </div>
       {% endfor %}

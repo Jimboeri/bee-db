@@ -104,6 +104,18 @@
     clear: both;
   }
 
+  /* colony thumbnail on the apiary page */
+  td.col-thumb-cell {
+    width: 72px;
+  }
+
+  img.col-thumb {
+    width: 60px;
+    height: 60px;
+    object-fit: cover;
+    border-radius: 4px;
+  }
+
   /* end of gallery elements */
    
   .active, .bd_collapsible:hover {

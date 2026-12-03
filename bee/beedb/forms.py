@@ -81,6 +81,18 @@ class PhotoForm2(forms.Form):
     img = forms.ImageField()
 
 
+class PhotoEditForm(forms.Form):
+    """Edit a picture's title and optionally replace its file."""
+
+    title = forms.CharField(max_length=100)
+    img = forms.ImageField(
+        required=False,
+        label="Replace image",
+        help_text="Leave empty to keep the current image.",
+        widget=forms.FileInput,
+    )
+
+
 class ColonyModelForm(forms.ModelForm):
     class Meta:
         model = models.Colony
