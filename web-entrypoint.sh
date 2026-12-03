@@ -1,6 +1,11 @@
 #!/usr/bin/env sh
 set -eu
 
+# A command was given (e.g. `docker compose run web python manage.py test`): run it.
+if [ "$#" -gt 0 ]; then
+    exec "$@"
+fi
+
 echo "Applying migrations..."
 python manage.py migrate --noinput
 
