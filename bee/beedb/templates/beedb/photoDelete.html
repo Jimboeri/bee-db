@@ -1,0 +1,32 @@
+{% extends "beedb/webbase.html" %}
+
+{% block title %}
+Delete Photo
+{% endblock %}
+
+{% block web-body %}
+<div class="beedb_background">
+  <div id="photo-header"><h3>Delete photo</h3></div>
+    <div id="photo_detail" class="bd_content_block">
+      <div id="photo-delete_table">
+        <img src="{{ pic.img.url }}" alt="{{ pic.title }}" width="300" height="auto">
+        <form action="{% url 'beedb:photoDelete' pic.id %}" method="POST">
+          {% csrf_token %}
+          <input type="hidden" name="next" value="{{ next }}">
+          <table>
+            <tr><th>Title : </th><th>{{ pic.title }}</th></tr>
+            {% if pic.apiary %}<tr><th>Apiary : </th><th>{{ pic.apiary.apiaryID }}</th></tr>{% endif %}
+            {% if pic.colony %}<tr><th>Colony : </th><th>{{ pic.colony.colonyID }}</th></tr>{% endif %}
+            {% if pic.inspection %}<tr><th>Inspection : </th><th>{{ pic.inspection.dt }}</th></tr>{% endif %}
+          </table>
+          <p>This permanently deletes the photo and its image file.</p>
+        <input type="submit" value="Confirm deletion">
+        <span id="photo_cancel_button" class="cancel_button">
+          <a href="{{ next }}" class="btn btn-link btn-outline-warning" role="button">Cancel</a>
+        </span>
+      </form>
+    </div>
+  </div>
+
+</div>
+{% endblock %}

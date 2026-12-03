@@ -535,6 +535,7 @@ def inspectDetail(request, ins_ref):
         return render(request, "beedb/not_authorised.html")
     context = {"ins": ins, "currUser": request.user}
     context["usrInfo"] = usrInfo
+    context["insPics"] = ins.picture_set.all()  # type: ignore
     return render(request, "beedb/inspectDetail.html", context)
 
 
@@ -577,6 +578,16 @@ def _photoParentUrl(pic):
     return reverse("beedb:index")
 
 
+def _photoNextUrl(request, pic):
+    """Where to go after editing/deleting: a safe ?next=, else the parent page."""
+    nextUrl = request.POST.get("next") or request.GET.get("next") or ""
+    if url_has_allowed_host_and_scheme(
+        nextUrl, allowed_hosts={request.get_host()}, require_https=request.is_secure()
+    ):
+        return nextUrl
+    return _photoParentUrl(pic)
+
+
 @login_required
 def photoEdit(request, pic_ref):
     """Let the owner change a picture's title and optionally replace its file."""
@@ -585,11 +596,7 @@ def photoEdit(request, pic_ref):
     if pic.beek != request.user:
         return render(request, "beedb/not_authorised.html")
 
-    nextUrl = request.POST.get("next") or request.GET.get("next") or ""
-    if not url_has_allowed_host_and_scheme(
-        nextUrl, allowed_hosts={request.get_host()}, require_https=request.is_secure()
-    ):
-        nextUrl = _photoParentUrl(pic)
+    nextUrl = _photoNextUrl(request, pic)
 
     if request.method == "POST":
         pf = forms.PhotoEditForm(request.POST, request.FILES)
@@ -615,6 +622,23 @@ def photoEdit(request, pic_ref):
 
     context = {"form": pf, "pic": pic, "next": nextUrl}
     return render(request, "beedb/photoEdit.html", context)
+
+
+@login_required
+def photoDelete(request, pic_ref):
+    """Confirm (GET) then delete (POST) a picture; the file goes via a signal."""
+    pic = get_object_or_404(Picture, pk=pic_ref)
+    # Owner only: a superuser viewing another beek (?beek=) must not delete.
+    if pic.beek != request.user:
+        return render(request, "beedb/not_authorised.html")
+
+    nextUrl = _photoNextUrl(request, pic)
+    if request.method == "POST":
+        pic.delete()
+        return HttpResponseRedirect(nextUrl)
+
+    context = {"pic": pic, "next": nextUrl}
+    return render(request, "beedb/photoDelete.html", context)
 
 
 @login_required
@@ -730,10 +754,10 @@ def inspectDel(request, ins_ref):
         return render(request, "beedb/not_authorised.html")
     col = ins.colony
     if request.method == "POST":
-        ins.delete()
+        ins.delete()  # also deletes its pictures (CASCADE) and their files
         return HttpResponseRedirect(reverse("beedb:colDetail", args=[col.id]))  # type: ignore
     else:
-        context = {"ins": ins}
+        context = {"ins": ins, "photoCount": ins.picture_set.count()}  # type: ignore
     return render(request, "beedb/inspectDelete.html", context)
 
 
