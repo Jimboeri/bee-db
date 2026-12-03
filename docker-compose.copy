@@ -55,7 +55,7 @@ services:
     build:
       context: .
       dockerfile: script-dockerfile
-    command: python background.py
+    command: python beedb/background.py
     volumes:
       - .:/code
     #restart: always
