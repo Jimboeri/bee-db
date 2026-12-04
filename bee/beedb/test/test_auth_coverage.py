@@ -34,9 +34,6 @@ PUBLIC_ROUTES = {
 # Staff-only pages: a normal user is turned away (staff access: card 589).
 STAFF_ROUTES = {"adminMenu", "admBeekeepers"}
 
-# Action links that change data and redirect rather than showing a page.
-ACTION_ROUTES = {"colDiaryComplete"}
-
 # GET-only API endpoints answer other methods with 405 instead of redirecting.
 API_PREFIX = "api-"
 
@@ -150,15 +147,9 @@ class AuthCoverageTests(TestCase):
         self.assertTrue(models.Picture.objects.filter(id=self.pic.id).exists())
         self.assertTrue(models.Inspection.objects.filter(id=self.ins.id).exists())
 
-    def test_anonymous_action_link_changes_nothing(self):
-        url = self._url("colDiaryComplete", ["diary_ref", "col_ref"])
-        self._assertSentToLogin(self.client.get(url))
-        self.diary.refresh_from_db()
-        self.assertFalse(self.diary.completed)
-
     def test_owner_can_open_their_pages(self):
         self.client.force_login(self.owner)
-        skip = PUBLIC_ROUTES | STAFF_ROUTES | ACTION_ROUTES
+        skip = PUBLIC_ROUTES | STAFF_ROUTES
         for name, params in _beedbRoutes():
             if name in skip:
                 continue
@@ -166,12 +157,6 @@ class AuthCoverageTests(TestCase):
                 url = self._url(name, params) + QUERY.get(name, "")
                 resp = self.client.get(url)
                 self.assertEqual(resp.status_code, 200)
-
-    def test_owner_action_link_works(self):
-        self.client.force_login(self.owner)
-        resp = self.client.get(self._url("colDiaryComplete", ["diary_ref", "col_ref"]))
-        self.assertEqual(resp.status_code, 302)
-        self.assertNotIn("login", resp.url)
 
     def test_normal_user_turned_away_from_staff_pages(self):
         self.client.force_login(self.owner)
