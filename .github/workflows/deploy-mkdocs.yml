@@ -1,7 +1,7 @@
 name: Deploy MkDocs
 on:
   push:
-    # branches: [ main ]
+    branches: [ master ]  # only publish docs from the default branch
   workflow_dispatch:
 permissions:
   contents: read
