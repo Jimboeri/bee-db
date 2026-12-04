@@ -2,6 +2,7 @@ import datetime
 import logging
 
 from django.contrib.auth.models import User  # type: ignore
+from django.core.exceptions import ValidationError  # type: ignore
 from django.db import models, transaction  # type: ignore
 from django.db.models.signals import post_delete, post_save  # type: ignore
 from django.dispatch import receiver  # type: ignore
@@ -594,9 +595,39 @@ def user_directory(instance, filename):
     return f"images/{filename}"
 
 
+# Upload limits for pictures (card 741, agreed with Jim 2026-12-05).
+PICTURE_MAX_BYTES = 10 * 1024 * 1024
+PICTURE_FORMATS = {"JPEG": "JPEG", "PNG": "PNG", "WEBP": "WebP", "GIF": "GIF"}
+
+
+def validate_picture_file(f):
+    """Reject picture uploads that are too big or not an accepted image format.
+
+    Used on Picture.img (admin) and the upload/replace forms.
+    """
+    size = getattr(f, "size", None)
+    if size is not None and size > PICTURE_MAX_BYTES:
+        raise ValidationError(
+            f"Photos must be {PICTURE_MAX_BYTES // (1024 * 1024)} MB or smaller "
+            f"(this one is {size / (1024 * 1024):.1f} MB).",
+            code="picture_too_large",
+        )
+    # ImageField attaches the opened PIL image to new uploads; stored files
+    # already in the database were checked when they were uploaded.
+    image = getattr(f, "image", None)
+    fmt = getattr(image, "format", None)
+    if image is not None and fmt not in PICTURE_FORMATS:
+        raise ValidationError(
+            f"Only {', '.join(PICTURE_FORMATS.values())} photos are accepted.",
+            code="picture_bad_format",
+        )
+
+
 class Picture(models.Model):
     title = models.CharField(max_length=100)
-    img = models.ImageField(upload_to=user_directory)
+    img = models.ImageField(
+        upload_to=user_directory, validators=[validate_picture_file]
+    )
     beek = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True)
     # Deleting an apiary, colony or inspection deletes its pictures too
     # (decided on card 740); deletePictureFile then removes the files.
@@ -608,10 +639,41 @@ class Picture(models.Model):
     uploadDt = models.DateTimeField(default=timezone.now)
 
     class Meta:
-        ordering = ["-uploadDt"]
+        # -id breaks ties between pictures uploaded at the same moment.
+        ordering = ["-uploadDt", "-id"]
+        constraints = [
+            # A picture is always linked to at least one apiary/colony/inspection.
+            models.CheckConstraint(
+                condition=models.Q(apiary__isnull=False)
+                | models.Q(colony__isnull=False)
+                | models.Q(inspection__isnull=False),
+                name="picture_has_target",
+            ),
+        ]
 
     def __str__(self):
         return f"Title: {self.title}, uploaded {self.uploadDt}"
+
+    def clean(self):
+        """Pictures link at every level, so the links must agree with each other.
+
+        e.g. an inspection photo has inspection, its colony and that colony's
+        apiary set. Runs in Django admin and anywhere full_clean() is called.
+        """
+        super().clean()
+        if not (self.apiary_id or self.colony_id or self.inspection_id):
+            raise ValidationError(
+                "A photo must belong to an apiary, colony or inspection."
+            )
+        errors = {}
+        if self.inspection_id and self.inspection.colony_id != self.colony_id:
+            errors["colony"] = "Must be the inspection's colony."
+        if self.colony_id and self.colony.apiary_id != self.apiary_id:
+            errors["apiary"] = "Must be the colony's apiary."
+        if self.apiary_id and self.apiary.beek_id != self.beek_id:
+            errors["beek"] = "Must be the apiary's beekeeper."
+        if errors:
+            raise ValidationError(errors)
 
 
 @receiver(post_delete, sender=Picture)

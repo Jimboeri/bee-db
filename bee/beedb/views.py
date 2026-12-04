@@ -207,7 +207,7 @@ def apPhotoAdd(request, ap_ref):
         if pf.is_valid():
             title = pf.cleaned_data.get("title")
             img = pf.cleaned_data.get("img")
-            obj = Picture.objects.create(title=title)
+            obj = Picture(title=title)  # saved once, below, with its targets
             obj.beek = ap.beek
             obj.apiary = ap
             obj.img = img  # type: ignore
@@ -407,7 +407,7 @@ def colPhotoAdd(request, col_ref):
         if pf.is_valid():
             title = pf.cleaned_data.get("title")
             img = pf.cleaned_data.get("img")
-            obj = Picture.objects.create(title=title)
+            obj = Picture(title=title)  # saved once, below, with its targets
             obj.beek = col.apiary.beek
             obj.apiary = col.apiary
             obj.colony = col
@@ -551,7 +551,7 @@ def inspectPhotoAdd(request, ins_ref):
         if pf.is_valid():
             # Link all levels so the photo also shows on the colony/apiary pages,
             # matching apPhotoAdd/colPhotoAdd.
-            obj = Picture.objects.create(title=pf.cleaned_data.get("title"))
+            obj = Picture(title=pf.cleaned_data.get("title"))  # saved once, below
             obj.beek = ins.colony.apiary.beek
             obj.apiary = ins.colony.apiary
             obj.colony = ins.colony

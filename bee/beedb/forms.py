@@ -78,7 +78,10 @@ class PhotoForm(forms.ModelForm):
 
 class PhotoForm2(forms.Form):
     title = forms.CharField(max_length=100)
-    img = forms.ImageField()
+    img = forms.ImageField(
+        validators=[models.validate_picture_file],
+        help_text="JPEG, PNG, WebP or GIF, up to 10 MB.",
+    )
 
 
 class PhotoEditForm(forms.Form):
@@ -88,8 +91,9 @@ class PhotoEditForm(forms.Form):
     img = forms.ImageField(
         required=False,
         label="Replace image",
-        help_text="Leave empty to keep the current image.",
+        help_text="Leave empty to keep the current image. JPEG, PNG, WebP or GIF, up to 10 MB.",
         widget=forms.FileInput,
+        validators=[models.validate_picture_file],
     )
 
 

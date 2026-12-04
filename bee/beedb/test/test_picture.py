@@ -55,6 +55,9 @@ class PictureCharacterisationTests(TestCase):
 
     def _make_picture(self, **kwargs):
         defaults = {"title": "Test pic", "img": _fake_image()}
+        # Card 741: a saved picture needs at least one target (DB constraint).
+        if not {"apiary", "colony", "inspection"} & kwargs.keys():
+            defaults["apiary"] = self.apiary
         defaults.update(kwargs)
         return models.Picture.objects.create(**defaults)
 
@@ -105,8 +108,8 @@ class PictureCharacterisationTests(TestCase):
         self.assertIsNone(p.beek)
 
     def test_apiary_defaults_to_none(self):
-        p = self._make_picture()
-        p.refresh_from_db()
+        # Unsaved: a saved picture must have a target (see picture_has_target).
+        p = models.Picture(title="Test pic")
         self.assertIsNone(p.apiary)
 
     def test_colony_defaults_to_none(self):
