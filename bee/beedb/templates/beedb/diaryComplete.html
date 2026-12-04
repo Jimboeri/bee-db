@@ -1,0 +1,28 @@
+{% extends "beedb/webbase.html" %}
+
+{% block title %}
+Complete reminder
+{% endblock %}
+
+{% block web-body %}
+<div class="beedb_background">
+  <div id="diary-header"><h3>Mark reminder completed</h3></div>
+    <div id="diary_detail" class="content_block">
+      <div id="diary_det_table">
+        <form action="{% url 'beedb:colDiaryComplete' diary.id %}" method="POST">
+          {% csrf_token %}
+          <table>
+            {% if diary.apiary %}<tr><th>Apiary : </th><th>{{ diary.apiary.apiaryID }}</th></tr>{% endif %}
+            {% if diary.colony %}<tr><th>Colony : </th><th>{{ diary.colony.colonyID }}</th></tr>{% endif %}
+            <tr><td>Subject : </td><td class="wrap_cell">{{ diary.subject }}</td></tr>
+            <tr><td>Due date : </td><td>{{ diary.dueDt|date:"D d M Y" }}</td></tr>
+          </table>
+        <input type="submit" value="Mark completed">
+        <span id="diary_cancel_button" class="cancel_button">
+          <a href="{% url 'beedb:diaryDetail' diary.id %}" class="btn btn-link btn-outline-warning" role="button">Cancel</a>
+        </span>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

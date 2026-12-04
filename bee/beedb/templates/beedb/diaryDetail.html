@@ -15,7 +15,7 @@ Reminder entry Details
           <div class="text-right">
             <div class="btn-group">
               <a class="btn btn-info" href="{% url 'beedb:diaryMod' diary.id %}">Update</a>
-              <a class="btn btn-warning" href="{% url 'beedb:colDiaryComplete' diary.id diary.colony.id%}">Mark completed</a>
+              <a class="btn btn-warning" href="{% url 'beedb:colDiaryComplete' diary.id %}">Mark completed</a>
             </div>
           </div>
           {% else %}

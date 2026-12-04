@@ -52,7 +52,7 @@ urlpatterns = [
     path("diary/<int:diary_ref>/", views.diaryDetail, name="diaryDetail"),
     path("diary/modify/<int:diary_ref>/", views.diaryMod, name="diaryMod"),
     path(
-        "diary/complete/<int:diary_ref>/<int:col_ref>/",
+        "diary/complete/<int:diary_ref>/",
         views.colDiaryComplete,
         name="colDiaryComplete",
     ),

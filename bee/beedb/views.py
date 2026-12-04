@@ -892,13 +892,36 @@ def colDiaryAdd(request, col_ref):
     return render(request, "beedb/colDiaryAdd.html", context)
 
 
-@login_required
-def colDiaryComplete(request, diary_ref, col_ref):
-    diary = get_object_or_404(Diary, pk=diary_ref)
-    diary.completed = True
-    diary.save()
+def _diaryOwner(diary):
+    """The beekeeper a reminder belongs to (same rule as diaryDetail)."""
+    if diary.colony:
+        return diary.colony.apiary.beek
+    if diary.apiary:
+        return diary.apiary.beek
+    return diary.beek
 
-    return HttpResponseRedirect(reverse("beedb:colDetail", args=[col_ref]))
+
+@login_required
+def colDiaryComplete(request, diary_ref):
+    """Confirm (GET) then mark a reminder completed (POST). Owner only."""
+    diary = get_object_or_404(Diary, pk=diary_ref)
+    if _diaryOwner(diary) != request.user:
+        return render(request, "beedb/not_authorised.html")
+
+    if request.method == "POST":
+        diary.completed = True
+        diary.save()
+        if diary.colony:
+            return HttpResponseRedirect(
+                reverse("beedb:colDetail", args=[diary.colony.id])
+            )
+        if diary.apiary:
+            return HttpResponseRedirect(
+                reverse("beedb:apDetail", args=[diary.apiary.id])
+            )
+        return HttpResponseRedirect(reverse("beedb:index"))
+
+    return render(request, "beedb/diaryComplete.html", {"diary": diary})
 
 
 # Varroa treatment views
@@ -964,6 +987,8 @@ def treatMod(request, treat_ref):
 @login_required
 def treatComplete(request, treat_ref):
     treat = get_object_or_404(Treatment, pk=treat_ref)
+    if treat.colony.apiary.beek != request.user:
+        return render(request, "beedb/not_authorised.html")
     if request.method == "POST":
         # print("Post message received")
         tf = RemoveTreatmentForm(request.POST, instance=treat)
