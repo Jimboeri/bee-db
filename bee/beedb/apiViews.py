@@ -56,10 +56,15 @@ def treatmentType_byName(request):
                 treatmentType = TreatmentType.objects.filter(name=params["name"])
                 serializer = TreatmentTypeDetail(treatmentType, many=True)
                 return Response(serializer.data)
-                # if treatmentType:
-                # It exists
-                #    return Response(serializer.data)
-                # else:
-                #    return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+            # Logged in but no name given: say so, don't send them to login.
+            return Response(
+                {"detail": "The 'name' query parameter is required."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+            # if treatmentType:
+            # It exists
+            #    return Response(serializer.data)
+            # else:
+            #    return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
     return HttpResponseRedirect(reverse("beedb:login"))
