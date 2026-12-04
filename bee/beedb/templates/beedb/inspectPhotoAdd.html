@@ -1,0 +1,29 @@
+{% extends "beedb/webbase.html" %}
+
+{% block title %}
+Inspection Add Photo
+{% endblock %}
+
+{% block web-body %}
+<div class="beedb_background">
+  <div id="ins-header"><h3>Add a photo</h3></div>
+    <div id="ins_detail" class="bd_content_block">
+      <div id="ins-photo_table">
+        <form action="{% url 'beedb:inspectPhotoAdd' ins.id %}" method="POST" enctype="multipart/form-data">
+          {% csrf_token %}
+          {{ form.non_field_errors}}
+          <table>
+            <tr><th>Colony : </th><th>{{ ins.colony.colonyID }}</th></tr>
+            <tr><th>Inspection : </th><th>{{ ins.dt }}</th></tr>
+            {{ form.as_table }}
+          </table>
+        <input type="submit" value="Submit">
+        <span id="ins_cancel_button" class="cancel_button">
+          <a href="{% url 'beedb:inspectDetail' ins.id %}" class="btn btn-link btn-outline-warning" role="button">Cancel</a>
+        </span>
+      </form>
+    </div>
+  </div>
+
+</div>
+{% endblock %}

@@ -1,8 +1,9 @@
 import datetime
+import logging
 
 from django.contrib.auth.models import User  # type: ignore
-from django.db import models  # type: ignore
-from django.db.models.signals import post_save  # type: ignore
+from django.db import models, transaction  # type: ignore
+from django.db.models.signals import post_delete, post_save  # type: ignore
 from django.dispatch import receiver  # type: ignore
 from django.utils import timezone  # type: ignore
 
@@ -597,10 +598,12 @@ class Picture(models.Model):
     title = models.CharField(max_length=100)
     img = models.ImageField(upload_to=user_directory)
     beek = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True)
-    apiary = models.ForeignKey(Apiary, on_delete=models.SET_NULL, null=True, blank=True)
-    colony = models.ForeignKey(Colony, on_delete=models.SET_NULL, null=True, blank=True)
+    # Deleting an apiary, colony or inspection deletes its pictures too
+    # (decided on card 740); deletePictureFile then removes the files.
+    apiary = models.ForeignKey(Apiary, on_delete=models.CASCADE, null=True, blank=True)
+    colony = models.ForeignKey(Colony, on_delete=models.CASCADE, null=True, blank=True)
     inspection = models.ForeignKey(
-        Inspection, on_delete=models.SET_NULL, null=True, blank=True
+        Inspection, on_delete=models.CASCADE, null=True, blank=True
     )
     uploadDt = models.DateTimeField(default=timezone.now)
 
@@ -609,3 +612,24 @@ class Picture(models.Model):
 
     def __str__(self):
         return f"Title: {self.title}, uploaded {self.uploadDt}"
+
+
+@receiver(post_delete, sender=Picture)
+def deletePictureFile(sender, instance, **kwargs):
+    """Remove a picture's stored file once its row deletion has committed.
+
+    Runs for every delete path: the photo delete view, Django admin, and
+    cascades from a deleted apiary/colony/inspection. A missing file is ignored.
+    """
+    name = instance.img.name
+    if not name:
+        return
+    storage = instance.img.storage
+
+    def _remove():
+        try:
+            storage.delete(name)
+        except Exception:
+            logging.warning(f"Could not delete picture file {name}", exc_info=True)
+
+    transaction.on_commit(_remove)

@@ -18,6 +18,7 @@ Inspection Details
                 Actions
               </button>
               <div class="dropdown-menu">
+                <a class="dropdown-item" href="{% url 'beedb:inspectPhotoAdd' ins.id %}">Add photo</a>
                 <a class="dropdown-item" href="{% url 'beedb:inspectDel' ins.id %}">Delete</a>
               </div>
             </div> 
@@ -44,5 +45,24 @@ Inspection Details
   </div> 
 
   <a href="{% url 'beedb:colDetail' ins.colony.id %}{{usrInfo.getParams}}" class="btn btn-info" role="button">Colony</a>
+
+  {% if insPics %}
+  <div id="ins_pictures">
+    {% for picture in insPics %}
+      <div class="responsive">
+        <div class="gallery">
+          <img src="{{ picture.img.url }}" alt="{{ picture.title }}">
+          <div class="desc">{{picture.title}}
+            {% if usrInfo.isOwner %}
+              <div class="mt-2"><a href="{% url 'beedb:photoEdit' picture.id %}?next={% url 'beedb:inspectDetail' ins.id %}" class="btn btn-sm btn-warning" role="button">Edit</a>
+              <a href="{% url 'beedb:photoDelete' picture.id %}?next={% url 'beedb:inspectDetail' ins.id %}" class="btn btn-sm btn-outline-danger ml-1" role="button">Delete</a></div>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    {% endfor %}
+    <div class="clearfix"></div>
+  </div>
+  {% endif %}
 </div>
 {% endblock %}

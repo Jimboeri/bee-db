@@ -46,27 +46,37 @@ Apiary Details
         <tr>
           <td> <a class="text-warning" href="{% url 'beedb:colDetail' colony.colony.id %}{{usrInfo.getParams}}">{{colony.colony.colonyID}}</a> </td>
           <td>{{colony.colony.descr}}</td>
-          {% if colony.badges %}
+          <td>
             {% for badge in colony.badges %}
-              <td><span class = "badge badge-warning">{{badge}}</span></td>
+              <span class = "badge badge-warning">{{badge}}</span>
             {% endfor %}
-          {% endif %}
+          </td>
+          <td class="col-thumb-cell text-right">
+            {% if colony.thumb %}
+              <a href="{% url 'beedb:colDetail' colony.colony.id %}{{usrInfo.getParams}}">
+                <img class="col-thumb" width="60" height="60" style="width:60px;height:60px;max-width:none;object-fit:cover;" src="{{ colony.thumb.img.url }}" alt="{{ colony.thumb.title }}" title="{{ colony.thumb.title }}">
+              </a>
+            {% endif %}
+          </td>
         </tr>
       {% endfor %}
     </table>      
 </div>
 
-{% if ap.picture_set.all %}
-  <div>
-    {% for picture in ap.picture_set.all %}
+<a href="{% url 'beedb:index' %}{{usrInfo.getParams}}" class="btn btn-warning" role="button">Return to Apiaries</a>
+
+{% if apPics %}
+  <div id="ap_pictures">
+    {% for picture in apPics %}
       <div class="responsive">
         <div class="gallery">
-          {% if picture.width_field < 600 %}
-            <img src="{{ picture.img.url}}" alt="{{ picture.title }}" width="{{picture.width_field}}" height="auto">
-          {% else %}
-            <img src="{{ picture.img.url}}" alt="{{ picture.title }}" width="600" height="auto">
-          {% endif %}
-          <div class="desc">{{picture.title}}</div>
+          <img src="{{ picture.img.url }}" alt="{{ picture.title }}">
+          <div class="desc">{{picture.title}}
+            {% if usrInfo.isOwner %}
+              <div class="mt-2"><a href="{% url 'beedb:photoEdit' picture.id %}?next={% url 'beedb:apDetail' ap.id %}" class="btn btn-sm btn-warning" role="button">Edit</a>
+              <a href="{% url 'beedb:photoDelete' picture.id %}?next={% url 'beedb:apDetail' ap.id %}" class="btn btn-sm btn-outline-danger ml-1" role="button">Delete</a></div>
+            {% endif %}
+          </div>
         </div>
       </div>
     {% endfor %}
@@ -74,9 +84,9 @@ Apiary Details
   </div>
 {% endif %}
 
-
-<div id="map"></div>
-<a href="{% url 'beedb:index' %}{{usrInfo.getParams}}" class="btn btn-warning" role="button">Return to Apiaries</a>
+{% if ap.latitude and ap.longitude %}
+  <div id="map"></div>
+{% endif %}
 
 
 {% if ap.latitude and ap.longitude %}

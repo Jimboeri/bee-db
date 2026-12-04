@@ -1,8 +1,11 @@
 {
   "mcpServers": {
-    "nextcloud-deck": {
+    "nextcloud": {
       "type": "http",
-      "url": "http://localhost:8001/mcp"
+      "url": "http://192.168.3.17:8000/mcp",
+      "headers": {
+        "Authorization": "Basic ${NEXTCLOUD_MCP_BASIC_AUTH}"
+      }
     }
   }
 }

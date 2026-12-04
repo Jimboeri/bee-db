@@ -18,6 +18,12 @@ Inspection Delete check
             <tr><th>Colony : </th><th>{{ ins.colony.colonyID }}</th></tr>
             <tr><th>Inspection date : </th><th>{{ ins.dt }}</th></tr>
           </table>
+          {% if photoCount %}
+            <p class="text-danger">
+              This inspection has {{ photoCount }} photo{{ photoCount|pluralize }}.
+              Deleting the inspection will delete {{ photoCount|pluralize:"it,them" }} too.
+            </p>
+          {% endif %}
         <input type="submit" value="Confirm deletion">
         <span id="ins_cancel_button" class="cancel_button">
           <a href="{% url 'beedb:inspectDetail' ins.id %}" class="btn btn-link btn-outline-warning" role="button">Cancel</a>

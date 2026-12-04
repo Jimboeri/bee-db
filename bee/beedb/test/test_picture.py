@@ -128,29 +128,28 @@ class PictureCharacterisationTests(TestCase):
         p.refresh_from_db()
         self.assertIsNone(p.beek)
 
-    def test_deleting_apiary_sets_picture_apiary_to_null(self):
+    # Card 740: deleting an apiary/colony/inspection deletes its pictures.
+
+    def test_deleting_apiary_deletes_its_pictures(self):
         ap = models.Apiary.objects.create(apiaryID="DoomedPicAp", beek=self.user)
         p = self._make_picture(apiary=ap)
         ap.delete()
-        p.refresh_from_db()
-        self.assertIsNone(p.apiary)
+        self.assertFalse(models.Picture.objects.filter(pk=p.pk).exists())
 
-    def test_deleting_colony_sets_picture_colony_to_null(self):
+    def test_deleting_colony_deletes_its_pictures(self):
         col = models.Colony.objects.create(apiary=self.apiary, colonyID="DoomedPicCol")
         p = self._make_picture(colony=col)
         col.delete()
-        p.refresh_from_db()
-        self.assertIsNone(p.colony)
+        self.assertFalse(models.Picture.objects.filter(pk=p.pk).exists())
 
-    def test_deleting_inspection_sets_picture_inspection_to_null(self):
+    def test_deleting_inspection_deletes_its_pictures(self):
         col = models.Colony.objects.create(
             apiary=self.apiary, colonyID="DoomedPicInspCol"
         )
         insp = models.Inspection.objects.create(colony=col)
         p = self._make_picture(inspection=insp)
         insp.delete()
-        p.refresh_from_db()
-        self.assertIsNone(p.inspection)
+        self.assertFalse(models.Picture.objects.filter(pk=p.pk).exists())
 
     # ----- field metadata --------------------------------------------------
 
@@ -158,17 +157,17 @@ class PictureCharacterisationTests(TestCase):
         f = models.Picture._meta.get_field("beek")
         self.assertIs(f.remote_field.on_delete, djmodels.SET_NULL)  # type: ignore
 
-    def test_apiary_on_delete_is_set_null(self):
+    def test_apiary_on_delete_is_cascade(self):
         f = models.Picture._meta.get_field("apiary")
-        self.assertIs(f.remote_field.on_delete, djmodels.SET_NULL)  # type: ignore
+        self.assertIs(f.remote_field.on_delete, djmodels.CASCADE)  # type: ignore
 
-    def test_colony_on_delete_is_set_null(self):
+    def test_colony_on_delete_is_cascade(self):
         f = models.Picture._meta.get_field("colony")
-        self.assertIs(f.remote_field.on_delete, djmodels.SET_NULL)  # type: ignore
+        self.assertIs(f.remote_field.on_delete, djmodels.CASCADE)  # type: ignore
 
-    def test_inspection_on_delete_is_set_null(self):
+    def test_inspection_on_delete_is_cascade(self):
         f = models.Picture._meta.get_field("inspection")
-        self.assertIs(f.remote_field.on_delete, djmodels.SET_NULL)  # type: ignore
+        self.assertIs(f.remote_field.on_delete, djmodels.CASCADE)  # type: ignore
 
     def test_title_max_length(self):
         self.assertEqual(models.Picture._meta.get_field("title").max_length, 100)

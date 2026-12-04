@@ -11,7 +11,10 @@ from django.contrib import auth, messages  # type: ignore
 from django.urls import reverse  # type: ignore
 from django.utils import timezone  # type: ignore
 from django.utils.encoding import force_str  # type: ignore
-from django.utils.http import urlsafe_base64_decode  # type: ignore
+from django.utils.http import (  # type: ignore
+    url_has_allowed_host_and_scheme,
+    urlsafe_base64_decode,
+)
 from django import forms  # type: ignore
 # from django.conf import settings # type: ignore
 
@@ -136,10 +139,13 @@ def apDetail(request, ap_ref):
             ):
                 badges.append("Treatment needs removal")
 
-            cCol = {"colony": c, "badges": badges}
+            # Newest picture of the colony (incl. its inspections) as a thumbnail.
+            cCol = {"colony": c, "badges": badges, "thumb": c.picture_set.first()}
             liveCol.append(cCol)
     context["deadCol"] = deadCol  # type: ignore
     context["liveCol"] = liveCol  # type: ignore
+    # Up to 3 newest apiary-level pictures (not linked to a colony).
+    context["apPics"] = ap.picture_set.filter(colony__isnull=True)[:3]  # type: ignore
     context["usrInfo"] = usrInfo  # type: ignore
     return render(request, "beedb/apDetail.html", context)
 
@@ -347,7 +353,10 @@ def colDetail(request, col_ref):
     pastTreatments = col.treatment_set.filter(insertDt__gte=yearAgo).order_by(  # type: ignore
         "-insertDt"
     )  # type: ignore
-    pastInspections = col.inspection_set.filter(dt__gte=yearAgo).order_by("-dt")  # type: ignore
+    pastInspections = list(col.inspection_set.filter(dt__gte=yearAgo).order_by("-dt"))  # type: ignore
+    for ins in pastInspections:
+        # Newest picture of the inspection as a thumbnail.
+        ins.thumb = ins.picture_set.first()  # type: ignore
     context = {
         "col": col,
         "diary": diary,
@@ -358,6 +367,8 @@ def colDetail(request, col_ref):
     context["today"] = timezone.now()
     context["pastTreatments"] = pastTreatments
     context["pastInspections"] = pastInspections
+    # Up to 3 newest colony-level pictures (not linked to an inspection).
+    context["colPics"] = col.picture_set.filter(inspection__isnull=True)[:3]  # type: ignore
 
     return render(request, "beedb/colDetail.html", context)
 
@@ -524,7 +535,110 @@ def inspectDetail(request, ins_ref):
         return render(request, "beedb/not_authorised.html")
     context = {"ins": ins, "currUser": request.user}
     context["usrInfo"] = usrInfo
+    context["insPics"] = ins.picture_set.all()  # type: ignore
     return render(request, "beedb/inspectDetail.html", context)
+
+
+@login_required
+def inspectPhotoAdd(request, ins_ref):
+    ins = get_object_or_404(Inspection, pk=ins_ref)
+    if ins.colony.apiary.beek != request.user:
+        return render(request, "beedb/not_authorised.html")
+
+    if request.method == "POST":
+        pf = forms.PhotoForm2(request.POST, request.FILES)
+
+        if pf.is_valid():
+            # Link all levels so the photo also shows on the colony/apiary pages,
+            # matching apPhotoAdd/colPhotoAdd.
+            obj = Picture.objects.create(title=pf.cleaned_data.get("title"))
+            obj.beek = ins.colony.apiary.beek
+            obj.apiary = ins.colony.apiary
+            obj.colony = ins.colony
+            obj.inspection = ins
+            obj.img = pf.cleaned_data.get("img")  # type: ignore
+            obj.save()
+
+            return HttpResponseRedirect(reverse("beedb:inspectDetail", args=[ins.id]))  # type: ignore
+    else:
+        pf = forms.PhotoForm2()
+
+    context = {"form": pf, "ins": ins}
+    return render(request, "beedb/inspectPhotoAdd.html", context)
+
+
+def _photoParentUrl(pic):
+    """URL of the most specific page a picture belongs to."""
+    if pic.inspection_id:
+        return reverse("beedb:inspectDetail", args=[pic.inspection_id])
+    if pic.colony_id:
+        return reverse("beedb:colDetail", args=[pic.colony_id])
+    if pic.apiary_id:
+        return reverse("beedb:apDetail", args=[pic.apiary_id])
+    return reverse("beedb:index")
+
+
+def _photoNextUrl(request, pic):
+    """Where to go after editing/deleting: a safe ?next=, else the parent page."""
+    nextUrl = request.POST.get("next") or request.GET.get("next") or ""
+    if url_has_allowed_host_and_scheme(
+        nextUrl, allowed_hosts={request.get_host()}, require_https=request.is_secure()
+    ):
+        return nextUrl
+    return _photoParentUrl(pic)
+
+
+@login_required
+def photoEdit(request, pic_ref):
+    """Let the owner change a picture's title and optionally replace its file."""
+    pic = get_object_or_404(Picture, pk=pic_ref)
+    # Owner only: a superuser viewing another beek (?beek=) must not edit.
+    if pic.beek != request.user:
+        return render(request, "beedb/not_authorised.html")
+
+    nextUrl = _photoNextUrl(request, pic)
+
+    if request.method == "POST":
+        pf = forms.PhotoEditForm(request.POST, request.FILES)
+        if pf.is_valid():
+            newImg = pf.cleaned_data.get("img")
+            oldName = pic.img.name
+            pic.title = pf.cleaned_data["title"]
+            if newImg:
+                pic.img = newImg  # type: ignore
+            try:
+                pic.save()
+            except Exception:
+                # Keep the original file; drop any new file already written.
+                if newImg and pic.img.name and pic.img.name != oldName:
+                    pic.img.storage.delete(pic.img.name)
+                raise
+            # Remove the old file only once the new one is safely saved.
+            if newImg and oldName and oldName != pic.img.name:
+                pic.img.storage.delete(oldName)
+            return HttpResponseRedirect(nextUrl)
+    else:
+        pf = forms.PhotoEditForm(initial={"title": pic.title})
+
+    context = {"form": pf, "pic": pic, "next": nextUrl}
+    return render(request, "beedb/photoEdit.html", context)
+
+
+@login_required
+def photoDelete(request, pic_ref):
+    """Confirm (GET) then delete (POST) a picture; the file goes via a signal."""
+    pic = get_object_or_404(Picture, pk=pic_ref)
+    # Owner only: a superuser viewing another beek (?beek=) must not delete.
+    if pic.beek != request.user:
+        return render(request, "beedb/not_authorised.html")
+
+    nextUrl = _photoNextUrl(request, pic)
+    if request.method == "POST":
+        pic.delete()
+        return HttpResponseRedirect(nextUrl)
+
+    context = {"pic": pic, "next": nextUrl}
+    return render(request, "beedb/photoDelete.html", context)
 
 
 @login_required
@@ -640,10 +754,10 @@ def inspectDel(request, ins_ref):
         return render(request, "beedb/not_authorised.html")
     col = ins.colony
     if request.method == "POST":
-        ins.delete()
+        ins.delete()  # also deletes its pictures (CASCADE) and their files
         return HttpResponseRedirect(reverse("beedb:colDetail", args=[col.id]))  # type: ignore
     else:
-        context = {"ins": ins}
+        context = {"ins": ins, "photoCount": ins.picture_set.count()}  # type: ignore
     return render(request, "beedb/inspectDelete.html", context)
 
 
