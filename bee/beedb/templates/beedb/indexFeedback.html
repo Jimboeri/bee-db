@@ -15,7 +15,7 @@ Feedback
             <!-- <a href="{% url 'beedb:userfbView' fb.id %}" class="list-group-item list-group-item-action list-group-item-warning"> -->
               <a href="{% url 'beedb:userfbView' fb.id %}">
               {{fb.subject}}<br>
-              {% if user.is_staff %}
+              {% if user.is_staff or user.is_superuser %}
               <div class="inset">Submitted by: {{ fb.beek.username }}</div>
               {% endif %}
               <div class="inset"><b>Details </b>{{fb.detail}}</div>

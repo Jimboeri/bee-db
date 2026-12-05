@@ -105,7 +105,7 @@
             {% endif %}
             <a class="nav-link" href="{% url 'beedb:fbIndex' %}">Feedback & Comments</a>
             </li>
-            {% if user.is_superuser %}
+            {% if user.is_staff or user.is_superuser %}
               <li class="nav-item">
                 <a class="nav-link" href="{% url 'beedb:adminMenu' %}">Admin options</a>
               </li>

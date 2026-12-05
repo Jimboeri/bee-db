@@ -11,10 +11,11 @@ Colony Combine Confirmation
       <p>Please confirm that you want to combine <b>{{col1.colonyID}}</b> with <b>{{col2.colonyID}}</b></p>
       <p>After confirming only <b>{{col1.colonyID}}</b> will be available</p>
     </div>
-    <div class="btn-group">
-      <a class="btn btn-success" href="{% url 'beedb:colCombine2' col1.id col2.id %}">Yes, combine</a>
+    <form action="{% url 'beedb:colCombine2' col1.id col2.id %}" method="POST" class="btn-group">
+      {% csrf_token %}
+      <button type="submit" class="btn btn-success">Yes, combine</button>
       <a class="btn btn-warning" href="{% url 'beedb:colDetail' col1.id %}">Cancel</a>
-  </div>
+    </form>
   </div>
 </div>
 {% endblock %}
