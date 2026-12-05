@@ -218,7 +218,8 @@ def currentInspectionCycle(beek):
     """
     Checks for first apiary in N or S hemisphere, then reviews profile
     """
-    apList = beek.apiary_set.all()
+    # Prefer a current apiary; a retired one may be somewhere else entirely.
+    apList = beek.apiary_set.order_by("status", "apiaryID")
     if len(apList) > 0:
         season = seasonCheck(apList[0].latitude, timezone.now())
     else:

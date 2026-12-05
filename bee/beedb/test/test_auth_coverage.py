@@ -34,8 +34,8 @@ PUBLIC_ROUTES = {
 # Staff-only pages: a normal user is refused with 403 (see test_staff_views).
 STAFF_ROUTES = {"adminMenu", "admBeekeepers", "adminfbMod"}
 
-# Pages that change data only on POST; a GET goes back to the confirm page.
-POST_ONLY_ROUTES = {"colCombine2"}
+# Pages that change data only on POST; a GET redirects (no change).
+POST_ONLY_ROUTES = {"colCombine2", "apReinstate"}
 
 # GET-only API endpoints answer other methods with 405 instead of redirecting.
 API_PREFIX = "api-"

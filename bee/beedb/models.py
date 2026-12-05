@@ -48,11 +48,33 @@ STATUS_CHOICES = [
     ("S", "Sold/given"),
     ("M", "Combined"),
 ]
+
+APIARY_STATUS_CHOICES = [
+    ("C", "Current"),
+    ("R", "Retired"),
+]
 # Create your models here.
 
 
+# Retired apiaries stay in the reports this long after retiring.
+RETIRED_REPORT_DAYS = 365
+
+
+class ApiaryQuerySet(models.QuerySet):
+    def forReports(self, beek):
+        """A beekeeper's apiaries to offer in reports: every current one,
+        plus those retired in the last RETIRED_REPORT_DAYS days."""
+        cutoff = timezone.now() - datetime.timedelta(days=RETIRED_REPORT_DAYS)
+        return self.filter(beek=beek).filter(
+            models.Q(status="C") | models.Q(status="R", status_dt__gte=cutoff)
+        )
+
+
 class Apiary(models.Model):
-    """ """
+    """A beekeeper's site. Status is Current or Retired; status_dt records
+    when it last changed (set when the apiary is retired or reinstated)."""
+
+    objects = ApiaryQuerySet.as_manager()
 
     # beekold1 = models.ForeignKey(Beek, on_delete=models.SET_NULL, null=True, blank=True)
     beek = models.ForeignKey(User, on_delete=models.CASCADE)
@@ -69,12 +91,33 @@ class Apiary(models.Model):
         blank=True, null=True, help_text="Where the hives are located"
     )
     hazards = models.TextField(blank=True, null=True)
+    status = models.CharField(
+        max_length=1,
+        choices=APIARY_STATUS_CHOICES,
+        default="C",
+        help_text="Retired apiaries are hidden from the apiary list",
+    )
+    status_dt = models.DateTimeField(
+        null=True, blank=True, help_text="When the status last changed"
+    )
 
     class Meta:
         ordering = ["apiaryID"]
 
     def __str__(self):
         return self.apiaryID
+
+    @property
+    def isRetired(self):
+        return self.status == "R"
+
+    def currentColonies(self):
+        """Colonies still in this apiary (status Current)."""
+        return self.colony_set.filter(status="C")  # type: ignore
+
+    def canRetire(self):
+        """An apiary can only be retired once it has no current colonies."""
+        return not self.isRetired and not self.currentColonies().exists()
 
 
 class Profile(models.Model):
@@ -384,6 +427,8 @@ class Audit(models.Model):
     6 - Combine colonies
     7 - Move colony to new apiary
     8 - Colony dead
+    9 - Apiary retired
+    10 - Apiary reinstated
     """
 
     dt = models.DateTimeField(null=True, blank=True, default=timezone.now)

@@ -64,7 +64,10 @@ eWeb_Base_URL = os.getenv("BEEDB_WEB_BASE_URL", "http://beedb.west.net.nz")
 def index(request):
     usrInfo = usrCheck(request)
 
-    apList = Apiary.objects.filter(beek=usrInfo["procBeek"])
+    beekAps = Apiary.objects.filter(beek=usrInfo["procBeek"])
+    # Retired apiaries are kept off the list and the map; see apRetire.
+    apList = beekAps.filter(status="C")
+    retiredList = beekAps.filter(status="R")
     logging.info(f"Number of apiaries is {len(apList)}")
     mapCoord = {
         "minLat": 0,
@@ -110,7 +113,12 @@ def index(request):
         mapCoord["zoom"] = 11
     else:
         mapCoord["zoom"] = 10
-    context = {"apList": apList, "apiaryactive": "Y", "mapCoord": mapCoord}
+    context = {
+        "apList": apList,
+        "retiredList": retiredList,
+        "apiaryactive": "Y",
+        "mapCoord": mapCoord,
+    }
     context["usrInfo"] = usrInfo
 
     return render(request, "beedb/index.html", context)
@@ -194,6 +202,54 @@ def apMod(request, ap_ref):
 
 
 @login_required
+def apRetire(request, ap_ref):
+    """Retire an apiary: hide it from the apiary list.
+
+    GET shows a confirmation page. An apiary that still has current
+    colonies can't be retired; the page lists them instead.
+    """
+    ap = get_object_or_404(Apiary, pk=ap_ref)
+    if ap.beek != request.user:
+        return render(request, "beedb/not_authorised.html")
+    if ap.isRetired:
+        return HttpResponseRedirect(reverse("beedb:apDetail", args=[ap.id]))  # type: ignore
+
+    if request.method == "POST" and ap.canRetire():
+        ap.status = "R"
+        ap.status_dt = timezone.now()
+        ap.save()
+        Audit.objects.create(
+            beek=request.user,
+            apiary=ap,
+            transaction_cd=9,
+            detail=f"Apiary {ap.apiaryID} retired",
+        )
+        return HttpResponseRedirect(reverse("beedb:apDetail", args=[ap.id]))  # type: ignore
+
+    context = {"ap": ap, "currentCols": ap.currentColonies()}
+    return render(request, "beedb/apRetire.html", context)
+
+
+@login_required
+def apReinstate(request, ap_ref):
+    """Make a retired apiary current again. Only changes on POST."""
+    ap = get_object_or_404(Apiary, pk=ap_ref)
+    if ap.beek != request.user:
+        return render(request, "beedb/not_authorised.html")
+    if request.method == "POST" and ap.isRetired:
+        ap.status = "C"
+        ap.status_dt = timezone.now()
+        ap.save()
+        Audit.objects.create(
+            beek=request.user,
+            apiary=ap,
+            transaction_cd=10,
+            detail=f"Apiary {ap.apiaryID} reinstated",
+        )
+    return HttpResponseRedirect(reverse("beedb:apDetail", args=[ap.id]))  # type: ignore
+
+
+@login_required
 def apPhotoAdd(request, ap_ref):
     ap = get_object_or_404(Apiary, pk=ap_ref)
     if ap.beek != request.user:
@@ -226,6 +282,8 @@ def colAdd(request, ap_ref, col_add_type):
     ap = get_object_or_404(Apiary, pk=ap_ref)
     if ap.beek != request.user:
         return render(request, "beedb/not_authorised.html")
+    if ap.isRetired:  # reinstate the apiary first
+        return HttpResponseRedirect(reverse("beedb:apDetail", args=[ap.id]))  # type: ignore
     if request.method == "POST":
         if col_add_type == 1:  # SWARM
             nf = forms.SwarmForm(request.POST)
@@ -422,8 +480,8 @@ def colMoveChoose(request, col_ref):
     col = get_object_or_404(Colony, pk=col_ref)
     if col.apiary.beek != request.user:
         return render(request, "beedb/not_authorised.html")
-    apList = Apiary.objects.filter(beek=request.user).exclude(
-        apiaryID=col.apiary.apiaryID
+    apList = (
+        Apiary.objects.filter(beek=request.user, status="C").exclude(id=col.apiary.id)  # type: ignore
     )
 
     context = {"col": col, "apList": apList}
@@ -437,6 +495,8 @@ def colMoveSelect(request, col_ref, ap_ref):
     # Both the colony and the apiary it moves to must be the user's.
     if col.apiary.beek != request.user or ap.beek != request.user:
         return render(request, "beedb/not_authorised.html")
+    if ap.isRetired:  # not a move target
+        return HttpResponseRedirect(reverse("beedb:colMoveChoose", args=[col.id]))  # type: ignore
 
     if request.method == "POST":
         audit = Audit(beek=request.user, transaction_cd=7)
@@ -1068,7 +1128,7 @@ def colReportChoose(request):
     """
     usrInfo = usrCheck(request)
     # logging.debug("Entered colReportChoose")
-    apList = Apiary.objects.filter(beek=usrInfo["procBeek"])
+    apList = Apiary.objects.forReports(usrInfo["procBeek"])
 
     aps = []
     for ap in apList:
@@ -1160,7 +1220,7 @@ def apReportChoose(request):
     """
 
     usrInfo = usrCheck(request)
-    apList = Apiary.objects.filter(beek=usrInfo["procBeek"])
+    apList = Apiary.objects.forReports(usrInfo["procBeek"])
     logging.debug(f"Apiary List = {apList}")
     if request.method == "POST":
         logging.debug("Post message received")

@@ -6,3 +6,4 @@ This is work in progress, please be patient.
 [Registering or creating an account for yourself.](register.md)
 
 ## Managing Apiaries and colonies (hives)
+[Adding, changing, retiring and reinstating apiaries.](apiaries.md)

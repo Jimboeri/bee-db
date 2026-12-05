@@ -36,6 +36,21 @@ Apiary list
     {% endif %}
   </div>
 
+  {% if retiredList %}
+    <div id="retired_apiaries" class="mt-3">
+      <button class="btn btn-sm btn-outline-secondary" type="button" data-toggle="collapse" data-target="#retired_list" aria-expanded="false" aria-controls="retired_list">
+        Show retired apiaries ({{ retiredList|length }})
+      </button>
+      <div class="collapse mt-2" id="retired_list">
+        <div class="list-group">
+        {% for ap in retiredList %}
+          <a href="{% url 'beedb:apDetail' ap.id %}{{usrInfo.getParams}}" class="list-group-item list-group-item-action list-group-item-secondary">{{ap.apiaryID}} (retired)</a>
+        {% endfor %}
+        </div>
+      </div>
+    </div>
+  {% endif %}
+
   <div id="map"></div>
 </div>
 

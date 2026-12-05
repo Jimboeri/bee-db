@@ -52,6 +52,7 @@ nav:
   - User guide:
       - Overview: user/overview.md
       - Registering: user/register.md
+      - Apiaries: user/apiaries.md
   - Developer guide:
       - Overview: dev/overview.md
       - Testing: dev/testing.md
