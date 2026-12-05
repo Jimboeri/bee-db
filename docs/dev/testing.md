@@ -214,6 +214,7 @@ def test_owner_sees_colony(self):
     self.assertEqual(resp.status_code, 200)
     self.assertContains(resp, "ThingCol")
 
+
 def test_other_user_is_refused(self):
     self.client.force_login(self.other)
     resp = self.client.post(reverse("beedb:colMod", args=[self.colony.id]), {})
