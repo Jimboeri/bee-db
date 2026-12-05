@@ -10,10 +10,7 @@
 
 # Testing
 
-## Running the test suite
-```docker compose run web python manage.py test```
-
-**NB The test file should be in the tests folder**
+See the [testing guide](testing.md).
 
 ## Changing javascript
 

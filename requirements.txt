@@ -10,3 +10,4 @@ pillow
 setuptools>=65.5.1 # not directly required, pinned by Snyk to avoid a vulnerability
 zipp>=3.19.1 # not directly required, pinned by Snyk to avoid a vulnerability
 ruff==0.17.6  # pinned: newer ruff can change default lint results; see ruff.toml
+coverage>=7.6  # test coverage reports; see docs/dev/testing.md

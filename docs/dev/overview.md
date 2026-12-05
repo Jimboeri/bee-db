@@ -4,4 +4,4 @@
 
 [API Guide](api-guide.md)
 
-[Testing notes](testing.md)
+[Testing guide](testing.md)
