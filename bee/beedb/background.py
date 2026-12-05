@@ -375,42 +375,47 @@ def procWeeklyReminders():
 
 # ******************************************************************
 def checkIfWeeklyReminders():
+    """True when the weekly summary emails are due.
+
+    Config "commsWeeklyDay" holds the day (Mon = 0 ... Sun = 6) and the
+    last run time; config "lstWeekly" holds the hour. Both are in local
+    time (settings.TIME_ZONE, Pacific/Auckland). Runs at most once a day,
+    on that day, from that hour on.
     """
-    Checks to see if we should send weekly reminders
-    """
-    # get the config values
     cfgWeeklyReminderWeekday, created = Config.objects.get_or_create(
         key="commsWeeklyDay"
     )
     cfgWeeklyReminderHour, created = Config.objects.get_or_create(key="lstWeekly")
 
-    # logging.debug(
-    #    f"Checking weekly reminders, weekday = {cfgWeeklyReminderWeekday.configValue}, hour = {cfgWeeklyReminderHour.configValue}"
-    # )
-    # logging.debug(
-    #    f"Current time is {timezone.now()}, last run was {cfgWeeklyReminderWeekday.configDt}"
-    # )
+    now = timezone.localtime()
 
     # only run on the correct day of the week
-    # logging.debug(f"Day of week = {timezone.now().weekday()}, config = {cfgWeeklyReminderWeekday.configValue}")
-    if timezone.now().weekday() != cfgWeeklyReminderWeekday.configValue:
+    if now.weekday() != cfgWeeklyReminderWeekday.configValue:
         return False
 
     # ignore if already run today
-    # logging.debug(f"Date check, today: {timezone.now().date()}, config: {cfgWeeklyReminderWeekday.configDt.date()}") # type: ignore
-    if timezone.now().date() == cfgWeeklyReminderWeekday.configDt.date():  # type: ignore
-        # logging.debug("Already run today")
+    lastRun = cfgWeeklyReminderWeekday.configDt
+    if lastRun and timezone.localtime(lastRun).date() == now.date():
         return False
 
     # only run after the magic hour
-    # logging.debug(
-    #    f"Hour check, now: {timezone.now().hour}, config: {cfgWeeklyReminderHour.configValue}"
-    # )
-    if timezone.now().hour >= cfgWeeklyReminderHour.configValue:  # type: ignore
+    if now.hour >= (cfgWeeklyReminderHour.configValue or 0):
         logging.debug("After the magic hour")
         return True
 
     return False
+
+
+# ******************************************************************
+def pendingMessages():
+    """Messages still to send: unsent, under the attempt limit, and not
+    tried within the last MESSAGE_RETRY_BACKOFF_SECONDS."""
+    retry_cutoff = timezone.now() - datetime.timedelta(
+        seconds=MESSAGE_RETRY_BACKOFF_SECONDS
+    )
+    return Message.objects.filter(
+        processed=False, attempts__lt=MESSAGE_MAX_ATTEMPTS
+    ).filter(Q(lastTryDt__isnull=True) | Q(lastTryDt__lt=retry_cutoff))
 
 
 # ******************************************************************
@@ -471,15 +476,8 @@ def sys_background():
                 procHourlyDiary()
                 logging.info("---------------------------------")
 
-        retry_cutoff = timezone.now() - datetime.timedelta(
-            seconds=MESSAGE_RETRY_BACKOFF_SECONDS
-        )
-        msgProc = Message.objects.filter(
-            processed=False, attempts__lt=MESSAGE_MAX_ATTEMPTS
-        ).filter(Q(lastTryDt__isnull=True) | Q(lastTryDt__lt=retry_cutoff))
-        if len(msgProc) > 0:
-            for msg in msgProc:
-                sendMessage(msg)
+        for msg in pendingMessages():
+            sendMessage(msg)
 
 
 # ********************************************************************
