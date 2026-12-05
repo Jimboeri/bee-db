@@ -91,8 +91,7 @@ from .utils import staff_required
 
 
 @staff_required
-def admBeekeepers(request):
-    ...
+def admBeekeepers(request): ...
 ```
 
 Decorator for app admin pages:
