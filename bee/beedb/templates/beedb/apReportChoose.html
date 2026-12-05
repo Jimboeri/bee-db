@@ -14,7 +14,7 @@ Apiary report choice
     <br>
     {% for ap in apList %}
       <li class="w3-button w3-block w3-left-align w3-amber">
-        <a href="javascript:submitApReportform({{ ap.id }})">{{ap.apiaryID}}</a>
+        <a href="javascript:submitApReportform({{ ap.id }})">{{ap.apiaryID}}</a>{% if ap.isRetired %} <small class="text-muted">(retired {{ ap.status_dt|date:"j M Y" }})</small>{% endif %}
       </li>
         
     {% endfor %}

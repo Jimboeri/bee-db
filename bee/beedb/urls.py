@@ -12,6 +12,8 @@ urlpatterns = [
     path("apiary/add/", views.apAdd, name="apAdd"),
     path("apiary/modify/<int:ap_ref>/", views.apMod, name="apMod"),
     path("apiary/photoAdd/<int:ap_ref>/", views.apPhotoAdd, name="apPhotoAdd"),
+    path("apiary/retire/<int:ap_ref>/", views.apRetire, name="apRetire"),
+    path("apiary/reinstate/<int:ap_ref>/", views.apReinstate, name="apReinstate"),
     # Colony views
     path("colony/<int:col_ref>/", views.colDetail, name="colDetail"),
     path("colony/add/<int:ap_ref>/<int:col_add_type>/", views.colAdd, name="colAdd"),

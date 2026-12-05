@@ -14,14 +14,14 @@ Ownership chain: `User → Apiary → Colony → Inspection`. Profile is created
 
 | Model | Role |
 |---|---|
-| [Apiary](bee/beedb/models.py#L52) | Beekeeper's site; lat/long drive hemisphere-aware season detection. |
+| [Apiary](bee/beedb/models.py#L59) | Beekeeper's site; lat/long drive hemisphere-aware season detection. Status Current/Retired (`status`, `status_dt`): retired apiaries are hidden from the apiary list and map and can't receive colonies, but keep their history. `Apiary.objects.forReports(beek)` gives current apiaries plus those retired within `RETIRED_REPORT_DAYS` (365), used by the report choosers. `canRetire()` is true only when there are no current colonies. |
 | [Profile](bee/beedb/models.py#L78) | Extends `User`. Holds inspection cadence per season and comms prefs. Auto-created via [`post_save` receiver](bee/beedb/models.py#L121). |
 | [Colony](bee/beedb/models.py#L127) | A hive. Status: Current/Dead/Absconded/Sold/Combined. Helpers `lastInspection()`, `diaryDue()`, `diaryDueNew()`. |
 | [Inspection](bee/beedb/models.py#L193) | Hive inspection with eggs/varroa/weight/disease/temper scores. [`healthScore()`](bee/beedb/models.py#L305) is the canonical hive-health formula. |
 | [Diary](bee/beedb/models.py#L406) | Per-colony reminders with `dueDt`/`notifyDt`/`completed`. |
 | [Treatment / TreatmentType](bee/beedb/models.py#L502-L545) | Varroa treatments with pre/post counts. |
 | [Transfer](bee/beedb/models.py#L342) | Buy/sell/swarm/split/new colony event records. |
-| [Audit](bee/beedb/models.py#L373) | Append-only log of colony lifecycle (codes 1–8 documented in the docstring). |
+| [Audit](bee/beedb/models.py#L373) | Append-only log of colony and apiary lifecycle (codes 1–10 documented in the docstring; 9/10 = apiary retired/reinstated). |
 | [Message](bee/beedb/models.py#L442) | **Outbox table** — views/signals insert rows; background process drains them. |
 | [Config](bee/beedb/models.py#L432) | KV store for cross-process scheduling state (`lstDaily`, `lstWeekly`, `commsWeeklyDay`). |
 | [SizeChoice](bee/beedb/models.py#L563) | DB-driven display text for Inspection counts/weight, reloaded from `sizeChoice.json` on every background restart. |
@@ -43,7 +43,7 @@ Everything is under `/beedb/` ([bee/beedb/urls.py](bee/beedb/urls.py)), grouped:
 
 ```
 /beedb/                            index
-/beedb/apiary/{add,modify/<id>,<id>,photoAdd/<id>}
+/beedb/apiary/{add,modify/<id>,<id>,photoAdd/<id>,retire/<id>,reinstate/<id>}
 /beedb/colony/{add,modify,<id>,moveChoose,moveSelect,transfer,split,combine,combine1,combine2,dead,adddiary,photoAdd}
 /beedb/inspection/{add,modify,del,<id>}
 /beedb/diary/{<id>,modify,complete}
@@ -72,7 +72,7 @@ A single `while True` loop:
 3. On hour rollover: [`procHourlyDiary()`](bee/beedb/background.py#L239) — emails each user whose colonies have newly-overdue diary entries, then stamps `Diary.notifyDt`.
 4. On startup: [`check_config()`](bee/beedb/background.py#L63) seeds Config keys, [`loadSizeChoices()`](bee/beedb/background.py#L96) upserts from `sizeChoice.json`.
 
-Hemisphere logic lives in [`seasonCheck(latitude, dt)`](bee/beedb/background.py#L167) — used by [`currentInspectionCycle()`](bee/beedb/background.py#L206) which picks the user's first apiary's latitude to choose between `inspectPeriod{Spring,Summer,Autumn,Winter}` from their `Profile`.
+Hemisphere logic lives in [`seasonCheck(latitude, dt)`](bee/beedb/background.py#L167) — used by [`currentInspectionCycle()`](bee/beedb/background.py#L206) which picks the user's first current apiary's latitude to choose between `inspectPeriod{Spring,Summer,Autumn,Winter}` from their `Profile`.
 
 ## Third-party integrations
 

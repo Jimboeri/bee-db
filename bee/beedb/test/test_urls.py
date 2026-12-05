@@ -23,6 +23,8 @@ ROUTES = {
     "apAdd": ([], "/beedb/apiary/add/", views.apAdd),
     "apMod": ([1], "/beedb/apiary/modify/1/", views.apMod),
     "apPhotoAdd": ([1], "/beedb/apiary/photoAdd/1/", views.apPhotoAdd),
+    "apRetire": ([1], "/beedb/apiary/retire/1/", views.apRetire),
+    "apReinstate": ([1], "/beedb/apiary/reinstate/1/", views.apReinstate),
     # Colonies
     "colDetail": ([2], "/beedb/colony/2/", views.colDetail),
     "colAdd": ([1, 3], "/beedb/colony/add/1/3/", views.colAdd),

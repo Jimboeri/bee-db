@@ -26,14 +26,25 @@ Apiary Details
         </button>
         <div class="dropdown-menu">
           <a class="dropdown-item" href="{% url 'beedb:apMod' ap.id %}">Update apiary details</a>
-          <a class="dropdown-item" href="{% url 'beedb:colAdd' ap.id  0 %}">Add colony</a>
+          {% if ap.isRetired %}
+            <form action="{% url 'beedb:apReinstate' ap.id %}" method="POST">
+              {% csrf_token %}
+              <button type="submit" class="dropdown-item">Reinstate apiary</button>
+            </form>
+          {% else %}
+            <a class="dropdown-item" href="{% url 'beedb:colAdd' ap.id  0 %}">Add colony</a>
+          {% endif %}
           <a class="dropdown-item" href="{% url 'beedb:apPhotoAdd' ap.id %}">Add photo</a>
+          {% if ap.canRetire %}{# only once it has no current colonies #}
+            <a class="dropdown-item" href="{% url 'beedb:apRetire' ap.id %}">Retire apiary</a>
+          {% endif %}
         </div>
       </div> 
       {% else %}
         <tr><th>Beekeeper: </th><th>{{ usrInfo.procBeek.username }}</th></tr>
       {% endif %}
-      <tr><th>Apiary Name: </th><th>{{ ap.apiaryID }}</th></tr>
+      <tr><th>Apiary Name: </th><th>{{ ap.apiaryID }}
+        {% if ap.isRetired %}<span class="badge badge-secondary">Retired {{ ap.status_dt|date:"j M Y" }}</span>{% endif %}</th></tr>
       <tr><td>Description: </td><td class = "wrap_cell">{{ ap.descr }}</td></tr>
     </table>
   </div>

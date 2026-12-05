@@ -81,7 +81,7 @@ Key cross-cutting tables:
 
 ### Hemisphere-aware seasons
 
-`background.seasonCheck(latitude, dt)` returns spring/summer/autumn/winter based on date **and** the apiary's latitude (default project `TIME_ZONE = Pacific/Auckland`). `currentInspectionCycle(beek)` uses the user's *first* apiary's latitude to pick which `Profile.inspectPeriod{Spring,Summer,Autumn,Winter}` value drives "inspection overdue" warnings in weekly emails. Code that reasons about seasons must not hardcode northern-hemisphere months.
+`background.seasonCheck(latitude, dt)` returns spring/summer/autumn/winter based on date **and** the apiary's latitude (default project `TIME_ZONE = Pacific/Auckland`). `currentInspectionCycle(beek)` uses the user's *first* current apiary's latitude (retired apiaries are only used if there is no current one) to pick which `Profile.inspectPeriod{Spring,Summer,Autumn,Winter}` value drives "inspection overdue" warnings in weekly emails. Code that reasons about seasons must not hardcode northern-hemisphere months.
 
 ### URL & view layout
 

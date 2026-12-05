@@ -1,0 +1,35 @@
+{% extends "beedb/webbase.html" %}
+
+{% block title %}
+Retire Apiary
+{% endblock %}
+
+{% block web-body %}
+<div class="beedb_background">
+  <div id="ap-header"><h3>Retire apiary</h3></div>
+  <div id="ap_detail" class="content_block">
+    <table>
+      <tr><th>Apiary : </th><th>{{ ap.apiaryID }}</th></tr>
+    </table>
+    {% if currentCols %}
+      <p>This apiary still has current colonies, so it can't be retired yet.
+        Move them to another apiary, or record what happened to them, first:</p>
+      <ul id="current_colonies">
+        {% for col in currentCols %}
+          <li><a class="text-warning" href="{% url 'beedb:colDetail' col.id %}">{{ col.colonyID }}</a></li>
+        {% endfor %}
+      </ul>
+      <a href="{% url 'beedb:apDetail' ap.id %}" class="btn btn-warning" role="button">Back</a>
+    {% else %}
+      <p>A retired apiary is hidden from your apiary list and map. Its history
+        (colonies, inspections, photos and reports) is kept, and you can
+        reinstate it at any time from its page.</p>
+      <form action="{% url 'beedb:apRetire' ap.id %}" method="POST">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-warning">Retire apiary</button>
+        <a href="{% url 'beedb:apDetail' ap.id %}" class="btn btn-link btn-outline-warning" role="button">Cancel</a>
+      </form>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
