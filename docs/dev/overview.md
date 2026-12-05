@@ -5,3 +5,5 @@
 [API Guide](api-guide.md)
 
 [Testing guide](testing.md)
+
+[Shared helpers (utils.py)](utilities.md)

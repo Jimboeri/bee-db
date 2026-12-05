@@ -180,6 +180,8 @@ In the code:
   `usrInfo["procBeek"]`, so staff can view with `?beek=`.
 - Pages that change data on a button click accept the change only on POST.
 
+The helpers are described in [Shared helpers](utilities.md).
+
 ### Tests that cover new pages automatically
 
 Three test files go through **every route** in `beedb/urls.py`, so a new
