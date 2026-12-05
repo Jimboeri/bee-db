@@ -1,3 +1,9 @@
+# Data model
+
+How the main tables relate. Every beekeeper's data hangs off their user:
+`User → Apiary → Colony → Inspection`. The models are in
+`bee/beedb/models.py`.
+
 ``` mermaid
 erDiagram
     USER ||--o{ APIARY : "beek"
@@ -6,6 +12,7 @@ erDiagram
     USER ||--o{ DIARY : "beek"
     USER ||--o{ MESSAGE : "beek"
     USER ||--o{ FEEDBACK : "beek"
+    USER ||--o{ PICTURE : "beek"
     APIARY ||--o{ COLONY : "apiary"
     APIARY ||--o{ AUDIT : "apiary"
     APIARY ||--o{ DIARY : "apiary"
@@ -23,3 +30,12 @@ erDiagram
     TRANSFER ||--o{ AUDIT : "transfer"
     TREATMENT }o--|| TREATMENTTYPE : "treatmentType"
 ```
+
+Not shown, because they link to nothing:
+
+- `Config`: settings and last-run times for the background process.
+- `SizeChoice`: the wording for inspection numbers and weights, loaded
+  from `beedb/sizeChoice.json`.
+
+A picture must be linked to at least one of user, apiary, colony or
+inspection. Deleting an apiary, colony or inspection deletes its pictures.
