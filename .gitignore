@@ -9,3 +9,6 @@ db-backup/postgres-db.sql
 #bee/bee/settings.py
 bee/static/**/*.gz
 .mcp.json
+
+# coverage run data
+.coverage

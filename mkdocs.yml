@@ -42,5 +42,8 @@ nav:
   - User guide:
       - Overview: user/overview.md
   - Developer guide:
+      - Overview: dev/overview.md
+      - Testing: dev/testing.md
+      - API: dev/api-guide.md
       - Tips & tricks: dev/tipstricks.md
       #- Contributing: guides/contributing.md
