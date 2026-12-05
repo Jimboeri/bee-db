@@ -31,8 +31,11 @@ PUBLIC_ROUTES = {
     "password_reset_complete",
 }
 
-# Staff-only pages: a normal user is turned away (staff access: card 589).
-STAFF_ROUTES = {"adminMenu", "admBeekeepers"}
+# Staff-only pages: a normal user is refused with 403 (see test_staff_views).
+STAFF_ROUTES = {"adminMenu", "admBeekeepers", "adminfbMod"}
+
+# Pages that change data only on POST; a GET goes back to the confirm page.
+POST_ONLY_ROUTES = {"colCombine2"}
 
 # GET-only API endpoints answer other methods with 405 instead of redirecting.
 API_PREFIX = "api-"
@@ -156,14 +159,16 @@ class AuthCoverageTests(TestCase):
             with self.subTest(route=name):
                 url = self._url(name, params) + QUERY.get(name, "")
                 resp = self.client.get(url)
-                self.assertEqual(resp.status_code, 200)
+                expected = 302 if name in POST_ONLY_ROUTES else 200
+                self.assertEqual(resp.status_code, expected)
 
     def test_normal_user_turned_away_from_staff_pages(self):
         self.client.force_login(self.owner)
+        routes = dict(_beedbRoutes())
         for name in STAFF_ROUTES:
             with self.subTest(route=name):
-                resp = self.client.get(reverse(f"beedb:{name}"))
-                self.assertEqual(resp.status_code, 302)
+                resp = self.client.get(self._url(name, routes[name]))
+                self.assertEqual(resp.status_code, 403)
 
     def test_api_by_name_without_name_is_bad_request_not_login(self):
         self.client.force_login(self.owner)

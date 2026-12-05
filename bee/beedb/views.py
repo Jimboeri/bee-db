@@ -46,7 +46,7 @@ from .forms import (
 
 from . import forms  # noqa: F811
 
-from .utils import usrCheck
+from .utils import isAppAdmin, staff_required, usrCheck
 
 import datetime
 import logging
@@ -159,9 +159,8 @@ def apAdd(request):
     if request.method == "POST":
         nf = forms.ApiaryAddForm(request.POST)
         if nf.is_valid():
-            ap = Apiary(
-                apiaryID=nf.cleaned_data["apiaryID"], descr=nf.cleaned_data["descr"]
-            )
+            # Keep every field on the form (address, location, hazards...).
+            ap = nf.save(commit=False)
             ap.beek = request.user
             ap.save()
 
@@ -315,16 +314,9 @@ def colAdd(request, ap_ref, col_add_type):
                 audit.save()
                 return HttpResponseRedirect(reverse("beedb:apDetail", args=[ap.id]))  # type: ignore
         else:
-            nf = forms.ColonyAddForm(request.POST)
-            if nf.is_valid():
-                col = Colony(
-                    colonyID=nf.cleaned_data["colonyID"], descr=nf.cleaned_data["descr"]
-                )
-                col.apiary = ap
-                col.status = "C"
-                col.save()
-
-                return HttpResponseRedirect(reverse("beedb:apDetail", args=[ap.id]))  # type: ignore
+            # Type 0 is the page for choosing how the colony arrived; it has no
+            # form, so a POST to it just shows the choice again.
+            nf = forms.ColonyAddForm()
         # if a GET (or any other method) we'll create a blank form
     else:
         if col_add_type == 1:
@@ -428,6 +420,8 @@ def colPhotoAdd(request, col_ref):
 @login_required
 def colMoveChoose(request, col_ref):
     col = get_object_or_404(Colony, pk=col_ref)
+    if col.apiary.beek != request.user:
+        return render(request, "beedb/not_authorised.html")
     apList = Apiary.objects.filter(beek=request.user).exclude(
         apiaryID=col.apiary.apiaryID
     )
@@ -440,6 +434,9 @@ def colMoveChoose(request, col_ref):
 def colMoveSelect(request, col_ref, ap_ref):
     col = get_object_or_404(Colony, pk=col_ref)
     ap = get_object_or_404(Apiary, pk=ap_ref)
+    # Both the colony and the apiary it moves to must be the user's.
+    if col.apiary.beek != request.user or ap.beek != request.user:
+        return render(request, "beedb/not_authorised.html")
 
     if request.method == "POST":
         audit = Audit(beek=request.user, transaction_cd=7)
@@ -462,6 +459,8 @@ def colMoveSelect(request, col_ref, ap_ref):
 @login_required
 def colDead(request, col_ref):
     col = get_object_or_404(Colony, pk=col_ref)
+    if col.apiary.beek != request.user:
+        return render(request, "beedb/not_authorised.html")
     if request.method == "POST":
         # print("Post message received")
         nf = forms.ColonyDeadForm(request.POST, instance=col)
@@ -493,16 +492,29 @@ def colDead(request, col_ref):
 @login_required
 def colCombine(request, col_ref):
     col = get_object_or_404(Colony, pk=col_ref)
+    if col.apiary.beek != request.user:
+        return render(request, "beedb/not_authorised.html")
     otherCol = Colony.objects.filter(apiary=col.apiary).filter(status__exact="C")
     otherCol = otherCol.exclude(colonyID__exact=col)
     context = {"col": col, "colonies": otherCol}
     return render(request, "beedb/colCombine.html", context)
 
 
+def _canCombine(user, col1, col2):
+    """Both colonies belong to the user, are different and share an apiary."""
+    return (
+        col1.apiary.beek == user
+        and col1.apiary_id == col2.apiary_id
+        and col1.id != col2.id
+    )
+
+
 @login_required
 def colCombine1(request, col1_ref, col2_ref):
     col1 = get_object_or_404(Colony, pk=col1_ref)
     col2 = get_object_or_404(Colony, pk=col2_ref)
+    if not _canCombine(request.user, col1, col2):
+        return render(request, "beedb/not_authorised.html")
     context = {"col1": col1, "col2": col2}
     return render(request, "beedb/colCombine1.html", context)
 
@@ -511,6 +523,13 @@ def colCombine1(request, col1_ref, col2_ref):
 def colCombine2(request, col1_ref, col2_ref):
     col1 = get_object_or_404(Colony, pk=col1_ref)
     col2 = get_object_or_404(Colony, pk=col2_ref)
+    if not _canCombine(request.user, col1, col2):
+        return render(request, "beedb/not_authorised.html")
+    if request.method != "POST":
+        # Combining changes data, so only a POST from the confirm page does it.
+        return HttpResponseRedirect(
+            reverse("beedb:colCombine1", args=[col1.id, col2.id])  # type: ignore
+        )
     audit = Audit(
         dt=timezone.now(),
         transaction_cd=6,
@@ -523,8 +542,7 @@ def colCombine2(request, col1_ref, col2_ref):
     audit.save()
     col2.status = "M"
     col2.save()
-    context = {"col": col1}
-    return render(request, "beedb/colDetail.html", context)
+    return HttpResponseRedirect(reverse("beedb:colDetail", args=[col1.id]))  # type: ignore
 
 
 @login_required
@@ -764,6 +782,8 @@ def inspectDel(request, ins_ref):
 @login_required
 def colTransfer(request, col_ref):
     col = get_object_or_404(Colony, pk=col_ref)
+    if col.apiary.beek != request.user:
+        return render(request, "beedb/not_authorised.html")
     if request.method == "POST":
         # print("Post message received")
         nf = forms.TransferForm(request.POST)
@@ -792,6 +812,8 @@ def colTransfer(request, col_ref):
 @login_required
 def colSplit(request, col_ref):
     col = get_object_or_404(Colony, pk=col_ref)
+    if col.apiary.beek != request.user:
+        return render(request, "beedb/not_authorised.html")
     if request.method == "POST":
         # print("Post message received")
         nf = forms.ColonyAddForm(request.POST)
@@ -834,12 +856,8 @@ def colSplit(request, col_ref):
 def diaryDetail(request, diary_ref):
     usrInfo = usrCheck(request)
     diary = get_object_or_404(Diary, pk=diary_ref)
-    if diary.colony:
-        if diary.colony.apiary.beek != usrInfo["procBeek"]:
-            return render(request, "beedb/not_authorised.html")
-    elif diary.apiary:
-        if diary.apiary.beek != usrInfo["procBeek"]:
-            return render(request, "beedb/not_authorised.html")
+    if _diaryOwner(diary) != usrInfo["procBeek"]:
+        return render(request, "beedb/not_authorised.html")
     context = {"diary": diary}
     context["usrInfo"] = usrInfo  # type: ignore
     return render(request, "beedb/diaryDetail.html", context)
@@ -848,6 +866,8 @@ def diaryDetail(request, diary_ref):
 @login_required
 def diaryMod(request, diary_ref):
     diary = get_object_or_404(Diary, pk=diary_ref)
+    if _diaryOwner(diary) != request.user:
+        return render(request, "beedb/not_authorised.html")
 
     if request.method == "POST":
         # print("Post message received")
@@ -867,6 +887,8 @@ def diaryMod(request, diary_ref):
 @login_required
 def colDiaryAdd(request, col_ref):
     col = get_object_or_404(Colony, pk=col_ref)
+    if col.apiary.beek != request.user:
+        return render(request, "beedb/not_authorised.html")
 
     if request.method == "POST":
         # print("Post message received")
@@ -968,6 +990,8 @@ def treatDetail(request, treat_ref):
 @login_required
 def treatMod(request, treat_ref):
     treat = get_object_or_404(Treatment, pk=treat_ref)
+    if treat.colony.apiary.beek != request.user:
+        return render(request, "beedb/not_authorised.html")
 
     if request.method == "POST":
         # print("Post message received")
@@ -1270,7 +1294,7 @@ def activate_account(request, uidb64, token):
 
 @login_required
 def feedbackIndex(request):
-    if request.user.is_staff:
+    if isAppAdmin(request.user):
         feedbackList = Feedback.objects.all()
     else:
         feedbackList = Feedback.objects.filter(beek=request.user)
@@ -1305,11 +1329,13 @@ def userFeedbackAdd(request):
 @login_required
 def userFeedbackView(request, fb_ref):
     fb = get_object_or_404(Feedback, pk=fb_ref)
+    if fb.beek != request.user and not isAppAdmin(request.user):
+        return render(request, "beedb/not_authorised.html")
     context = {"fb": fb}
     return render(request, "beedb/userFeedbackView.html", context)
 
 
-@login_required
+@staff_required
 def adminFeedbackMod(request, fb_ref):
     fb = get_object_or_404(Feedback, pk=fb_ref)
 

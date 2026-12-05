@@ -27,7 +27,7 @@ Add Feedback
         </div> 
       {% endif %}
     </div>
-      {% if user.is_staff %}
+      {% if user.is_staff or user.is_superuser %}
         <span id="fb_update_button" class="">
           <a href="{% url 'beedb:adminfbMod' fb.id %}" class="btn btn-link btn-warning" role="button">Update</a>
         </span>
