@@ -29,7 +29,11 @@ markdown_extensions:
   - admonition
   - toc:
       permalink: true
-  - pymdownx.superfences
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
   - pymdownx.details
   - pymdownx.tabbed
   - pymdownx.highlight
@@ -37,14 +41,22 @@ markdown_extensions:
   - pymdownx.critic
   - pymdownx.snippets
 
+# With --strict (as the deploy runs it) these fail the build.
+validation:
+  omitted_files: warn
+  unrecognized_links: warn
+  anchors: warn
+
 nav:
   - Home: index.md
   - User guide:
       - Overview: user/overview.md
+      - Registering: user/register.md
   - Developer guide:
       - Overview: dev/overview.md
       - Testing: dev/testing.md
       - API: dev/api-guide.md
       - Shared helpers: dev/utilities.md
+      - Data model: erd.md
       - Tips & tricks: dev/tipstricks.md
       #- Contributing: guides/contributing.md
