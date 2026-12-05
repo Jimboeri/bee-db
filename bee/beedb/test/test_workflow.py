@@ -4,11 +4,16 @@ Everything goes through the real pages with the test client, as a
 browser would, so the redirects and success pages are covered too.
 """
 
+import secrets
+
 from django.contrib.auth.models import User  # type: ignore
 from django.test import TestCase  # type: ignore
 from django.urls import reverse  # type: ignore
 
 from beedb import models
+
+# Made up per run, so no password is stored in the code.
+PASSWORD = secrets.token_urlsafe(16)
 
 
 class BeekeeperWorkflowTests(TestCase):
@@ -16,7 +21,7 @@ class BeekeeperWorkflowTests(TestCase):
 
     @classmethod
     def setUpTestData(cls):
-        cls.beek = User.objects.create_user("wf_beek", password="wf-pass-123")
+        cls.beek = User.objects.create_user("wf_beek", password=PASSWORD)
         cls.strips = models.TreatmentType.objects.create(
             name="WfStrips",
             manufacturer="M",
@@ -29,7 +34,7 @@ class BeekeeperWorkflowTests(TestCase):
     def _login(self):
         resp = self.client.post(
             reverse("beedb:login"),
-            {"username": "wf_beek", "password": "wf-pass-123"},
+            {"username": "wf_beek", "password": PASSWORD},
         )
         self.assertRedirects(resp, reverse("beedb:index"))
 
