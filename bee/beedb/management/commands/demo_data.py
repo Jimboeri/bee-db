@@ -189,6 +189,10 @@ class Command(BaseCommand):
         }
         html = render_to_string("accounts/email/activation_email.html", context)
         (Path(folder) / "activation.html").write_text(html)
+        html = render_to_string(
+            "accounts/email/password_reset_email.html", {**context, "user": beek}
+        )
+        (Path(folder) / "password-reset.html").write_text(html)
         self.stdout.write(f"Emails written to {folder}.")
 
     def _session(self, userId):

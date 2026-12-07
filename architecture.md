@@ -57,7 +57,7 @@ Everything is under `/beedb/` ([bee/beedb/urls.py](bee/beedb/urls.py)), grouped:
 /admin/                            Django admin (root URLconf)
 ```
 
-Auth uses Django's built-in `auth_views.PasswordChangeView`/`PasswordResetView` family rebound to custom templates under `templates/accounts/`.
+Auth uses Django's built-in `auth_views.PasswordChangeView`/`PasswordResetView` family rebound to custom templates under `templates/accounts/`. `PasswordResetView` uses [`MessagePasswordResetForm`](bee/beedb/forms.py), which queues the reset email as a `Message` instead of sending it over SMTP from the web process (the web container has no SMTP settings). Sign-up (`CustomUserCreationForm`) applies `AUTH_PASSWORD_VALIDATORS`, like changing or resetting a password.
 
 ## Management commands ([bee/beedb/management/commands/](bee/beedb/management/commands/))
 
@@ -71,7 +71,7 @@ Auth uses Django's built-in `auth_views.PasswordChangeView`/`PasswordResetView` 
 
 A single `while True` loop:
 
-1. Every second: drain unprocessed `Message` rows via [`sendMessage()`](bee/beedb/background.py#L119), which builds an Apprise `mailtos://` URL.
+1. Every second: drain unprocessed `Message` rows via `sendMessage()`, which builds an Apprise `mailtos://` URL from the `SMTP_*` settings. It never raises: a bad setting (e.g. blank `SMTP_USER`) or an Apprise error counts as a failed attempt (logged without the password), retried after `MESSAGE_RETRY_BACKOFF_SECONDS` and given up after `MESSAGE_MAX_ATTEMPTS`, so one bad message can't crash-loop the process.
 2. Every 15 seconds: call [`checkIfWeeklyReminders()`](bee/beedb/background.py#L366) (gated on `Config.commsWeeklyDay` + `lstWeekly`).
 3. On hour rollover: [`procHourlyDiary()`](bee/beedb/background.py#L239) — emails each user whose colonies have newly-overdue diary entries, then stamps `Diary.notifyDt`.
 4. On startup: [`check_config()`](bee/beedb/background.py#L63) seeds Config keys, [`loadSizeChoices()`](bee/beedb/background.py#L96) upserts from `sizeChoice.json`.

@@ -119,59 +119,62 @@ def loadSizeChoices():
 
 
 # ******************************************************************
-def sendMessage(msg):
-    """
-    Function that takes a message and sends it out by whatever channel the user defines
-    """
-    # beek = Profile.objects.filter(user=msg.beek)[0]
+def _mailUrl(msg):
+    """The apprise URL that sends msg to its beekeeper by email.
 
-    smtp_host = os.environ.get("SMTP_HOST", "smtp.gmail.com")
-    # smtp_port = os.environ.get("SMTP_PORT", 465)
-    smtp_user = os.environ.get("SMTP_USER", "auto@west.net.nz")
-    # smtp_password = os.environ.get("SMTP_PASSWORD")
-    smtp_from = os.environ.get("SMTP_FROM", "auto@west.net.nz")
+    Raises ValueError if SMTP_USER isn't an email address (e.g. it is empty
+    because .env leaves it blank). docker-compose passes unset SMTP_*
+    variables as empty strings, so empty values also fall back to defaults.
+    """
+    smtp_host = os.environ.get("SMTP_HOST") or "smtp.gmail.com"
+    smtp_user = os.environ.get("SMTP_USER") or ""
+    smtp_from = os.environ.get("SMTP_FROM") or smtp_user
     smtp_from_name = "Bee database system"
 
-    lUser = smtp_user.split("@")
-    cUsr = lUser[0]
-    cDomain = lUser[1]
+    cUsr, at, cDomain = smtp_user.partition("@")
+    if not (cUsr and at and cDomain):
+        raise ValueError(
+            "SMTP_USER must be an email address (user@domain); "
+            "it is empty or not an address, so no email can be sent"
+        )
+    return f"mailtos://{cUsr}:{settings.EMAIL_HOST_PASSWORD}@{cDomain}/{msg.beek.email}/?smtp={smtp_host}&from={smtp_from}&name={smtp_from_name}&user={smtp_user}"
 
-    # print(f"Beek name is {beek.user.username}")
-    apobj = apprise.Apprise()
-    # url = f"mailtos://{cUsr}:{smtp_password}@{cDomain}/{msg.beek.email}/?smtp={smtp_host}&from={smtp_from}&name={smtp_from_name}&user={smtp_user}"
-    url = f"mailtos://{cUsr}:{settings.EMAIL_HOST_PASSWORD}@{cDomain}/{msg.beek.email}/?smtp={smtp_host}&from={smtp_from}&name={smtp_from_name}&user={smtp_user}"
 
-    # print(f"URL is {url}")
-    apobj.add(url)
-    if not apobj.notify(
-        body=msg.html,
-        title=msg.subject,
-    ):
-        msg.attempts += 1
-        msg.lastTryDt = timezone.now()
-        msg.save()
-        if msg.attempts >= MESSAGE_MAX_ATTEMPTS:
-            logging.error(
-                f"Message {msg.id} to {msg.beek.email} failed after {msg.attempts} attempts; giving up"
-            )
-        else:
-            logging.warning(
-                f"Message {msg.id} to {msg.beek.email} send failed (attempt {msg.attempts}/{MESSAGE_MAX_ATTEMPTS})"
-            )
-    else:
+def sendMessage(msg):
+    """Send one Message by email.
+
+    Never raises: any problem (bad settings, apprise errors) counts as a
+    failed attempt, so one bad message or setting can't crash the
+    background loop. pendingMessages() stops retrying after
+    MESSAGE_MAX_ATTEMPTS.
+    """
+    try:
+        apobj = apprise.Apprise()
+        apobj.add(_mailUrl(msg))
+        sent = apobj.notify(body=msg.html, title=msg.subject)
+        reason = "apprise could not send it"
+    except Exception as e:
+        # Only the type and text: the apprise URL holds the SMTP password.
+        sent = False
+        reason = f"{type(e).__name__}: {e}"
+
+    if sent:
         msg.processed = True
         msg.processedDt = timezone.now()
         msg.save()
+        return
 
-    # logging.info("About to use send_mail")
-    # send_mail(subject=msg.subject, message=msg.body, from_email=settings.DEFAULT_FROM_EMAIL,
-    #          recipient_list=[msg.beek.email], html_message=msg.html)
-    # logging.info("send_mail finished")
-    # msg.processed = True
-    # msg.processedDt = timezone.now()
-    # msg.save()
-
-    return
+    msg.attempts += 1
+    msg.lastTryDt = timezone.now()
+    msg.save()
+    if msg.attempts >= MESSAGE_MAX_ATTEMPTS:
+        logging.error(
+            f"Message {msg.id} to {msg.beek.email} failed after {msg.attempts} attempts; giving up ({reason})"
+        )
+    else:
+        logging.warning(
+            f"Message {msg.id} to {msg.beek.email} send failed (attempt {msg.attempts}/{MESSAGE_MAX_ATTEMPTS}): {reason}"
+        )
 
 
 # ******************************************************************
