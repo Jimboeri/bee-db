@@ -1,0 +1,475 @@
+"""Card 749: a demo beekeeper with made-up data, for documentation screenshots.
+
+    python manage.py demo_data                  # (re)build the demo beekeeper
+    python manage.py demo_data --session FILE   # ...and write a login session + ids
+    python manage.py demo_data --end-sessions   # log the demo beekeeper out
+    python manage.py demo_data --delete         # remove the demo beekeeper
+
+Every run deletes the demo beekeeper and everything they own, then builds it
+again, so the data always looks current (dates are relative to today). Only
+the demo beekeeper is touched; no other user's data is read or changed.
+
+The demo beekeeper has no usable password, so nobody can sign in as them.
+Screenshots use a session created with --session instead, which expires
+after an hour and is removed with --end-sessions.
+"""
+
+import datetime
+import io
+import json
+import math
+
+from django.conf import settings  # type: ignore
+from django.contrib.auth import (  # type: ignore
+    BACKEND_SESSION_KEY,
+    HASH_SESSION_KEY,
+    SESSION_KEY,
+)
+from django.contrib.auth.models import User  # type: ignore
+from django.contrib.sessions.backends.db import SessionStore  # type: ignore
+from django.contrib.sessions.models import Session  # type: ignore
+from django.core.files.base import ContentFile  # type: ignore
+from django.core.management.base import BaseCommand  # type: ignore
+from django.db import transaction  # type: ignore
+from django.utils import timezone  # type: ignore
+from PIL import Image, ImageDraw  # type: ignore
+
+from beedb.models import (
+    Apiary,
+    Audit,
+    Colony,
+    Diary,
+    Feedback,
+    Inspection,
+    Picture,
+    Transfer,
+    Treatment,
+    TreatmentType,
+)
+
+DEMO_USERNAME = "demo@example.com"
+SESSION_SECONDS = 3600
+
+
+def _ago(days):
+    return timezone.now() - datetime.timedelta(days=days)
+
+
+def _photo(name, colour):
+    """A made-up 'photo': an amber honeycomb pattern, as a JPEG upload."""
+    img = Image.new("RGB", (800, 600), colour)
+    draw = ImageDraw.Draw(img)
+    r = 40
+    w, h = math.sqrt(3) * r, 1.5 * r
+    for row in range(int(600 / h) + 2):
+        for col in range(int(800 / w) + 2):
+            cx = col * w + (w / 2 if row % 2 else 0)
+            cy = row * h
+            pts = [
+                (
+                    cx + r * math.cos(math.radians(60 * i + 30)),
+                    cy + r * math.sin(math.radians(60 * i + 30)),
+                )
+                for i in range(6)
+            ]
+            shade = (230, 160 + (row * 7 + col * 3) % 50, 40)
+            draw.polygon(pts, fill=shade, outline=(120, 70, 10))
+    buf = io.BytesIO()
+    img.save(buf, format="JPEG", quality=85)
+    return ContentFile(buf.getvalue(), name=name)
+
+
+def _picture(title, filename, colour, **targets):
+    pic = Picture(title=title, **targets)
+    pic.img = _photo(filename, colour)  # type: ignore
+    pic.save()
+    return pic
+
+
+def _treatmentType(name, **defaults):
+    """Use the existing treatment type of this name, or add it."""
+    tt = TreatmentType.objects.filter(name=name).first()
+    return tt or TreatmentType.objects.create(name=name, **defaults)
+
+
+def _deleteDemo():
+    """Delete the demo beekeeper and everything that belongs to them.
+
+    Transfers only point at a colony (and are kept if it goes), so they are
+    deleted first. Picture files go when the transaction commits.
+    """
+    Transfer.objects.filter(colony__apiary__beek__username=DEMO_USERNAME).delete()
+    User.objects.filter(username=DEMO_USERNAME).delete()
+
+
+class Command(BaseCommand):
+    help = "Build a demo beekeeper with made-up data for documentation screenshots."
+
+    def add_arguments(self, parser):
+        parser.add_argument(
+            "--session",
+            metavar="FILE",
+            help="Also log the demo beekeeper in; write the session key and "
+            "record ids to FILE as JSON.",
+        )
+        parser.add_argument(
+            "--end-sessions",
+            action="store_true",
+            help="Only log the demo beekeeper out (delete their sessions).",
+        )
+        parser.add_argument(
+            "--delete",
+            action="store_true",
+            help="Only delete the demo beekeeper and their data.",
+        )
+
+    def handle(self, *args, **options):
+        if options["end_sessions"]:
+            self._endSessions()
+            return
+        if options["delete"]:
+            self._endSessions()
+            with transaction.atomic():
+                _deleteDemo()
+            self.stdout.write("Demo beekeeper deleted.")
+            return
+
+        with transaction.atomic():
+            _deleteDemo()
+            ids = self._build()
+        self.stdout.write(f"Demo beekeeper {DEMO_USERNAME} built.")
+
+        if options["session"]:
+            ids["session"] = self._session(ids["user"])
+            ids["sessionCookie"] = settings.SESSION_COOKIE_NAME
+            with open(options["session"], "w") as f:
+                json.dump(ids, f, indent=2)
+            self.stdout.write(f"Session and ids written to {options['session']}.")
+
+    # ------------------------------------------------------------------
+    def _session(self, userId):
+        user = User.objects.get(pk=userId)
+        s = SessionStore()
+        s[SESSION_KEY] = str(user.pk)
+        s[BACKEND_SESSION_KEY] = "django.contrib.auth.backends.ModelBackend"
+        s[HASH_SESSION_KEY] = user.get_session_auth_hash()
+        s.set_expiry(SESSION_SECONDS)
+        s.create()
+        return s.session_key
+
+    def _endSessions(self):
+        user = User.objects.filter(username=DEMO_USERNAME).first()
+        if not user:
+            return
+        for s in Session.objects.filter(expire_date__gte=timezone.now()):
+            if s.get_decoded().get(SESSION_KEY) == str(user.pk):
+                s.delete()
+
+    # ------------------------------------------------------------------
+    def _build(self):
+        beek = User.objects.create_user(
+            DEMO_USERNAME,
+            email=DEMO_USERNAME,
+            first_name="Sam",
+            last_name="Demo",
+        )
+        beek.set_unusable_password()
+        beek.save()
+
+        prof = beek.profile  # type: ignore
+        prof.phoneNumber = "021 000 0000"
+        prof.bkRegistration = "D1234"
+        prof.address = "1 Example Road\nDemoville 0000"
+        # No emails for the demo beekeeper.
+        prof.commsWeeklySummary = False
+        prof.commsInspectionReminder = False
+        prof.save()
+
+        # --- Apiaries --------------------------------------------------
+        # Positions are in regional-park bush, so no map points at a home.
+        home = Apiary.objects.create(
+            beek=beek,
+            apiaryID="Home Orchard",
+            descr="Hives at the bottom of the orchard, facing north-east.",
+            latitude=-37.0760,
+            longitude=175.1760,
+            ownerResident="Sam Demo",
+            residentPhone="021 000 0000",
+            address="1 Example Road, Demoville",
+            location="Behind the feijoa hedge, on pallets.",
+            hazards="Electric fence along the driveway.",
+        )
+        hill = Apiary.objects.create(
+            beek=beek,
+            apiaryID="Hilltop Farm",
+            descr="Manuka block on a sheep farm.",
+            latitude=-37.1050,
+            longitude=175.1980,
+            ownerResident="A. Farmer",
+            residentPhone="09 000 0000",
+            address="200 Sample Valley Road",
+            location="Top paddock, by the water trough.",
+            hazards="Steep track; four-wheel drive only after rain. Bull in "
+            "the lower paddock.",
+        )
+        river = Apiary.objects.create(
+            beek=beek,
+            apiaryID="Old Riverside",
+            descr="Former site by the stream; flooded in autumn.",
+            latitude=-37.0600,
+            longitude=175.1200,
+            location="River flat below the bridge.",
+            status="R",
+            status_dt=_ago(100),
+        )
+        prof.lastApiary = home
+        prof.save()
+
+        # --- Colonies --------------------------------------------------
+        def colony(ap, name, descr, size=3, status="C", statusDays=None, **kw):
+            col = Colony.objects.create(
+                apiary=ap,
+                colonyID=name,
+                descr=descr,
+                size=size,
+                status=status,
+                **kw,
+            )
+            if statusDays is not None:
+                Colony.objects.filter(pk=col.pk).update(
+                    status_dt=_ago(statusDays), lastAction=_ago(statusDays)
+                )
+                col.refresh_from_db()
+            return col
+
+        kahu = colony(home, "Kahu", "Strong double brood box, Carniolan queen.", 4)
+        tui = colony(home, "Tui", "Nuc split from Kahu.", 2)
+        rata = colony(home, "Rata", "Swarm caught by the gate.", 3)
+        miro = colony(home, "Miro", "Lost over winter.", 3, "D", 50)
+        miro.notes = "Dead outs found at the March inspection; no stores left."
+        miro.save()
+        kowhai = colony(hill, "Kowhai", "Gentle bees, good on manuka.", 4)
+        pohutukawa = colony(hill, "Pohutukawa", "Bought as a full hive.", 3)
+        nikau = colony(hill, "Nikau", "Weak colony, combined into Kowhai.", 2, "M", 30)
+        matai = colony(river, "Matai", "Sold when the site closed.", 3, "S", 120)
+
+        # --- History: transfers and audit -------------------------------
+        def event(col, code, days, detail, ap=None, **transfer):
+            tr = None
+            if transfer:
+                tr = Transfer.objects.create(colony=col, dt=_ago(days), **transfer)
+            Audit.objects.create(
+                beek=beek,
+                apiary=ap or col.apiary,
+                colony=col,
+                transaction_cd=code,
+                dt=_ago(days),
+                detail=detail,
+                transfer=tr,
+            )
+
+        event(kahu, 5, 400, "Colony Kahu created", transaction=4, outgoing=False)
+        event(
+            pohutukawa,
+            4,
+            200,
+            "Bought from Sample Honey Co",
+            transaction=2,
+            outgoing=False,
+            beek_name="Sample Honey Co",
+            beek_registration="X9999",
+            cost=350,
+            size=3,
+        )
+        event(
+            rata,
+            3,
+            90,
+            "Swarm caught at Fence post by the gate",
+            transaction=3,
+            outgoing=False,
+            location="Fence post by the gate",
+            size=2,
+        )
+        event(tui, 2, 60, "Tui split from Kahu", transaction=5, outgoing=False)
+        event(
+            matai,
+            1,
+            120,
+            "Colony Matai sold to J. Example",
+            transaction=1,
+            beek_name="J. Example",
+            beek_email="j.example@example.com",
+            cost=300,
+            size=3,
+        )
+        event(miro, 8, 50, "Colony Miro has died. Notes: no stores left.")
+        event(nikau, 6, 30, "Colony Nikau combined into Kowhai")
+        Audit.objects.create(
+            beek=beek,
+            apiary=river,
+            transaction_cd=9,
+            dt=_ago(100),
+            detail="Apiary Old Riverside retired",
+        )
+
+        # --- Inspections ------------------------------------------------
+        # (days ago, numbers, eggs, varroa, weight, disease, temper, brood, queen seen, notes)
+        plans = {
+            kahu: [
+                (150, 2, 1, 3, 2, 1, 1, 7, True, "Started Bayvarol."),
+                (120, 1, 1, 2, 2, 1, 1, 8, False, "Added a super."),
+                (90, 1, 1, 2, 1, 1, 1, 9, True, "Queen cells on frame 4; split made."),
+                (60, 2, 1, 1, 2, 1, 3, 6, False, "Split taken for Tui."),
+                (30, 1, 1, 1, 1, 1, 1, 8, True, "Lots of nectar coming in."),
+                (6, 1, 1, 2, 1, 1, 1, 9, True, "Strong. Super nearly full."),
+            ],
+            tui: [
+                (45, 3, 3, 1, 3, 1, 1, 2, False, "New queen not seen yet."),
+                (25, 2, 1, 1, 2, 1, 1, 4, True, "Queen laying well."),
+                (8, 2, 1, 1, 2, 1, 1, 5, True, "Ready to move into a full box."),
+            ],
+            rata: [
+                (80, 2, 1, 2, 3, 1, 3, 5, True, "Settled in. Fed 1:1 syrup."),
+                (40, 2, 2, 3, 3, 1, 3, 5, False, "Spotty brood; check again."),
+                (20, 3, 2, 3, 3, 3, 5, 4, False, "Some chalkbrood. Defensive."),
+            ],
+            kowhai: [
+                (100, 2, 1, 2, 2, 1, 1, 7, True, ""),
+                (70, 2, 1, 4, 2, 1, 1, 7, False, "Mite count high: Apivar in."),
+                (30, 1, 1, 2, 2, 1, 1, 8, True, "Combined with Nikau."),
+                (10, 1, 1, 2, 1, 1, 1, 9, False, "Strips due out."),
+            ],
+            pohutukawa: [
+                (190, 2, 1, 1, 3, 1, 1, 6, True, "First look after purchase."),
+                (60, 2, 1, 2, 2, 1, 1, 7, False, ""),
+                (15, 2, 1, 2, 2, 1, 3, 7, True, "A bit stroppy today."),
+            ],
+        }
+        inspections = {}
+        for col, rows in plans.items():
+            for days, num, egg, var, wt, dis, tmp, brood, qs, notes in rows:
+                inspections[col] = Inspection.objects.create(
+                    colony=col,
+                    dt=_ago(days),
+                    numbers=num,
+                    eggs=egg,
+                    varroa=var,
+                    weight=wt,
+                    disease=dis,
+                    temper=tmp,
+                    broodFrames=brood,
+                    queen_seen=qs,
+                    notes=notes,
+                    size=col.size,
+                )
+            Colony.objects.filter(pk=col.pk).update(lastAction=_ago(rows[-1][0]))
+
+        # --- Reminders --------------------------------------------------
+        overdue = Diary.objects.create(
+            beek=beek,
+            apiary=home,
+            colony=rata,
+            subject="Check for chalkbrood",
+            details="Look at the brood pattern again and requeen if no better.",
+            dueDt=_ago(3),
+            notifyDt=_ago(3),  # already 'emailed', so the background sends nothing
+        )
+        upcoming = Diary.objects.create(
+            beek=beek,
+            apiary=home,
+            colony=kahu,
+            subject="Add a second super",
+            details="Take a spare super and a queen excluder.",
+            dueDt=_ago(-5),
+        )
+        Diary.objects.create(
+            beek=beek,
+            apiary=home,
+            colony=kahu,
+            subject="Remove Bayvarol strips",
+            dueDt=_ago(108),
+            notifyDt=_ago(108),
+            completed=True,
+        )
+
+        # --- Varroa treatments -----------------------------------------
+        apivar = _treatmentType(
+            "Apivar",
+            manufacturer="Véto-pharma",
+            requireRemoval=True,
+            daysInHive=56,
+            description="Amitraz strips.",
+            instructions="Two strips per brood box for 6 to 10 weeks.",
+        )
+        bayvarol = _treatmentType(
+            "Bayvarol",
+            manufacturer="Bayer",
+            requireRemoval=True,
+            daysInHive=42,
+            description="Flumethrin strips.",
+            instructions="Four strips per brood box for 6 weeks.",
+        )
+        dueOut = Treatment.objects.create(
+            treatmentType=apivar,
+            colony=kowhai,
+            insertDt=_ago(70),
+            removeDt=_ago(14),  # past due: shows "Treatment needs removal"
+            preVarroa=4,
+            trNotes="Two strips in the bottom box.",
+        )
+        done = Treatment.objects.create(
+            treatmentType=bayvarol,
+            colony=kahu,
+            insertDt=_ago(150),
+            removeDt=_ago(108),
+            completed=True,
+            preVarroa=3,
+            postVarroa=1,
+            trNotes="Counts well down after treatment.",
+        )
+
+        # --- Pictures ---------------------------------------------------
+        amber = (240, 190, 60)
+        _picture("Hives behind the hedge", "home.jpg", amber, beek=beek, apiary=home)
+        _picture("Track to the top paddock", "hill.jpg", amber, beek=beek, apiary=hill)
+        colPic = _picture(
+            "Kahu brood frame", "kahu.jpg", amber, beek=beek, apiary=home, colony=kahu
+        )
+        _picture("Tui new queen", "tui.jpg", amber, beek=beek, apiary=home, colony=tui)
+        insPic = _picture(
+            "Capped honey",
+            "kahu-honey.jpg",
+            amber,
+            beek=beek,
+            apiary=home,
+            colony=kahu,
+            inspection=inspections[kahu],
+        )
+
+        # --- Feedback ---------------------------------------------------
+        fb = Feedback.objects.create(
+            beek=beek,
+            subject="Show the queen's age on the colony page",
+            detail="It would help to see how old the queen is at a glance.",
+            feedbackType="R",
+            status="I",
+            devComment="Thanks, good idea. Added to the list of improvements.",
+            createdDt=_ago(20),
+            lstStatusDt=_ago(18),
+            lstCommentDt=_ago(18),
+        )
+
+        return {
+            "user": beek.pk,
+            "apiaries": {"home": home.pk, "hill": hill.pk, "river": river.pk},
+            "colonies": {
+                c.colonyID.lower(): c.pk
+                for c in (kahu, tui, rata, miro, kowhai, pohutukawa, nikau, matai)
+            },
+            "inspections": {c.colonyID.lower(): i.pk for c, i in inspections.items()},
+            "diaries": {"overdue": overdue.pk, "upcoming": upcoming.pk},
+            "treatments": {"dueOut": dueOut.pk, "done": done.pk},
+            "pictures": {"colony": colPic.pk, "inspection": insPic.pk},
+            "feedback": fb.pk,
+        }

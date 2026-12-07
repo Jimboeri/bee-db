@@ -59,6 +59,10 @@ Everything is under `/beedb/` ([bee/beedb/urls.py](bee/beedb/urls.py)), grouped:
 
 Auth uses Django's built-in `auth_views.PasswordChangeView`/`PasswordResetView` family rebound to custom templates under `templates/accounts/`.
 
+## Management commands ([bee/beedb/management/commands/](bee/beedb/management/commands/))
+
+- **`demo_data`** — builds the demo beekeeper `demo@example.com` with made-up apiaries, colonies, history, inspections, reminders, treatments, photos and feedback, for documentation screenshots. Deletes and rebuilds only that user on every run (dates relative to today); no usable password and no emails. `--session FILE` writes a one-hour login session plus record ids as JSON, `--end-sessions` signs out, `--delete` removes it. See [docs/dev/screenshots.md](docs/dev/screenshots.md).
+
 ## Forms
 
 26 form classes in [forms.py](bee/beedb/forms.py) — mix of `ModelForm` (most CRUD) and plain `Form` (multi-step flows like `ColonyAddForm`, `SwarmForm`, `PurchaseForm`, `InspectionOptionsForm`, and report parameter pickers). `CustomUserCreationForm` is a hand-rolled signup form (not Django's built-in).
@@ -87,10 +91,15 @@ Hemisphere logic lives in [`seasonCheck(latitude, dt)`](bee/beedb/background.py#
 | **Matomo** | `MATOMO_SITE_ID` injected into every template by [`beedb.context_processors.global_settings`](bee/beedb/context_processors.py). |
 | **ruff** | Linter + formatter; CI auto-commits fixes via `lint.yml`. |
 | **MkDocs (material)** | Docs site in [docs/](docs/), deployed to GitHub Pages by `deploy-mkdocs.yml`. |
+| **Playwright** (dev only) | Headless Chromium for the user-guide screenshots ([tools/screenshots/](tools/screenshots/)). Runs in its own Docker image, not in the app containers. |
 
 ## Testing
 
 `TEST_RUNNER = "beedb.test.runner.FixtureOnceRunner"` — a `DiscoverRunner` subclass that **pre-loads `fixture3.json` once per test DB** rather than per-class. Tests under [bee/beedb/test/](bee/beedb/test/) assume fixture users (e.g. `rod@west.net.nz`) exist and use `serialized_rollback = True` with `setUpTestData`. CI ([.github/workflows/run-tests.yml](.github/workflows/run-tests.yml)) spins up a Postgres 16 service container and runs `migrate` + `test`.
+
+## Documentation tooling
+
+User-guide screenshots are generated, not taken by hand. [tools/screenshots/take.sh](tools/screenshots/take.sh) builds a Playwright image, runs `manage.py demo_data --session`, then [shots.py](tools/screenshots/shots.py) signs in with that session cookie against the dev site (`localhost:8005`, host network) and saves each `Shot` to `docs/img/<topic>/`. The session is removed afterwards. Matomo requests are blocked so runs don't count as visits.
 
 ## Notable architectural traits
 

@@ -1,0 +1,146 @@
+"""Card 749: take the user-guide screenshots.
+
+Run through take.sh, which builds the demo beekeeper first and runs this in
+the Playwright Docker image. To add a screenshot, add a Shot to SHOTS.
+
+    tools/screenshots/take.sh                 # every screenshot
+    tools/screenshots/take.sh apiaries/       # only names containing "apiaries/"
+
+Environment (set by take.sh):
+    BASE_URL    the running dev site, e.g. http://localhost:8005
+    DEMO_JSON   file written by `manage.py demo_data --session`: the
+                session key and the demo records' ids
+"""
+
+import json
+import os
+import sys
+from dataclasses import dataclass
+from pathlib import Path
+from urllib.parse import urlparse
+
+from playwright.sync_api import sync_playwright
+
+OUT = Path(__file__).resolve().parents[2] / "docs" / "img"
+VIEWPORT = {"width": 1280, "height": 800}
+
+
+@dataclass
+class Shot:
+    """One screenshot.
+
+    name:      file under docs/img/, without .png (e.g. "apiaries/detail")
+    url:       page address; {apiaries[home]}-style fields come from the
+               demo ids (see demo_data.py)
+    anonymous: take it signed out (sign-in and sign-up pages)
+    click:     CSS selector to click first, e.g. to open a menu
+    element:   CSS selector: capture just this part of the page
+    fullPage:  capture the whole page, not just the window
+    jpeg:      save as .jpg: much smaller for pages with a satellite map
+    """
+
+    name: str
+    url: str
+    anonymous: bool = False
+    click: str | None = None
+    element: str | None = None
+    fullPage: bool = False
+    jpeg: bool = False
+
+
+ACTIONS = "button.dropdown-toggle"
+
+SHOTS = [
+    # Signing in
+    Shot("account/login", "/beedb/login/", anonymous=True),
+    # Apiaries
+    Shot("apiaries/list", "/beedb/", fullPage=True, jpeg=True),
+    Shot(
+        "apiaries/detail",
+        "/beedb/apiary/{apiaries[home]}/",
+        fullPage=True,
+        jpeg=True,
+    ),
+    Shot("apiaries/actions", "/beedb/apiary/{apiaries[home]}/", click=ACTIONS),
+    Shot("apiaries/add", "/beedb/apiary/add/", fullPage=True),
+    Shot(
+        "apiaries/retired-list",
+        "/beedb/",
+        click="button[data-target='#retired_list']",
+        element="#retired_apiaries",
+    ),
+    Shot("apiaries/retire-blocked", "/beedb/apiary/retire/{apiaries[hill]}/"),
+    Shot("apiaries/retired-detail", "/beedb/apiary/{apiaries[river]}/", jpeg=True),
+    # Colonies
+    Shot("colonies/detail", "/beedb/colony/{colonies[kahu]}/", fullPage=True),
+    Shot("colonies/actions", "/beedb/colony/{colonies[kahu]}/", click=ACTIONS),
+    # Inspections
+    Shot(
+        "inspections/detail",
+        "/beedb/inspection/{inspections[kahu]}/",
+        fullPage=True,
+    ),
+    Shot("inspections/add", "/beedb/inspection/add/{colonies[kahu]}/", fullPage=True),
+    # Varroa treatments
+    Shot("treatments/detail", "/beedb/treatment/{treatments[dueOut]}/"),
+    # Reminders
+    Shot("reminders/detail", "/beedb/diary/{diaries[overdue]}/"),
+    # Reports
+    Shot("reports/menu", "/beedb/reports/"),
+    # Feedback
+    Shot("feedback/list", "/beedb/fbIndex/"),
+]
+
+
+def _take(page, shot, ids, base):
+    page.goto(base + shot.url.format(**ids), wait_until="networkidle")
+    if shot.click:
+        page.click(shot.click)
+    page.wait_for_timeout(500)  # menus open and map tiles settle
+    path = OUT / f"{shot.name}.{'jpg' if shot.jpeg else 'png'}"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    opts = {"path": path, "quality": 80} if shot.jpeg else {"path": path}
+    if shot.element:
+        page.locator(shot.element).screenshot(**opts)
+    else:
+        page.screenshot(full_page=shot.fullPage, **opts)
+    print(f"  {path.relative_to(OUT.parents[1])}")
+
+
+def main(filters):
+    base = os.environ["BASE_URL"].rstrip("/")
+    ids = json.loads(Path(os.environ["DEMO_JSON"]).read_text())
+    shots = [s for s in SHOTS if not filters or any(f in s.name for f in filters)]
+    if not shots:
+        sys.exit(f"No screenshots match {filters}")
+
+    with sync_playwright() as p:
+        browser = p.chromium.launch()
+        signedIn = browser.new_context(viewport=VIEWPORT)
+        signedIn.add_cookies(
+            [
+                {
+                    "name": ids["sessionCookie"],
+                    "value": ids["session"],
+                    "domain": urlparse(base).hostname,
+                    "path": "/",
+                }
+            ]
+        )
+        signedOut = browser.new_context(viewport=VIEWPORT)
+        for ctx in (signedIn, signedOut):
+            # Keep screenshot runs out of the site's visitor statistics.
+            ctx.route("**/webstat.west.net.nz/**", lambda route: route.abort())
+
+        print(f"Taking {len(shots)} screenshot(s) from {base}:")
+        for shot in shots:
+            page = (signedOut if shot.anonymous else signedIn).new_page()
+            _take(page, shot, ids, base)
+            if not shot.anonymous and "/login" in page.url:
+                sys.exit("Not signed in: the demo session was refused.")
+            page.close()
+        browser.close()
+
+
+if __name__ == "__main__":
+    main(sys.argv[1:])

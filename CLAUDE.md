@@ -32,6 +32,12 @@ ruff format
 # Dump a fixture from current DB state
 docker compose run --rm web python manage.py dumpdata > file.name
 
+# Docs: check the build (fails on broken links / pages missing from nav)
+docker run --rm -v $PWD:/docs squidfunk/mkdocs-material build --strict -d /tmp/site
+
+# Docs: rebuild the demo beekeeper and retake user-guide screenshots (stack must be running)
+tools/screenshots/take.sh [name-filter ...]
+
 # Postgres shell (inside the db container)
 psql -U postgres
 ```
@@ -91,6 +97,7 @@ Key cross-cutting tables:
 - `adminViews.py` — `/beedb/adminIndex/` admin pages.
 - `apiViews.py` + `serializers.py` — DRF endpoints under `/beedb/api/` (currently `treatmentType`).
 - `forms.py` — all ModelForm definitions.
+- `management/commands/demo_data.py` — builds the demo beekeeper `demo@example.com` used only for documentation screenshots (see `docs/dev/screenshots.md`). User-guide screenshots must come from it, never from real users' data.
 - `context_processors.global_settings` injects globals (e.g. `MATOMO_SITE_ID`) into every template.
 
 ### Testing
