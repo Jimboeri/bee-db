@@ -14,6 +14,7 @@ import datetime
 from django.contrib.auth.models import User  # type: ignore
 from django.db import models as djmodels  # type: ignore
 from django.test import TestCase  # type: ignore
+from django.urls import reverse  # type: ignore
 from django.utils import timezone  # type: ignore
 
 from beedb import models
@@ -280,3 +281,24 @@ class InspectionCharacterisationTests(TestCase):
     def test_colony_has_inspection_set_reverse_manager(self):
         insp = models.Inspection.objects.create(colony=self.colony)
         self.assertIn(insp, list(self.colony.inspection_set.all()))  # type: ignore
+
+
+class InspectionHealthScoreDisplayTests(TestCase):
+    """Card 585: the colony health score is shown to every beekeeper."""
+
+    serialized_rollback = True
+
+    @classmethod
+    def setUpTestData(cls):
+        cls.user = User.objects.create_user("insp_health_user")
+        apiary = models.Apiary.objects.create(apiaryID="InspHealthAp", beek=cls.user)
+        colony = models.Colony.objects.create(apiary=apiary, colonyID="InspHealthCol")
+        cls.ins = models.Inspection.objects.create(
+            colony=colony, numbers=2, eggs=1, varroa=2, weight=1, disease=1, temper=1
+        )
+
+    def test_any_beekeeper_sees_their_health_score(self):
+        self.client.force_login(self.user)
+        resp = self.client.get(reverse("beedb:inspectDetail", args=[self.ins.id]))
+        self.assertContains(resp, "Colony health")
+        self.assertContains(resp, f"{self.ins.healthScore():.0f}%")

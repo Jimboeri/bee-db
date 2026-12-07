@@ -1,30 +1,37 @@
-# Bee Database
+# Bee database
 
-A web based system for recording beehive & apiary information
+Bee database (bee-db) is a website for keeping your beekeeping records:
+where your hives are, what you found at each inspection, varroa
+treatments, and reminders of jobs to do. It works on a computer, a tablet
+or a phone, so you can record an inspection while you are at the hive.
 
-<!--
-Brief: Top-level User Guide for the bee-db project.
+![The apiary list: each apiary is shown on a map](img/apiaries/list.jpg)
 
-Purpose:
-- Provide end users with an overview of bee-db, primary features, and common workflows.
-- Point readers to installation, configuration, and usage instructions for running bee-db with Docker.
+## What you can record
 
-Suggested sections to include in this file:
-1. Introduction — What bee-db is and the problems it solves.
-2. Quick Start — Minimal steps to run bee-db (Docker commands or docker-compose) and verify it's working.
-3. Configuration — Important configuration files, environment variables, and recommended defaults.
-4. Usage — Typical workflows, CLI or web UI access, example queries or API endpoints.
-5. Troubleshooting — Common errors, logs locations, and basic debugging tips.
-6. Development & Testing — How to build locally, run tests, and contribute changes.
-7. Links — References to detailed docs, issue tracker, roadmap, and maintainers.
+- **Apiaries**: the places you keep bees, shown on a map, with access
+  notes and hazards.
+- **Colonies**: each hive, from when you get it (bought, a swarm, a split)
+  until it is sold, combined or lost.
+- **Inspections**: bee numbers, eggs and brood, varroa, stores, disease,
+  temper and whether you saw the queen, with a colony health score for
+  each inspection.
+- **Varroa treatments**: what went in, when it is due out, and mite counts
+  before and after.
+- **Reminders**: jobs for a colony, emailed to you when they are due.
+- **Photos**: of an apiary, a colony or an inspection.
+- **Reports**: a colony's or an apiary's history, and your purchases and
+  sales.
 
-Notes:
-- Keep examples minimal and copy-paste ready.
-- Link to other docs in the docs/ directory for detailed guides to avoid duplication.
-- Update the Quick Start whenever default ports, environment variables, or Docker images change.
--->
-# User guide
+## Getting started
 
-[User Guide](user/overview.md)
+1. [Create an account](user/register.md) at
+   [beedb.west.net.nz](https://beedb.west.net.nz/beedb/signup/).
+2. [Add your first apiary](user/apiaries.md#adding-an-apiary).
+3. Add your colonies, then record an inspection.
 
-[Developers guide](dev/overview.md)
+## Guides
+
+- [User guide](user/overview.md): how to use bee-db, with screenshots.
+- [Developer guide](dev/overview.md): how bee-db is built, tested and
+  documented.

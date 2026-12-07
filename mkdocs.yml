@@ -40,6 +40,8 @@ markdown_extensions:
   - pymdownx.inlinehilite
   - pymdownx.critic
   - pymdownx.snippets
+  - attr_list # image sizes, e.g. ![..](..){ width="300" }
+  - md_in_html # side-by-side images
 
 # With --strict (as the deploy runs it) these fail the build.
 validation:
@@ -49,10 +51,15 @@ validation:
 
 nav:
   - Home: index.md
+  # User guide sections follow card 585's order:
+  #   1 Introduction, 2 Registering & signing in, 3 Apiaries, 4 Colonies,
+  #   5 Inspections, 6 Varroa treatments, 7 Reminders, 8 Reports,
+  #   9 Other features, 10 Asking for improvements.
+  # Add each new page in its place (and link it in user/overview.md).
   - User guide:
-      - Overview: user/overview.md
-      - Registering: user/register.md
-      - Apiaries: user/apiaries.md
+      - Introduction: user/overview.md
+      - Registering and signing in: user/register.md
+      - Managing apiaries: user/apiaries.md
   - Developer guide:
       - Overview: dev/overview.md
       - Testing: dev/testing.md

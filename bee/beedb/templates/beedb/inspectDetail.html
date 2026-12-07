@@ -35,9 +35,7 @@ Inspection Details
           <tr><td>Disease : </td><td>{{ ins.get_disease_display }}</td></tr>
           <tr><td>Temper : </td><td>{{ ins.get_temper_display }}</td></tr>
           <tr><td>Queen seen : </td><td>{{ ins.queen_seen }}</td></tr>
-          {% if currUser.username == 'jim' %}
-            <tr><td>Colony health : </td><td>{{ ins.healthScore|floatformat:"0" }}%</td></tr>
-          {% endif %}
+          <tr><td>Colony health : </td><td>{{ ins.healthScore|floatformat:"0" }}%</td></tr>
           <tr><td>Notes : </td><td>{{ ins.notes }}</td></tr>
         </table>
       </div>

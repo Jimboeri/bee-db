@@ -93,6 +93,8 @@ Add a `Shot` to `SHOTS` in `tools/screenshots/shots.py`:
 | `click` | CSS selector to click first, e.g. `ACTIONS` opens a page's Actions menu |
 | `element` | CSS selector: capture only that part of the page |
 | `fullPage` | Capture the whole page, not just the 1280 × 800 window |
+| `clip` | `(x, y, width, height)`: capture only that area of the window, e.g. the page header |
+| `phone` | Take it on a phone-sized screen (390 × 844, drawn at double size) |
 | `jpeg` | Save as `.jpg`. Use it for pages with a satellite map: a quarter of the PNG size or less |
 
 If the page needs data the demo beekeeper doesn't have, add it in
