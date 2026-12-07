@@ -1,5 +1,7 @@
 from django import forms  # type: ignore
 from django.utils import timezone  # type: ignore
+from django.contrib.auth import password_validation  # type: ignore
+from django.contrib.auth.forms import PasswordResetForm  # type: ignore
 from django.contrib.auth.models import User  # type: ignore
 from django.core.exceptions import ValidationError  # type: ignore
 from django.contrib.auth.tokens import default_token_generator  # type: ignore
@@ -287,6 +289,35 @@ class DiaryForm(forms.Form):
             self.add_error("subject", "Need to have a subject for the reminder")
 
 
+class MessagePasswordResetForm(PasswordResetForm):
+    """ "Forgot password": queue the reset email as a Message (card 759).
+
+    Django's own form sends the email from the web container, which has no
+    SMTP settings, and only logs the failure. Like every other email, it
+    now goes through the Message table and background.py sends it.
+    """
+
+    def send_mail(
+        self,
+        subject_template_name,
+        email_template_name,
+        context,
+        from_email,
+        to_email,
+        html_email_template_name=None,
+    ):
+        subject = "".join(render_to_string(subject_template_name, context).split("\n"))
+        body = render_to_string(email_template_name, context)
+        html = body
+        if html_email_template_name:
+            html = render_to_string(html_email_template_name, context)
+        # background.py sends to the user's address (context["user"].email,
+        # which is to_email) and uses the HTML part.
+        models.Message.objects.create(
+            beek=context["user"], subject=subject.strip(), body=body, html=html
+        )
+
+
 class CustomUserCreationForm(forms.Form):
     # username = forms.CharField(label="Enter Username", min_length=4, max_length=150)
     email = forms.EmailField(label="Enter email")
@@ -314,6 +345,12 @@ class CustomUserCreationForm(forms.Form):
         if password1 and password2 and password1 != password2:
             raise ValidationError("Password don't match")
 
+        # The same rules as changing or resetting a password (card 759).
+        if password2:
+            email = self.cleaned_data.get("email", "")
+            password_validation.validate_password(
+                password2, User(username=email, email=email)
+            )
         return password2
 
     def save(self, request):

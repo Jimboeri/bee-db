@@ -186,6 +186,11 @@ class DemoEmailsAndLinksTests(TestCase):
         self.assertIn("demo@example.com is your email address", html)
         self.assertIn("https://beedb.west.net.nz" + self.ids["activatePath"], html)
 
+    def test_password_reset_email_is_written(self):
+        html = (self.tmp / "emails" / "password-reset.html").read_text()
+        self.assertIn("Reset your password", html)
+        self.assertIn("https://beedb.west.net.nz" + self.ids["resetPath"], html)
+
     def test_activation_link_changes_nothing(self):
         resp = self.client.get(self.ids["activatePath"], follow=True)
         self.assertContains(resp, "Account activated")

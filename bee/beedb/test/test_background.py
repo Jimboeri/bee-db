@@ -7,6 +7,8 @@ on the day they run.
 """
 
 import datetime
+import os
+import secrets
 import json
 from unittest import mock
 from zoneinfo import ZoneInfo
@@ -338,6 +340,12 @@ class SendMessageTests(TestCase):
     def setUpTestData(cls):
         cls.beek = User.objects.create_user("bg_msg", email="bee@example.com")
 
+    def setUp(self):
+        env = {"SMTP_USER": "auto@example.com", "SMTP_HOST": "smtp.example.com"}
+        patcher = mock.patch.dict(os.environ, env)
+        patcher.start()
+        self.addCleanup(patcher.stop)
+
     def _msg(self, **kwargs):
         return models.Message.objects.create(
             beek=self.beek, subject="S", html="<p>x</p>", **kwargs
@@ -365,6 +373,63 @@ class SendMessageTests(TestCase):
         self.assertFalse(msg.processed)
         self.assertEqual(msg.attempts, 1)
         self.assertIsNotNone(msg.lastTryDt)
+
+    # --- Card 759: a bad setting or message can't crash the loop ---------
+
+    def test_blank_smtp_user_counts_as_failed_attempt_not_crash(self):
+        # docker-compose passes a blank .env value as an empty string.
+        msg = self._msg()
+        with mock.patch.dict(os.environ, {"SMTP_USER": ""}):
+            with self.assertLogs(level="WARNING") as logs:
+                self._send(msg, True)
+        msg.refresh_from_db()
+        self.assertFalse(msg.processed)
+        self.assertEqual(msg.attempts, 1)
+        self.assertIn("SMTP_USER must be an email address", logs.output[0])
+
+    def test_apprise_error_counts_as_failed_attempt_not_crash(self):
+        msg = self._msg()
+        with mock.patch.object(background.apprise, "Apprise") as Apprise:
+            Apprise.return_value.notify.side_effect = RuntimeError("smtp down")
+            with self.assertLogs(level="WARNING") as logs:
+                background.sendMessage(msg)
+        msg.refresh_from_db()
+        self.assertEqual(msg.attempts, 1)
+        self.assertIn("RuntimeError: smtp down", logs.output[0])
+
+    def test_password_never_logged(self):
+        msg = self._msg()
+        password = secrets.token_urlsafe(16)  # made at run time (GitGuardian)
+        with (
+            mock.patch.object(background.settings, "EMAIL_HOST_PASSWORD", password),
+            mock.patch.object(background.apprise, "Apprise") as Apprise,
+        ):
+            Apprise.return_value.add.side_effect = ValueError("bad url")
+            with self.assertLogs(level="WARNING") as logs:
+                background.sendMessage(msg)
+        self.assertNotIn(password, "\n".join(logs.output))
+
+    def test_failing_message_is_given_up_and_others_still_send(self):
+        bad = self._msg()
+        with mock.patch.dict(os.environ, {"SMTP_USER": ""}):
+            for _ in range(background.MESSAGE_MAX_ATTEMPTS):
+                with self.assertLogs(level="WARNING"):
+                    background.sendMessage(bad)
+        bad.refresh_from_db()
+        self.assertEqual(bad.attempts, background.MESSAGE_MAX_ATTEMPTS)
+        self.assertNotIn(bad, background.pendingMessages())
+        good = self._msg()
+        self._send(good, True)
+        good.refresh_from_db()
+        self.assertTrue(good.processed)
+
+    def test_blank_from_and_host_fall_back_to_defaults(self):
+        msg = self._msg()
+        with mock.patch.dict(os.environ, {"SMTP_FROM": "", "SMTP_HOST": ""}):
+            apobj = self._send(msg, True)
+        url = apobj.add.call_args.args[0]
+        self.assertIn("smtp=smtp.gmail.com", url)
+        self.assertIn("from=auto@example.com", url)
 
     def test_pending_messages_respect_backoff_and_limit(self):
         now = timezone.now()

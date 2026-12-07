@@ -101,6 +101,12 @@ SHOTS = [
         "/beedb/password-reset/password_reset_done/",
         anonymous=True,
     ),
+    Shot(
+        "account/reset-email",
+        ".emails/password-reset.html",
+        local=True,
+        clip=(0, 0, 1280, 330),
+    ),
     Shot("account/reset-new-password", "{resetPath}", anonymous=True),
     Shot(
         "account/reset-complete",

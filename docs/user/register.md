@@ -8,8 +8,9 @@ your password.
 1. Go to the [sign-up page](https://beedb.west.net.nz/beedb/signup/), or
    click **Sign Up** at the top right of any bee-db page.
 2. Enter your email address, then choose a password and type it again to
-   confirm it. Store the password somewhere safe; a password manager is
-   the best place.
+   confirm it. It must follow the
+   [password rules](#changing-your-password). Store the password somewhere
+   safe; a password manager is the best place.
 3. Click **Submit**.
 
 ![The sign-up page](../img/account/signup.png)
@@ -78,7 +79,7 @@ When you are signed in:
 
 ![Changing your password](../img/account/change-password.png)
 
-A new password must:
+A password must:
 
 - be at least 8 characters long
 - not be too like your other details, such as your email address
@@ -88,7 +89,10 @@ A new password must:
 ## Forgotten your password?
 
 1. On the sign-in page, click **Forgot Password?**
-2. Enter the email address you signed up with and click **Submit**.
+2. Enter your account's email address and click **Submit**. This is the
+   **email** shown on your [profile](#changing-your-password). For most
+   accounts it is the address you sign in with; older accounts may have a
+   different username.
 
     ![Asking for a password reset](../img/account/reset-request.png)
 
@@ -96,20 +100,10 @@ A new password must:
 
     ![Reset link sent](../img/account/reset-sent.png)
 
-4. Open the email, titled *Password Reset Request - Bee database*, and click
-   the link in it. The email reads:
+4. Open the email, titled *Password Reset Request - Bee database*, and
+   click **Reset password**:
 
-    ```text
-    Hello you@example.com!
-
-    We've received a request to reset you@example.com's password.
-
-    If you would like to reset the password, visit the following link:
-
-    https://beedb.west.net.nz/beedb/password-confirm/...
-
-    If you did not request a password reset, please disregard this mail.
-    ```
+    ![The password reset email](../img/account/reset-email.png)
 
 5. Enter a new password twice and click **Reset Password**. It must follow
    the same rules as [changing your password](#changing-your-password).
@@ -123,6 +117,9 @@ A new password must:
 The link works once, for up to 3 days. If it has expired, the page says
 so: ask for a new one.
 
-!!! note
+!!! note "No email arrived?"
     For your security, bee-db shows the same *link has been sent* page
-    whether or not the address has an account.
+    whether or not the address has an account. If no email arrives within
+    a few minutes, check your spam or junk folder, then check you used the
+    email address on your profile. Accounts that aren't activated yet get
+    no reset email.
