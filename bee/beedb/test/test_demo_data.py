@@ -154,3 +154,45 @@ class DemoDataTests(TestCase):
         hill = models.Apiary.objects.get(beek=_demo(), apiaryID="Hilltop Farm")
         resp = self.client.get(reverse("beedb:apDetail", args=[hill.id]))
         self.assertContains(resp, "Treatment needs removal")
+
+
+@override_settings(MEDIA_ROOT=TEMP_MEDIA)
+class DemoEmailsAndLinksTests(TestCase):
+    """Card 750: --emails and the sign-up / reset links for screenshots."""
+
+    serialized_rollback = True
+
+    @classmethod
+    def tearDownClass(cls):
+        super().tearDownClass()
+        shutil.rmtree(TEMP_MEDIA, ignore_errors=True)
+
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, self.tmp, ignore_errors=True)
+        with self.captureOnCommitCallbacks(execute=True):
+            call_command(
+                "demo_data",
+                "--session",
+                str(self.tmp / "demo.json"),
+                "--emails",
+                str(self.tmp / "emails"),
+                stdout=open("/dev/null", "w"),
+            )
+        self.ids = json.loads((self.tmp / "demo.json").read_text())
+
+    def test_activation_email_is_written(self):
+        html = (self.tmp / "emails" / "activation.html").read_text()
+        self.assertIn("demo@example.com is your email address", html)
+        self.assertIn("https://beedb.west.net.nz" + self.ids["activatePath"], html)
+
+    def test_activation_link_changes_nothing(self):
+        resp = self.client.get(self.ids["activatePath"], follow=True)
+        self.assertContains(resp, "Account activated")
+        self.assertTrue(_demo().is_active)
+        self.assertFalse(_demo().has_usable_password())
+
+    def test_reset_link_shows_the_new_password_form(self):
+        resp = self.client.get(self.ids["resetPath"], follow=True)
+        self.assertContains(resp, "Enter your new password")
+        self.assertFalse(_demo().has_usable_password())

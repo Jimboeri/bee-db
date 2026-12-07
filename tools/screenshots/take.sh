@@ -12,9 +12,10 @@ cd "$(dirname "$0")/../.."
 BASE_URL=${BASE_URL:-http://localhost:8005}
 IMAGE=bee-db-screenshots
 JSON=tools/screenshots/.demo.json
+EMAILS=tools/screenshots/.emails
 
 cleanup() {
-    rm -f "$JSON"
+    rm -rf "$JSON" "$EMAILS"
     docker compose run --rm -T web python manage.py demo_data --end-sessions \
         >/dev/null 2>&1 || true
 }
@@ -23,7 +24,8 @@ trap cleanup EXIT
 # Headless Chromium + Playwright (cached after the first build).
 docker build -q -t "$IMAGE" tools/screenshots >/dev/null
 
-docker compose run --rm -T web python manage.py demo_data --session "/code/$JSON"
+docker compose run --rm -T web python manage.py demo_data \
+    --session "/code/$JSON" --emails "/code/$EMAILS"
 
 docker run --rm --network host \
     --user "$(id -u):$(id -g)" -e HOME=/tmp \

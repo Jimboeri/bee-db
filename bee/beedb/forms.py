@@ -332,7 +332,7 @@ class CustomUserCreationForm(forms.Form):
             "request": request,
             "protocol": request.scheme,
             "username": self.cleaned_data.get("email"),
-            "domain": request.META["HTTP_HOST"],
+            "domain": request.get_host(),
             "uid": urlsafe_base64_encode(force_bytes(user.pk)),
             "token": default_token_generator.make_token(user),
             "email": user.email,
