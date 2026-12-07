@@ -12,3 +12,6 @@ bee/static/**/*.gz
 
 # coverage run data
 .coverage
+
+# demo session for screenshot runs (card 749)
+tools/screenshots/.demo.json

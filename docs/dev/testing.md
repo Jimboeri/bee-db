@@ -81,6 +81,9 @@ still look up fixture users by name.
   `assertNotContains(resp, "XuOwnerApiary")` is then reliable.
 - `tests.py` and `tests_views.py` are older files kept for their tests;
   don't add to them.
+- Don't build test data with the `demo_data` command: it is for
+  documentation screenshots and changes as screenshots need. Its own tests
+  are in `test_demo_data.py` (see [Updating screenshots](screenshots.md)).
 
 ## Writing tests
 
