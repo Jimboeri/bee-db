@@ -611,7 +611,7 @@ def inspectDetail(request, ins_ref):
     ins = get_object_or_404(Inspection, pk=ins_ref)
     if ins.colony.apiary.beek != usrInfo["procBeek"]:
         return render(request, "beedb/not_authorised.html")
-    context = {"ins": ins, "currUser": request.user}
+    context = {"ins": ins}
     context["usrInfo"] = usrInfo
     context["insPics"] = ins.picture_set.all()  # type: ignore
     return render(request, "beedb/inspectDetail.html", context)

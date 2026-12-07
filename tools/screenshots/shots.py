@@ -23,6 +23,13 @@ from playwright.sync_api import sync_playwright
 
 OUT = Path(__file__).resolve().parents[2] / "docs" / "img"
 VIEWPORT = {"width": 1280, "height": 800}
+# A typical phone, drawn at twice the size so text stays sharp.
+PHONE = {
+    "viewport": {"width": 390, "height": 844},
+    "device_scale_factor": 2,
+    "is_mobile": True,
+    "has_touch": True,
+}
 
 
 @dataclass
@@ -37,6 +44,8 @@ class Shot:
     element:   CSS selector: capture just this part of the page
     fullPage:  capture the whole page, not just the window
     jpeg:      save as .jpg: much smaller for pages with a satellite map
+    clip:      (x, y, width, height): capture just this area of the window
+    phone:     take it on a phone-sized screen instead of a desktop one
     """
 
     name: str
@@ -46,11 +55,23 @@ class Shot:
     element: str | None = None
     fullPage: bool = False
     jpeg: bool = False
+    clip: tuple[int, int, int, int] | None = None
+    phone: bool = False
 
 
 ACTIONS = "button.dropdown-toggle"
 
 SHOTS = [
+    # Introduction
+    Shot("intro/header", "/beedb/", clip=(0, 0, 1280, 90)),
+    Shot("intro/phone-colony", "/beedb/colony/{colonies[kahu]}/", phone=True),
+    Shot(
+        "intro/phone-menu",
+        "/beedb/",
+        phone=True,
+        click="button.navbar-toggler",
+        jpeg=True,
+    ),
     # Signing in
     Shot("account/login", "/beedb/login/", anonymous=True),
     # Apiaries
@@ -102,6 +123,9 @@ def _take(page, shot, ids, base):
     opts = {"path": path, "quality": 80} if shot.jpeg else {"path": path}
     if shot.element:
         page.locator(shot.element).screenshot(**opts)
+    elif shot.clip:
+        x, y, w, h = shot.clip
+        page.screenshot(clip={"x": x, "y": y, "width": w, "height": h}, **opts)
     else:
         page.screenshot(full_page=shot.fullPage, **opts)
     print(f"  {path.relative_to(OUT.parents[1])}")
@@ -116,25 +140,28 @@ def main(filters):
 
     with sync_playwright() as p:
         browser = p.chromium.launch()
-        signedIn = browser.new_context(viewport=VIEWPORT)
-        signedIn.add_cookies(
-            [
-                {
-                    "name": ids["sessionCookie"],
-                    "value": ids["session"],
-                    "domain": urlparse(base).hostname,
-                    "path": "/",
-                }
-            ]
-        )
-        signedOut = browser.new_context(viewport=VIEWPORT)
-        for ctx in (signedIn, signedOut):
-            # Keep screenshot runs out of the site's visitor statistics.
-            ctx.route("**/webstat.west.net.nz/**", lambda route: route.abort())
+        cookie = {
+            "name": ids["sessionCookie"],
+            "value": ids["session"],
+            "domain": urlparse(base).hostname,
+            "path": "/",
+        }
+        # (signed in?, phone?) -> browser context
+        contexts = {}
+        for signedIn in (True, False):
+            for phone in (True, False):
+                ctx = browser.new_context(
+                    **(PHONE if phone else {"viewport": VIEWPORT})
+                )
+                if signedIn:
+                    ctx.add_cookies([cookie])
+                # Keep screenshot runs out of the site's visitor statistics.
+                ctx.route("**/webstat.west.net.nz/**", lambda route: route.abort())
+                contexts[signedIn, phone] = ctx
 
         print(f"Taking {len(shots)} screenshot(s) from {base}:")
         for shot in shots:
-            page = (signedOut if shot.anonymous else signedIn).new_page()
+            page = contexts[not shot.anonymous, shot.phone].new_page()
             _take(page, shot, ids, base)
             if not shot.anonymous and "/login" in page.url:
                 sys.exit("Not signed in: the demo session was refused.")

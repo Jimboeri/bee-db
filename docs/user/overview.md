@@ -1,9 +1,90 @@
-# User guide
+# Introduction
 
-This is work in progress, please be patient.
+This guide shows you how to use bee database (bee-db) to keep your
+beekeeping records. The screenshots come from a demonstration account
+with made-up apiaries and colonies.
 
-## Logging in, creating & managing accounts
-[Registering or creating an account for yourself.](register.md)
+## What bee-db is for
 
-## Managing Apiaries and colonies (hives)
-[Adding, changing, retiring and reinstating apiaries.](apiaries.md)
+Bee-db keeps all your beekeeping records in one place, so you can:
+
+- see at a glance which colonies need attention: overdue reminders and
+  varroa treatments due out are flagged on the apiary page
+- look back over a colony's inspections to see how it is doing
+- get an email when a reminder falls due
+- keep a history of where each colony came from and what happened to it
+- get a weekly summary email, if you want one, that warns you when a
+  colony is overdue for an inspection. How often you want to inspect can
+  differ by season, and bee-db works out the season from where your
+  apiaries are, in either hemisphere
+
+## How your records fit together
+
+Everything belongs to an **apiary**. Each apiary holds **colonies**, and
+each colony has its own inspections, reminders, treatments and photos.
+
+```mermaid
+flowchart LR
+    A[Apiary] --> C[Colony]
+    C --> I[Inspections]
+    C --> R[Reminders]
+    C --> T[Varroa treatments]
+    A -. photos .- P[Photos]
+    C -. photos .- P
+    I -. photos .- P
+```
+
+So the usual order is: add an apiary, add its colonies, then record
+inspections as you do them.
+
+## Finding your way around
+
+Every page has the same header. Click your name (top right) to see your
+profile and preferences, or **Logout** to sign out.
+
+![The page header and menu](../img/intro/header.png)
+
+The menu bar has three items:
+
+| Menu | What it shows |
+|---|---|
+| **Apiaries** | Your home page: your apiaries and a map |
+| **Reports** | Colony and apiary reports, purchases and sales |
+| **Feedback & Comments** | Report a problem or ask for an improvement |
+
+Most of the work is done from an apiary or colony page. Their **Actions**
+(or **Other actions**) button opens a menu of what you can do there, and
+buttons at the bottom take you back up a level.
+
+![The colony page's Other actions menu](../img/colonies/actions.png)
+
+## On your phone
+
+Bee-db works on a phone, so you can record an inspection at the hive. On a
+narrow screen the menu folds away: tap the **☰** button to open it.
+
+<div class="grid" markdown>
+
+![A colony page on a phone](../img/intro/phone-colony.png){ width="260" }
+![The menu opened on a phone](../img/intro/phone-menu.jpg){ width="260" }
+
+</div>
+
+## Who can see your records
+
+Your records are private to you; other beekeepers can't see them. The
+site's administrators can look at an account, without changing anything,
+to help when you report a problem.
+
+## Contents of this guide
+
+1. **Introduction** (this page)
+2. [Registering and signing in](register.md)
+3. [Managing apiaries](apiaries.md)
+4. Managing colonies (coming soon)
+5. Inspections (coming soon)
+6. Varroa treatments (coming soon)
+7. Reminders (coming soon)
+8. Reports (coming soon)
+9. Other features: your profile, preferences and photos (coming soon)
+10. Asking for improvements (coming soon)
