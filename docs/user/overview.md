@@ -79,7 +79,7 @@ to help when you report a problem.
 ## Contents of this guide
 
 1. **Introduction** (this page)
-2. [Registering and signing in](register.md)
+2. [Registering and signing in](register.md): creating an account, signing in and out, changing or resetting your password
 3. [Managing apiaries](apiaries.md)
 4. Managing colonies (coming soon)
 5. Inspections (coming soon)

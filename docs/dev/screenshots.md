@@ -82,7 +82,10 @@ docker compose run --rm web python manage.py demo_data --delete        # remove
 Add a `Shot` to `SHOTS` in `tools/screenshots/shots.py`:
 
 ```python
-(Shot("colonies/split", "/beedb/colony/split/{colonies[kahu]}/", fullPage=True),)
+SHOTS = [
+    ...,
+    Shot("colonies/split", "/beedb/colony/split/{colonies[kahu]}/", fullPage=True),
+]
 ```
 
 | Field | Meaning |
@@ -92,10 +95,19 @@ Add a `Shot` to `SHOTS` in `tools/screenshots/shots.py`:
 | `anonymous` | Take it signed out, for the sign-in and sign-up pages |
 | `click` | CSS selector to click first, e.g. `ACTIONS` opens a page's Actions menu |
 | `element` | CSS selector: capture only that part of the page |
-| `fullPage` | Capture the whole page, not just the 1280 × 800 window |
+| `fullPage` | Capture the whole page. Otherwise the 1280 × 800 window is captured, trimmed to just below the page footer |
+| `fill` | `{CSS selector: text}` typed into a form before `click`, e.g. a wrong password to show the error |
+| `local` | `url` is a file under `tools/screenshots/`, e.g. `.emails/activation.html` (see below) |
 | `clip` | `(x, y, width, height)`: capture only that area of the window, e.g. the page header |
 | `phone` | Take it on a phone-sized screen (390 × 844, drawn at double size) |
 | `jpeg` | Save as `.jpg`. Use it for pages with a satellite map: a quarter of the PNG size or less |
+
+The `url` can also use `{activatePath}` and `{resetPath}`: the links from
+the demo beekeeper's sign-up and password-reset emails. Opening them
+changes nothing (the account is already active; the reset page only shows
+the form). `take.sh` also writes the emails bee-db sends as HTML files in
+`tools/screenshots/.emails/` (`demo_data --emails`), so they can be
+screenshotted with `local=True`. Both are deleted after the run.
 
 If the page needs data the demo beekeeper doesn't have, add it in
 `demo_data.py` and return its id from `_build()`. `test_demo_data.py`

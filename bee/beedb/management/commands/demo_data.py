@@ -2,6 +2,7 @@
 
     python manage.py demo_data                  # (re)build the demo beekeeper
     python manage.py demo_data --session FILE   # ...and write a login session + ids
+    python manage.py demo_data --emails DIR     # ...and write the demo's emails as HTML
     python manage.py demo_data --end-sessions   # log the demo beekeeper out
     python manage.py demo_data --delete         # remove the demo beekeeper
 
@@ -18,6 +19,7 @@ import datetime
 import io
 import json
 import math
+from pathlib import Path
 
 from django.conf import settings  # type: ignore
 from django.contrib.auth import (  # type: ignore
@@ -26,11 +28,16 @@ from django.contrib.auth import (  # type: ignore
     SESSION_KEY,
 )
 from django.contrib.auth.models import User  # type: ignore
+from django.contrib.auth.tokens import default_token_generator  # type: ignore
 from django.contrib.sessions.backends.db import SessionStore  # type: ignore
 from django.contrib.sessions.models import Session  # type: ignore
 from django.core.files.base import ContentFile  # type: ignore
 from django.core.management.base import BaseCommand  # type: ignore
 from django.db import transaction  # type: ignore
+from django.template.loader import render_to_string  # type: ignore
+from django.urls import reverse  # type: ignore
+from django.utils.encoding import force_bytes  # type: ignore
+from django.utils.http import urlsafe_base64_encode  # type: ignore
 from django.utils import timezone  # type: ignore
 from PIL import Image, ImageDraw  # type: ignore
 
@@ -113,6 +120,12 @@ class Command(BaseCommand):
             "record ids to FILE as JSON.",
         )
         parser.add_argument(
+            "--emails",
+            metavar="DIR",
+            help="Also write the emails bee-db sends the demo beekeeper, as "
+            "HTML files in DIR, for screenshots.",
+        )
+        parser.add_argument(
             "--end-sessions",
             action="store_true",
             help="Only log the demo beekeeper out (delete their sessions).",
@@ -139,14 +152,45 @@ class Command(BaseCommand):
             ids = self._build()
         self.stdout.write(f"Demo beekeeper {DEMO_USERNAME} built.")
 
+        beek = User.objects.get(pk=ids["user"])
+        uid = urlsafe_base64_encode(force_bytes(beek.pk))
+        token = default_token_generator.make_token(beek)
+        if options["emails"]:
+            self._emails(options["emails"], beek, uid, token)
         if options["session"]:
             ids["session"] = self._session(ids["user"])
             ids["sessionCookie"] = settings.SESSION_COOKIE_NAME
+            # Links from the sign-up and password-reset emails. Opening them
+            # changes nothing: the demo beekeeper is already active, and the
+            # reset page only shows the form.
+            ids["activatePath"] = reverse("beedb:activate", args=[uid, token])
+            ids["resetPath"] = reverse(
+                "beedb:password_reset_confirm", args=[uid, token]
+            )
             with open(options["session"], "w") as f:
                 json.dump(ids, f, indent=2)
             self.stdout.write(f"Session and ids written to {options['session']}.")
 
     # ------------------------------------------------------------------
+    def _emails(self, folder, beek, uid, token):
+        """Render the emails a beekeeper gets, addressed to the demo beekeeper.
+
+        Uses the same templates and context as the real emails (see
+        CustomUserCreationForm.save), with the public site address.
+        """
+        Path(folder).mkdir(parents=True, exist_ok=True)
+        context = {
+            "protocol": "https",
+            "domain": "beedb.west.net.nz",
+            "uid": uid,
+            "token": token,
+            "email": beek.email,
+            "username": beek.email,
+        }
+        html = render_to_string("accounts/email/activation_email.html", context)
+        (Path(folder) / "activation.html").write_text(html)
+        self.stdout.write(f"Emails written to {folder}.")
+
     def _session(self, userId):
         user = User.objects.get(pk=userId)
         s = SessionStore()

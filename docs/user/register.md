@@ -1,20 +1,128 @@
-# Registering (creating a user for yourself)
+# Registering and signing in
 
-To create a user on the bee database system go to the link here:
-[Sign up](https://beedb.west.net.nz/beedb/signup/)
-![Sign up page](../img/SignUp.png)
+How to create your bee-db account, sign in and out, and change or reset
+your password.
 
-Enter your email address and choose a password for yourself. Remember this password, the best option is to store it in a password manager if you use one.
+## Creating an account
 
-Then press 'Submit', and you should see this:
-![Sign up success page](../img/SignUpSuccess.png)
+1. Go to the [sign-up page](https://beedb.west.net.nz/beedb/signup/), or
+   click **Sign Up** at the top right of any bee-db page.
+2. Enter your email address, then choose a password and type it again to
+   confirm it. Store the password somewhere safe; a password manager is
+   the best place.
+3. Click **Submit**.
 
-Then check yupr email. You should find an email that looks similar to this:
-![Registration email](../img/RegistrationEmail.png)
+![The sign-up page](../img/account/signup.png)
 
-Click on the green 'Confirm address' button. This should take you back to the web, let you know your account has been activated and prompt you to login.
+You are taken to the sign-in page, with the message *Account created
+successfully, please check your email*. You can't sign in yet: first you
+need to confirm your email address.
 
-![Account activation page](../img/AccountActivation.png)
+### Confirming your email address
 
-Login with your email address and password. You will then come tou your 'Home' screen which will show you a list of your apiaries. But as you don't have any yet, click on the 'Add Apiary' link to get started.
-![Empty home page](../img/EmptyHomePage.png)
+Bee-db sends you an email titled *Action Required to Complete the Account
+Creation on the Bee Database system*. It looks like this:
+
+![The confirmation email](../img/account/activation-email.png)
+
+Click **Confirm address**. Your account is activated, and bee-db opens the
+sign-in page:
+
+![Account activated](../img/account/activated.png)
+
+!!! tip "No email?"
+    It can take a few minutes to arrive. Check your spam or junk folder.
+    If the link says *Link Expired*, the account wasn't activated: contact
+    the site administrator.
+
+## Signing in
+
+1. Click **Login** at the top right, or go to the
+   [sign-in page](https://beedb.west.net.nz/beedb/login/).
+2. In **Username**, enter your email address.
+3. Enter your password and click **Submit**.
+
+![The sign-in page](../img/account/login.png)
+
+You arrive at your apiary list. New accounts have no apiaries yet: see
+[adding an apiary](apiaries.md#adding-an-apiary) to get started.
+
+If the email address or password is wrong, the page says so and you can
+try again:
+
+![Wrong username or password](../img/account/login-error.png)
+
+If you have forgotten your password, see
+[below](#forgotten-your-password).
+
+## Signing out
+
+Click **Logout** at the top right of any page.
+
+![Signed out](../img/account/logout.png)
+
+You stay signed in until you sign out, so always sign out on a shared
+computer.
+
+## Changing your password
+
+When you are signed in:
+
+1. Click your email address at the top right. This opens your profile.
+2. In the menu on the left, click **Reset password**.
+
+    ![Your profile, with Reset password in the menu](../img/account/profile.png)
+
+3. Enter your current password, then the new one twice.
+4. Click **Submit**. You go back to your apiary list.
+
+![Changing your password](../img/account/change-password.png)
+
+A new password must:
+
+- be at least 8 characters long
+- not be too like your other details, such as your email address
+- not be a commonly used password
+- not be all numbers
+
+## Forgotten your password?
+
+1. On the sign-in page, click **Forgot Password?**
+2. Enter the email address you signed up with and click **Submit**.
+
+    ![Asking for a password reset](../img/account/reset-request.png)
+
+3. Bee-db says a link has been sent:
+
+    ![Reset link sent](../img/account/reset-sent.png)
+
+4. Open the email, titled *Password Reset Request - Bee database*, and click
+   the link in it. The email reads:
+
+    ```text
+    Hello you@example.com!
+
+    We've received a request to reset you@example.com's password.
+
+    If you would like to reset the password, visit the following link:
+
+    https://beedb.west.net.nz/beedb/password-confirm/...
+
+    If you did not request a password reset, please disregard this mail.
+    ```
+
+5. Enter a new password twice and click **Reset Password**. It must follow
+   the same rules as [changing your password](#changing-your-password).
+
+    ![Choosing a new password](../img/account/reset-new-password.png)
+
+6. Your password is changed. Click **Login** to sign in with it.
+
+    ![Password reset](../img/account/reset-complete.png)
+
+The link works once, for up to 3 days. If it has expired, the page says
+so: ask for a new one.
+
+!!! note
+    For your security, bee-db shows the same *link has been sent* page
+    whether or not the address has an account.

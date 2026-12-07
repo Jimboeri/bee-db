@@ -42,10 +42,13 @@ class Shot:
     anonymous: take it signed out (sign-in and sign-up pages)
     click:     CSS selector to click first, e.g. to open a menu
     element:   CSS selector: capture just this part of the page
-    fullPage:  capture the whole page, not just the window
+    fullPage:  capture the whole page, not just the window (otherwise the
+               window, trimmed to just below the page footer)
     jpeg:      save as .jpg: much smaller for pages with a satellite map
     clip:      (x, y, width, height): capture just this area of the window
     phone:     take it on a phone-sized screen instead of a desktop one
+    fill:      {CSS selector: text} typed into a form before clicking
+    local:     url is a file under tools/screenshots/ (e.g. a rendered email)
     """
 
     name: str
@@ -57,6 +60,8 @@ class Shot:
     jpeg: bool = False
     clip: tuple[int, int, int, int] | None = None
     phone: bool = False
+    fill: dict[str, str] | None = None
+    local: bool = False
 
 
 ACTIONS = "button.dropdown-toggle"
@@ -72,8 +77,38 @@ SHOTS = [
         click="button.navbar-toggler",
         jpeg=True,
     ),
-    # Signing in
+    # Registering and signing in (all signed out, except changing password)
+    Shot("account/signup", "/beedb/signup/", anonymous=True),
+    Shot(
+        "account/activation-email",
+        ".emails/activation.html",
+        local=True,
+        clip=(0, 0, 1280, 420),
+    ),
+    Shot("account/activated", "{activatePath}", anonymous=True),
     Shot("account/login", "/beedb/login/", anonymous=True),
+    Shot(
+        "account/login-error",
+        "/beedb/login/",
+        anonymous=True,
+        fill={"#id_username": "demo@example.com", "#id_password": "wrong"},
+        click="button[type=submit]",
+    ),
+    Shot("account/logout", "/beedb/logout/", anonymous=True),
+    Shot("account/reset-request", "/beedb/password-reset/", anonymous=True),
+    Shot(
+        "account/reset-sent",
+        "/beedb/password-reset/password_reset_done/",
+        anonymous=True,
+    ),
+    Shot("account/reset-new-password", "{resetPath}", anonymous=True),
+    Shot(
+        "account/reset-complete",
+        "{resetPath}password_reset_complete",
+        anonymous=True,
+    ),
+    Shot("account/profile", "/beedb/profile/"),
+    Shot("account/change-password", "/beedb/passwordMod/"),
     # Apiaries
     Shot("apiaries/list", "/beedb/", fullPage=True, jpeg=True),
     Shot(
@@ -114,9 +149,16 @@ SHOTS = [
 
 
 def _take(page, shot, ids, base):
-    page.goto(base + shot.url.format(**ids), wait_until="networkidle")
+    if shot.local:
+        url = (Path(__file__).parent / shot.url).resolve().as_uri()
+    else:
+        url = base + shot.url.format(**ids)
+    page.goto(url, wait_until="networkidle")
+    for selector, text in (shot.fill or {}).items():
+        page.fill(selector, text)
     if shot.click:
         page.click(shot.click)
+        page.wait_for_load_state("networkidle")
     page.wait_for_timeout(500)  # menus open and map tiles settle
     path = OUT / f"{shot.name}.{'jpg' if shot.jpeg else 'png'}"
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -126,8 +168,25 @@ def _take(page, shot, ids, base):
     elif shot.clip:
         x, y, w, h = shot.clip
         page.screenshot(clip={"x": x, "y": y, "width": w, "height": h}, **opts)
+    elif shot.fullPage:
+        page.screenshot(full_page=True, **opts)
     else:
-        page.screenshot(full_page=shot.fullPage, **opts)
+        # Trim the empty space below the page footer on short pages.
+        footer = page.locator("table.bd_footer")
+        box = footer.bounding_box() if footer.count() else None
+        height = (
+            VIEWPORT["height"]
+            if shot.phone or not box
+            else box["y"] + box["height"] + 10
+        )
+        width = page.viewport_size["width"]
+        clip = {
+            "x": 0,
+            "y": 0,
+            "width": width,
+            "height": min(height, page.viewport_size["height"]),
+        }
+        page.screenshot(clip=clip, **opts)
     print(f"  {path.relative_to(OUT.parents[1])}")
 
 
