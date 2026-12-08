@@ -69,12 +69,14 @@ Auth uses Django's built-in `auth_views.PasswordChangeView`/`PasswordResetView` 
 
 ## Background process ([background.py](bee/beedb/background.py))
 
-A single `while True` loop:
+A single `while True` loop; each pass is [`runOnce(state)`](bee/beedb/background.py), run through `runSafely()`:
 
 1. Every second: drain unprocessed `Message` rows via `sendMessage()`, which builds an Apprise `mailtos://` URL from the `SMTP_*` settings. It never raises: a bad setting (e.g. blank `SMTP_USER`) or an Apprise error counts as a failed attempt (logged without the password), retried after `MESSAGE_RETRY_BACKOFF_SECONDS` and given up after `MESSAGE_MAX_ATTEMPTS`, so one bad message can't crash-loop the process.
 2. Every 15 seconds: call [`checkIfWeeklyReminders()`](bee/beedb/background.py#L366) (gated on `Config.commsWeeklyDay` + `lstWeekly`).
 3. On hour rollover: [`procHourlyDiary()`](bee/beedb/background.py#L239) — emails each user whose colonies have newly-overdue diary entries, then stamps `Diary.notifyDt`.
 4. On startup: [`check_config()`](bee/beedb/background.py#L63) seeds Config keys, [`loadSizeChoices()`](bee/beedb/background.py#L96) upserts from `sizeChoice.json`.
+
+**Losing the database** (card 770): the process keeps one connection for its whole life, so a Postgres restart used to raise an uncaught `OperationalError` and kill it. `runSafely()` now catches `OperationalError`/`InterfaceError` from the startup work and from each pass, logs one line, closes the broken connection (Django opens a new one on the next query) and tries again after `DB_RETRY_SECONDS`. Any other exception still stops the process, so real bugs aren't hidden. The hourly diary job is only marked done for the hour once it has finished, so a pass that fails part way through runs it again.
 
 Hemisphere logic lives in [`seasonCheck(latitude, dt)`](bee/beedb/background.py#L167) — used by [`currentInspectionCycle()`](bee/beedb/background.py#L206) which picks the user's first current apiary's latitude to choose between `inspectPeriod{Spring,Summer,Autumn,Winter}` from their `Profile`.
 

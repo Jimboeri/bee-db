@@ -450,3 +450,126 @@ class SendMessageTests(TestCase):
         self.assertNotIn(tooSoon.id, pending)
         self.assertNotIn(givenUp.id, pending)
         self.assertNotIn(sent.id, pending)
+
+
+class LostDatabaseTests(TestCase):
+    """Card 770: a Postgres restart must not stop the background process.
+
+    The real connection is never closed here (that would break the test
+    transaction): connection.close is mocked and errors are raised by
+    mocked jobs, as a dropped connection would raise them.
+    """
+
+    def setUp(self):
+        patcher = mock.patch.object(background.connection, "close")
+        self.close = patcher.start()
+        self.addCleanup(patcher.stop)
+
+    def _state(self, secondsAgo=0, lastHour=None):
+        return {
+            "checkTimer": timezone.now() - datetime.timedelta(seconds=secondsAgo),
+            "lastHour": lastHour,
+        }
+
+    def test_operational_error_is_caught_and_connection_closed(self):
+        from django.db import OperationalError
+
+        def boom():
+            raise OperationalError(
+                "terminating connection due to administrator command\nmore"
+            )
+
+        with self.assertLogs(level="ERROR") as logs:
+            self.assertFalse(background.runSafely(boom))
+        self.close.assert_called_once()
+        self.assertEqual(len(logs.output), 1)
+        self.assertIn("administrator command", logs.output[0])
+        self.assertNotIn("more", logs.output[0])
+
+    def test_interface_error_is_caught(self):
+        from django.db import InterfaceError
+
+        def boom():
+            raise InterfaceError("connection already closed")
+
+        with self.assertLogs(level="ERROR"):
+            self.assertFalse(background.runSafely(boom))
+        self.close.assert_called_once()
+
+    def test_other_errors_still_raise(self):
+        def boom():
+            raise ValueError("a real bug")
+
+        with self.assertRaises(ValueError):
+            background.runSafely(boom)
+        self.close.assert_not_called()
+
+    def test_success_returns_true(self):
+        self.assertTrue(background.runSafely(lambda: None))
+        self.close.assert_not_called()
+
+    def test_loop_recovers_after_database_comes_back(self):
+        """First pass fails (DB down), the next pass sends the message."""
+        from django.db import OperationalError
+
+        sent = []
+        calls = {"n": 0}
+
+        def pending():
+            calls["n"] += 1
+            if calls["n"] == 1:
+                raise OperationalError("server closed the connection unexpectedly")
+            return ["msg"]
+
+        state = self._state()
+        with (
+            mock.patch.object(background, "pendingMessages", side_effect=pending),
+            mock.patch.object(background, "sendMessage", side_effect=sent.append),
+            self.assertLogs(level="ERROR"),
+        ):
+            self.assertFalse(background.runSafely(background.runOnce, state))
+            self.assertTrue(background.runSafely(background.runOnce, state))
+        self.assertEqual(sent, ["msg"])
+
+    def test_hourly_job_retried_if_database_failed_during_it(self):
+        from django.db import OperationalError
+
+        hour = timezone.now().hour
+        state = self._state(secondsAgo=20, lastHour=None)
+        with (
+            mock.patch.object(background, "checkIfWeeklyReminders", return_value=False),
+            mock.patch.object(
+                background,
+                "procHourlyDiary",
+                side_effect=[OperationalError("gone"), None],
+            ) as diary,
+            mock.patch.object(background, "pendingMessages", return_value=[]),
+            self.assertLogs(level="ERROR"),
+        ):
+            self.assertFalse(background.runSafely(background.runOnce, state))
+            self.assertIsNone(state["lastHour"])  # not marked as done
+            state["checkTimer"] -= datetime.timedelta(seconds=20)
+            self.assertTrue(background.runSafely(background.runOnce, state))
+        self.assertEqual(diary.call_count, 2)
+        self.assertEqual(state["lastHour"], hour)
+
+    def test_hourly_job_runs_once_per_hour(self):
+        state = self._state(secondsAgo=20)
+        with (
+            mock.patch.object(background, "checkIfWeeklyReminders", return_value=False),
+            mock.patch.object(background, "procHourlyDiary") as diary,
+            mock.patch.object(background, "pendingMessages", return_value=[]),
+        ):
+            background.runOnce(state)
+            state["checkTimer"] -= datetime.timedelta(seconds=20)
+            background.runOnce(state)
+        diary.assert_called_once()
+
+    def test_checks_wait_15_seconds(self):
+        state = self._state(secondsAgo=5)
+        with (
+            mock.patch.object(background, "checkIfWeeklyReminders") as weekly,
+            mock.patch.object(background, "pendingMessages", return_value=[]),
+        ):
+            background.runOnce(state)
+        weekly.assert_not_called()
