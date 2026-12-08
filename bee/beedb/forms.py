@@ -177,37 +177,56 @@ class ColonyModelForm(forms.ModelForm):
             "descr",
             "size",
         ]
+        labels = {"colonyID": "Colony name", "descr": "Description"}
         widgets = {
             "descr": forms.Textarea(attrs={"rows": 3}),
         }
 
 
 class ColonyDeadForm(forms.ModelForm):
+    # Only these two: selling and combining have their own pages (card 752).
+    # (The old Meta widget attrs={"choices": ...} only set an HTML attribute,
+    # so every colony status was offered and accepted.)
+    status = forms.ChoiceField(
+        choices=[("D", "Dead"), ("A", "Absconded")],
+        initial="D",
+        label="What happened",
+    )
+
     class Meta:
-        FORM_CHOICES = [
-            ("D", "Dead"),
-            ("A", "Absconded"),
-        ]
         model = models.Colony
         fields = [
             "status",
             "notes",
         ]
-        widgets = {
-            "status": forms.Select(attrs={"choices": FORM_CHOICES}),
-        }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        # A current colony starts on "Dead", not its own (unoffered) status.
+        if self.initial.get("status") not in ("D", "A"):
+            self.initial["status"] = "D"
+
+
+def colonySizeField(initial):
+    """The colony's size, with the same choices as editing a colony (card 752).
+
+    The add, swarm, purchase and split forms used to ask for a bare number
+    on a different scale (1-4, frames of bees) from the colony's own size.
+    """
+    return forms.TypedChoiceField(
+        choices=models.Colony.SIZE_CHOICES,
+        coerce=int,
+        initial=initial,
+        label="Size",
+        help_text="How big the colony is; you can change it later.",
+    )
 
 
 class ColonyAddForm(forms.Form):
     colonyName = forms.CharField(max_length=50, label="Colony name:")
     descr = forms.CharField(widget=forms.Textarea, label="Description", required=False)
     descr.widget.attrs.update(rows=3)
-    size = forms.IntegerField(
-        initial=3,
-        min_value=1,
-        max_value=5,
-        help_text="Colony size",
-    )
+    size = colonySizeField(initial=3)
     notes = forms.CharField(widget=forms.Textarea, required=False)
     notes.widget.attrs.update(rows=3)
 
@@ -271,20 +290,24 @@ class TransferForm(forms.ModelForm):
             "beek_address": forms.Textarea(attrs={"rows": 3}),
             "dt": forms.DateInput,
         }
+        labels = {
+            "dt": "Date",
+            "beek_name": "New owner's name",
+            "beek_registration": "New owner's registration",
+            "beek_email": "New owner's email",
+            "beek_phone": "New owner's phone",
+            "beek_address": "New owner's address",
+            "cost": "Price",
+        }
 
 
 class SwarmForm(forms.Form):
     colonyName = forms.CharField(max_length=50, label="Colony name:")
-    descr = forms.CharField(widget=forms.Textarea, required=False)
+    descr = forms.CharField(widget=forms.Textarea, label="Description", required=False)
     descr.widget.attrs.update(rows=3)
-    location = forms.CharField(max_length=200)
-    dt = forms.DateField(initial=timezone.now)
-    size = forms.IntegerField(
-        initial=1,
-        min_value=1,
-        max_value=4,
-        help_text="1 - Small (0 - 3 frames), 2 - Medium (4 - 8 frames), 3 - Regular(9 - 20 frames), 4 Large (>20 frames)",
-    )
+    location = forms.CharField(max_length=200, label="Where it was caught")
+    dt = forms.DateField(initial=timezone.now, label="Date caught")
+    size = colonySizeField(initial=2)
     notes = forms.CharField(widget=forms.Textarea, required=False)
     notes.widget.attrs.update(rows=3)
 
@@ -293,19 +316,14 @@ class PurchaseForm(forms.Form):
     colonyName = forms.CharField(max_length=50, label="Colony name:")
     descr = forms.CharField(widget=forms.Textarea, label="Description", required=False)
     descr.widget.attrs.update(rows=3)
-    beekName = forms.CharField(max_length=100, label="Selling beekeepers name")
-    beekReg = forms.CharField(max_length=100, label="Beekeepers registration")
-    beekEmail = forms.EmailField(max_length=100, label="Beekeepers email")
-    beekPhone = forms.CharField(max_length=100, label="Beekeepers phone number")
-    beekAddress = forms.CharField(widget=forms.Textarea, label="Beekeepers address")
+    beekName = forms.CharField(max_length=100, label="Seller's name")
+    beekReg = forms.CharField(max_length=100, label="Seller's registration")
+    beekEmail = forms.EmailField(max_length=100, label="Seller's email")
+    beekPhone = forms.CharField(max_length=100, label="Seller's phone number")
+    beekAddress = forms.CharField(widget=forms.Textarea, label="Seller's address")
     beekAddress.widget.attrs.update(rows=3)
-    dt = forms.DateField(initial=timezone.now)
-    size = forms.IntegerField(
-        initial=1,
-        min_value=1,
-        max_value=4,
-        help_text="1 - Small (0 - 3 frames), 2 - Medium (4 - 8 frames), 3 - Regular(9 - 20 frames), 4 Large (>20 frames)",
-    )
+    dt = forms.DateField(initial=timezone.now, label="Date")
+    size = colonySizeField(initial=3)
     notes = forms.CharField(widget=forms.Textarea, required=False)
     notes.widget.attrs.update(rows=3)
     cost = forms.DecimalField(

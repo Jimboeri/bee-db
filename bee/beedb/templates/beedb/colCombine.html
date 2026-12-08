@@ -7,15 +7,15 @@ Combining colonies
 {% block web-body %}
 <div class="bd_bee_background">
     <div id="ColCombine">
-        <H3>Combining colonies</H2>
+        <H3>Combining colonies</H3>
         <div class="container-md rounded p-2 my-2  bg-warning">
-            <p>Use this page to combine 2 colonies. The principle colony (listed below) will remain in your apiary, the one you select below will be removed as it is now part of the principle colony.</p>
-            <p>If the colony you want to conbine with is not listed (in another apiary) it must first be moved to the same apiary as the principle colony</p>
+            <p>Use this page to combine 2 colonies. The main colony (shown below) stays in your apiary. The one you choose is recorded as combined and leaves your list, as it is now part of the main colony.</p>
+            <p>If the colony you want to combine with is not listed, it is in another apiary: move it to this apiary first.</p>
         </div>
-        <p>The principle colony is <b>{{col.colonyID}} - {{col.descr}}</b></p>
+        <p>The main colony is <b>{{col.colonyID}} - {{col.descr}}</b></p>
         <div id="col_detail" class="bd_content_block">
             {% if colonies %}
-            Select to colony to conbine with {{col.colonyID}}
+            Choose the colony to combine with {{col.colonyID}}
                 <div class="list-group">
                 {% for c in colonies%}
                 <a href="{% url 'beedb:colCombine1' col.id c.id %}"

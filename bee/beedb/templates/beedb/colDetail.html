@@ -15,7 +15,9 @@ Colony Details
           <div class="text-right">
             {% if usrInfo.isOwner %}
               <div class="btn-group">
-                <a class="btn btn-info" href="{% url 'beedb:inspectAdd' col.id %}">Inspect</a>
+                {% if col.status == "C" %}{# only current colonies are inspected #}
+                  <a class="btn btn-info" href="{% url 'beedb:inspectAdd' col.id %}">Inspect</a>
+                {% endif %}
                 <button type="button" class="btn btn-warning dropdown-toggle" data-toggle="dropdown">
                   Other actions
                 </button>
@@ -58,7 +60,9 @@ Colony Details
           </tr>
           <tr class="d-flex">
             <th class="col">Colony Name : </th>
-            <th class="col">{{ col.colonyID }}</th>
+            <th class="col">{{ col.colonyID }}
+              {% if col.status != "C" %}<span class="badge badge-secondary">{{ col.get_status_display }}{% if col.status_dt %} {{ col.status_dt|date:"j M Y" }}{% endif %}</span>{% endif %}
+            </th>
           </tr>
           <tr class="d-flex">
             <td class="col">Description : </td>

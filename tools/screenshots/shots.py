@@ -149,6 +149,32 @@ SHOTS = [
     # Colonies
     Shot("colonies/detail", "/beedb/colony/{colonies[kahu]}/", fullPage=True),
     Shot("colonies/actions", "/beedb/colony/{colonies[kahu]}/", click=ACTIONS),
+    Shot(
+        "colonies/add-choose",
+        "/beedb/colony/add/{apiaries[home]}/0/",
+        clip=(0, 0, 1280, 260),
+    ),
+    Shot("colonies/add-swarm", "/beedb/colony/add/{apiaries[home]}/1/", fullPage=True),
+    Shot("colonies/edit", "/beedb/colony/modify/{colonies[kahu]}/"),
+    Shot("colonies/move-choose", "/beedb/colony/moveChoose/{colonies[kahu]}/"),
+    Shot(
+        "colonies/move-confirm",
+        "/beedb/colony/moveSelect/{colonies[kahu]}/{apiaries[hill]}/",
+    ),
+    Shot("colonies/split", "/beedb/colony/split/{colonies[kahu]}/"),
+    Shot("colonies/combine", "/beedb/colony/combine/{colonies[kahu]}/"),
+    Shot(
+        "colonies/combine-confirm",
+        "/beedb/colony/combine1/{colonies[kahu]}/{colonies[tui]}/",
+    ),
+    Shot("colonies/sell", "/beedb/colony/transfer/{colonies[kahu]}/", fullPage=True),
+    Shot("colonies/dead", "/beedb/colony/dead/{colonies[kahu]}/"),
+    Shot(
+        "colonies/dead-actions",
+        "/beedb/colony/{colonies[miro]}/",
+        click=ACTIONS,
+        clip=(0, 0, 1280, 400),
+    ),
     # Inspections
     Shot(
         "inspections/detail",
