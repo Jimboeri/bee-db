@@ -239,3 +239,15 @@ class RetiredApiaryReportTests(TestCase):
             delta=datetime.timedelta(minutes=1),
         )
         self.assertIn(self.current, models.Apiary.objects.forReports(self.owner))
+
+
+class ApiaryFormLabelTests(TestCase):
+    """Card 751: the add/edit apiary form shows readable labels."""
+
+    def test_labels(self):
+        from beedb.forms import ApiaryAddForm
+
+        form = ApiaryAddForm()
+        self.assertEqual(form["apiaryID"].label, "Apiary name")
+        self.assertEqual(form["descr"].label, "Description")
+        self.assertEqual(form["residentPhone"].label, "Phone")

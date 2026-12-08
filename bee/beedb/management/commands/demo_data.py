@@ -270,6 +270,15 @@ class Command(BaseCommand):
             status="R",
             status_dt=_ago(100),
         )
+        # Current but with no hives: the one the guide retires (card 751).
+        bush = Apiary.objects.create(
+            beek=beek,
+            apiaryID="Bush Block",
+            descr="Summer site at the forest edge; hives moved off for winter.",
+            latitude=-37.0900,
+            longitude=175.1500,
+            location="Clearing at the end of the forestry road.",
+        )
         prof.lastApiary = home
         prof.save()
 
@@ -510,7 +519,12 @@ class Command(BaseCommand):
 
         return {
             "user": beek.pk,
-            "apiaries": {"home": home.pk, "hill": hill.pk, "river": river.pk},
+            "apiaries": {
+                "home": home.pk,
+                "hill": hill.pk,
+                "river": river.pk,
+                "bush": bush.pk,
+            },
             "colonies": {
                 c.colonyID.lower(): c.pk
                 for c in (kahu, tui, rata, miro, kowhai, pohutukawa, nikau, matai)

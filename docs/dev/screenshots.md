@@ -47,7 +47,7 @@ user's data is read or changed.
 
 | What | Demo data |
 |---|---|
-| Apiaries | Home Orchard and Hilltop Farm (current); Old Riverside (retired 100 days ago) |
+| Apiaries | Home Orchard and Hilltop Farm (current, with colonies); Bush Block (current, no colonies, so it can be retired); Old Riverside (retired 100 days ago) |
 | Colonies | Current: Kahu, Tui, Rata, Kowhai, Pohutukawa. Also Miro (dead), Nikau (combined), Matai (sold) |
 | History | Colony created, bought, swarm caught, split, sold, died, combined; apiary retired |
 | Inspections | 3 to 6 per current colony over the last 6 months |

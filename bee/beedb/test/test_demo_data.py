@@ -67,7 +67,7 @@ class DemoDataTests(TestCase):
         self.assertFalse(beek.has_usable_password())
         self.assertFalse(beek.is_staff or beek.is_superuser)
         aps = models.Apiary.objects.filter(beek=beek)
-        self.assertEqual(aps.filter(status="C").count(), 2)
+        self.assertEqual(aps.filter(status="C").count(), 3)
         self.assertEqual(aps.filter(status="R").count(), 1)
         statuses = set(
             models.Colony.objects.filter(apiary__beek=beek).values_list(
@@ -154,6 +154,21 @@ class DemoDataTests(TestCase):
         hill = models.Apiary.objects.get(beek=_demo(), apiaryID="Hilltop Farm")
         resp = self.client.get(reverse("beedb:apDetail", args=[hill.id]))
         self.assertContains(resp, "Treatment needs removal")
+
+    def test_apiaries_for_the_retire_screenshots(self):
+        """Card 751: one apiary can be retired, one can be reinstated."""
+        self._run()
+        self.client.force_login(_demo())
+        bush = models.Apiary.objects.get(beek=_demo(), apiaryID="Bush Block")
+        self.assertTrue(bush.canRetire())
+        resp = self.client.get(reverse("beedb:apDetail", args=[bush.id]))
+        self.assertContains(resp, "Retire apiary")
+        resp = self.client.get(reverse("beedb:apRetire", args=[bush.id]))
+        self.assertContains(resp, "Retire apiary")
+        self.assertNotContains(resp, "can't be retired")
+        river = models.Apiary.objects.get(beek=_demo(), apiaryID="Old Riverside")
+        resp = self.client.get(reverse("beedb:apDetail", args=[river.id]))
+        self.assertContains(resp, "Reinstate apiary")
 
 
 @override_settings(MEDIA_ROOT=TEMP_MEDIA)
