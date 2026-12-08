@@ -16,5 +16,7 @@ else
     echo "PRODUCTION mode: collecting static files..."
     python manage.py collectstatic --noinput
     echo "PRODUCTION mode: starting Gunicorn..."
-    exec gunicorn bee.wsgi:application --bind 0.0.0.0:8005 --workers 3
+    # --timeout 120: photo uploads from a phone on weak mobile signal can
+    # take longer than Gunicorn's default 30 s (card 775).
+    exec gunicorn bee.wsgi:application --bind 0.0.0.0:8005 --workers 3 --timeout 120
 fi
