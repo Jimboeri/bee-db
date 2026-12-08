@@ -15,9 +15,9 @@ Inspection Update
           <table>
             <tr><th>Apiary : </th><th>{{ ins.colony.apiary.apiaryID }}</th></tr>
             <tr><th>Colony : </th><th>{{ ins.colony.colonyID }}</th></tr>
-            {{ form.as_table }}
+            {% include "beedb/inspectFields.html" %}
           </table>
-        <input type="submit" value="Submit">
+        <input type="submit" value="Save changes" class="btn btn-primary">
         <span id="ins_cancel_button" class="cancel_button">
           <a href="{{ returnUrl }}" class="btn btn-link btn-outline-warning" role="button">Cancel</a>
         </span>
