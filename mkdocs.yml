@@ -60,6 +60,7 @@ nav:
       - Introduction: user/overview.md
       - Registering and signing in: user/register.md
       - Managing apiaries: user/apiaries.md
+      - Managing colonies: user/colonies.md
   - Developer guide:
       - Overview: dev/overview.md
       - Testing: dev/testing.md

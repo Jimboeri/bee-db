@@ -290,6 +290,7 @@ def colAdd(request, ap_ref, col_add_type):
                     apiary=ap,
                     colonyID=nf.cleaned_data["colonyName"],
                     descr=nf.cleaned_data["descr"],
+                    size=nf.cleaned_data["size"],
                     status="C",
                 )
 
@@ -318,6 +319,7 @@ def colAdd(request, ap_ref, col_add_type):
                     apiary=ap,
                     colonyID=nf.cleaned_data["colonyName"],
                     descr=nf.cleaned_data["descr"],
+                    size=nf.cleaned_data["size"],
                     status="C",
                 )
                 col.save()
@@ -350,6 +352,7 @@ def colAdd(request, ap_ref, col_add_type):
                     apiary=ap,
                     colonyID=nf.cleaned_data["colonyName"],
                     descr=nf.cleaned_data["descr"],
+                    size=nf.cleaned_data["size"],
                     status="C",
                 )
                 col.save()
@@ -599,6 +602,8 @@ def colCombine2(request, col1_ref, col2_ref):
     audit.detail = f"Colony {col2.colonyID} has been combined with {col1.colonyID} "
     audit.save()
     col2.status = "M"
+    col2.status_dt = timezone.now()
+    col2.lastAction = timezone.now()
     col2.save()
     return HttpResponseRedirect(reverse("beedb:colDetail", args=[col1.id]))  # type: ignore
 
@@ -774,6 +779,8 @@ def inspectAdd(request, col_ref):
     col = get_object_or_404(Colony, pk=col_ref)
     if col.apiary.beek != request.user:
         return render(request, "beedb/not_authorised.html")
+    if col.status != "C":  # dead, absconded, sold or combined: nothing to inspect
+        return HttpResponseRedirect(reverse("beedb:colDetail", args=[col.id]))  # type: ignore
     if request.method == "POST":
         nf = forms.InspectionForm(request.POST, inColony=col)
         if nf.is_valid():
@@ -854,6 +861,8 @@ def colTransfer(request, col_ref):
             transRec.transaction = 1
             transRec.save()
             col.status = "S"
+            col.status_dt = timezone.now()
+            col.lastAction = timezone.now()
             col.save()
             audit = Audit(
                 dt=timezone.now(), transaction_cd=1, beek=request.user, colony=col
@@ -883,9 +892,9 @@ def colSplit(request, col_ref):
                 apiary=col.apiary,
                 colonyID=nf.cleaned_data["colonyName"],
                 descr=nf.cleaned_data["descr"],
+                size=nf.cleaned_data["size"],
                 status="C",
             )
-            newCol.status = "C"
             newCol.save()
             tr = Transfer(colony=newCol, transaction=5)
             tr.notes = nf.cleaned_data["notes"]
