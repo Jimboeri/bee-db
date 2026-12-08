@@ -142,19 +142,6 @@ class ColonyAddForm(forms.Form):
     notes.widget.attrs.update(rows=3)
 
 
-class InspectionOptionsForm(forms.Form):
-    addReminder = forms.BooleanField(initial=False, required=False)
-    addTreatment = forms.BooleanField(initial=False, required=False)
-
-    # The js function is in basic.js. The id's are specified in the template. inspacetAdd.html
-    addReminder.widget.attrs.update(
-        onchange="classVisibility('id_addReminder', 'reminder')"
-    )
-    addTreatment.widget.attrs.update(
-        onchange="classVisibility('id_addTreatment', 'treatment')"
-    )
-
-
 class InspectionForm(forms.ModelForm):
     class Meta:
         model = models.Inspection
@@ -439,31 +426,6 @@ class AdminFeedbackModelForm(forms.ModelForm):
             "status",
             "devComment",
         ]
-
-
-class TreatInInspectForm(forms.Form):
-    """
-    This form is only used in the views.inspectAdd function
-    I could not use a model form as the treatmentType is required in the model. However this stops the
-    form being submitted even if the user does not want to add a treatment
-    """
-
-    treatmentType = forms.ModelChoiceField(
-        models.TreatmentType.objects.all(), required=False
-    )
-    # this adds an 'onchange' attribute to the field. Every time the field changes
-    # the form is submitted. This allows the remove Dt to be initialised
-    # treatmentType.widget.attrs.update(onchange="this.form.submit()")
-    treatmentType.widget.attrs.update(onchange="TreatRemoveDt('id_dt')")
-
-    removeDt = forms.DateField(
-        label="Take treatment out:",
-        input_formats=["%Y-%m-%d"],
-        widget=FengyuanChenDatePickerInput(),
-        required=False,
-    )
-    trNotes = forms.CharField(widget=forms.Textarea, label="Notes", required=False)
-    trNotes.widget.attrs.update(rows=3)
 
 
 class NewTreatmentForm(forms.ModelForm):

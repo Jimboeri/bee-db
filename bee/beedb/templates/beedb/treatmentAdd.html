@@ -17,7 +17,7 @@ Add Varroa Treatment
 </div>
 <div id="treatment_detail" class="content_block">
   <div id="treatment_det_table">
-    <form action="{% url 'beedb:treatmentAdd' col.id %}" method="POST" name="trForm">
+    <form action="{% url 'beedb:treatmentAdd' col.id %}{% if ins %}?ins={{ ins.id }}{% endif %}" method="POST" name="trForm">
       {% csrf_token %}
       
       {{ form.non_field_errors}}
@@ -61,7 +61,7 @@ Add Varroa Treatment
       </table>
       <input type="submit" value="Submit" id="submitButton">
       <span id="ap_cancel_button" class="cancel_button">
-        <a href="{% url 'beedb:colDetail' col.id %}" class="btn btn-link btn-outline-warning" role="button">Cancel</a>
+        <a href="{{ returnUrl }}" class="btn btn-link btn-outline-warning" role="button">Cancel</a>
       </span>
     </form>
   </div>

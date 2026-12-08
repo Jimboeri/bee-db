@@ -1,10 +1,4 @@
 {% extends "beedb/webbase.html" %}
-{% load static %}
-
-{% block javascript %} 
-<script src="{% static "beedb/treatment.js" %}"></script>
-{% endblock %}
-
 {% block title %}
 Add Inspection
 {% endblock %}
@@ -18,7 +12,6 @@ Add Inspection
     <div id="ins_det_table">
       <form action="{% url 'beedb:inspectAdd' col.id %}" method="POST">
         {% csrf_token %}
-        {{ fItems.management_form }}
         {{ form.non_field_errors}}
         <table>
           <tr>
@@ -71,98 +64,16 @@ Add Inspection
             <td>Notes:</td>
             <td>{{ form.notes }}</td>
           </tr>
-
-          {% comment %}
-          This next section is for reminders
-          {% endcomment %}
-
-          <tr>
-            <td>Add a reminder?</td>
-            <td>{{ optForm.addReminder }}</td>
-          </tr>
-          <tr class="reminder">
-            <td>{{ diaryForm.non_field_errors}}</td>
-          </tr>
-          <tr id="dLine1" class="reminder">
-            <td>Reminder subject</td>
-            <td>{{diaryForm.subject}} {{ diaryForm.subject.errors }}</td>
-          </tr>          
-          <tr id="dLine2" class="reminder">
-            <td>Details</td>
-            <td>{{diaryForm.details}} {{ diaryForm.details.errors }}</td>
-          </tr>
-          <tr id="dLine3" class="reminder">
-            <td>Due</td>
-            <td>{{diaryForm.dueDt}} {{ diaryForm.dueDt.errors }}</td>
-          </tr>
-          
-          {% comment %}
-          This next section is for treatments
-          {% endcomment %}
-
-          <tr>
-            <td>Add a varroa treatment?</td>
-            <td>{{ optForm.addTreatment }}</td>
-          </tr>          
-          <tr class="treatment">
-            <td>{{ TreatForm.non_field_errors}}</td>
-          </tr>
-          
-          <tr id="tLine1" class="treatment">
-            <td>Treatment type</td>
-            <td>{{TreatForm.treatmentType}} {{ TreatForm.treatmentType.errors }}</td>
-          </tr>
-          <tr id="tDescr" class="treatment treatmentType">
-            <td>Description</td>
-            <td id="tDescrTxt" class="wrap_cell text-muted"></td>
-          </tr>
-          <tr id="tInstr" class="treatment treatmentType">
-            <td>Instructions</td>
-            <td id="tInstrTxt" class="wrap_cell text-muted"></td>
-          </tr>
-          <tr id="tLine2" class="treatment">
-            <td>Notes</td>
-            <td>{{TreatForm.trNotes}} {{ TreatForm.trNotes.errors  }}</td>
-          </tr>
-          <tr id="tRemoveDt" class="treatment">
-            <td>Removal dt</td>
-            <td>{{TreatForm.removeDt}} (YYYY-MM-DD) {{ TreatForm.removeDt.errors  }}</td>
-          </tr>
         </table>
-        <input type="submit" value="Submit">
+        <input type="submit" value="Save inspection" class="btn btn-primary">
         <span id="ins_cancel_button" class="cancel_button">
           <a href="{% url 'beedb:colDetail' col.id %}" class="btn btn-link btn-outline-warning" role="button">Cancel</a>
         </span>
+        <p class="text-muted mt-2">After saving you can add a varroa treatment, a reminder or photos.</p>
       </form>
     </div>
 
   </div>
 </div>
-
-<script>
-  console.log("run on load");
-  const rBox = document.getElementById("id_addReminder");
-  if (rBox.checked) {
-    console.log("Diary checked");
-      document.getElementById("dLine1").style.display = "";
-      document.getElementById("dLine2").style.display = "";
-      document.getElementById("dLine3").style.display = "";
-    } else {
-      console.log("Diary NOT checked");
-      document.getElementById("dLine1").style.display = "none";
-      document.getElementById("dLine2").style.display = "none";
-      document.getElementById("dLine3").style.display = "none";
-    }
-  const tBox = document.getElementById("id_addTreatment");
-  const treatmentLines = document.getElementsByClassName("treatment");
-  const lDisp = "none"
-  if (tBox.checked) {
-    console.log("Treatment checked");
-    lDisp = "";
-    }
-    for (let i = 0; i < treatmentLines.length; i++) {
-        treatmentLines[i].style.display = lDisp;
-    } 
-</script>
 
 {% endblock %}

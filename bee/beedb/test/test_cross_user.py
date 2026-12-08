@@ -43,6 +43,7 @@ ADMIN_READ_ROUTES = {
     "apDetail",
     "colDetail",
     "inspectDetail",
+    "inspectSummary",
     "diaryDetail",
     "treatDetail",
     "colReport",

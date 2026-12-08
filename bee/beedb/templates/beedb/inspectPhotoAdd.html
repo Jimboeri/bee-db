@@ -9,7 +9,7 @@ Inspection Add Photo
   <div id="ins-header"><h3>Add a photo</h3></div>
     <div id="ins_detail" class="bd_content_block">
       <div id="ins-photo_table">
-        <form action="{% url 'beedb:inspectPhotoAdd' ins.id %}" method="POST" enctype="multipart/form-data">
+        <form action="{% url 'beedb:inspectPhotoAdd' ins.id %}{% if fromSummary %}?from=summary{% endif %}" method="POST" enctype="multipart/form-data">
           {% csrf_token %}
           {{ form.non_field_errors}}
           <table>
@@ -19,7 +19,7 @@ Inspection Add Photo
           </table>
         <input type="submit" value="Submit">
         <span id="ins_cancel_button" class="cancel_button">
-          <a href="{% url 'beedb:inspectDetail' ins.id %}" class="btn btn-link btn-outline-warning" role="button">Cancel</a>
+          <a href="{{ returnUrl }}" class="btn btn-link btn-outline-warning" role="button">Cancel</a>
         </span>
       </form>
     </div>

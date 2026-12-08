@@ -1,0 +1,58 @@
+{% extends "beedb/webbase.html" %}
+
+{% comment %}
+Shown after an inspection is saved (card 772). Used in the field on a
+phone: values in a short list, then one full-width button per next step.
+{% endcomment %}
+
+{% block title %}
+Inspection summary
+{% endblock %}
+
+{% block web-body %}
+<div class="bee_background ins-summary" style="max-width: 32rem;">
+
+  <h3 class="mb-1">{{ ins.colony.colonyID }}</h3>
+  <p class="text-muted mb-3">
+    {{ ins.colony.apiary.apiaryID }} &middot; {{ ins.dt|date:"j M Y" }}
+    {% if not usrInfo.isOwner %}&middot; {{ usrInfo.procBeek.username }}{% endif %}
+  </p>
+
+  <ul id="ins-summary-values" class="list-group mb-3">
+    <li class="list-group-item d-flex justify-content-between"><span>Bee numbers</span><span>{{ ins.numChoiceDisplay }}</span></li>
+    <li class="list-group-item d-flex justify-content-between"><span>Eggs &amp; larvae</span><span>{{ ins.get_eggs_display }}</span></li>
+    <li class="list-group-item d-flex justify-content-between"><span>Varroa</span><span>{{ ins.get_varroa_display }}</span></li>
+    <li class="list-group-item d-flex justify-content-between"><span>Weight</span><span>{{ ins.weightChoiceDisplay }}</span></li>
+    <li class="list-group-item d-flex justify-content-between"><span>Disease</span><span>{{ ins.get_disease_display }}</span></li>
+    <li class="list-group-item d-flex justify-content-between"><span>Temper</span><span>{{ ins.get_temper_display }}</span></li>
+    <li class="list-group-item d-flex justify-content-between"><span>Brood frames</span><span>{{ ins.broodFrames|default_if_none:"-" }}</span></li>
+    <li class="list-group-item d-flex justify-content-between"><span>Queen seen</span><span>{{ ins.queen_seen|yesno:"Yes,No" }}</span></li>
+    <li class="list-group-item d-flex justify-content-between"><span>Colony health</span><span>{{ ins.healthScore|floatformat:"0" }}%</span></li>
+    {% if ins.notes %}
+    <li class="list-group-item"><div>Notes</div><div class="text-muted">{{ ins.notes|linebreaksbr }}</div></li>
+    {% endif %}
+  </ul>
+
+  {% if insPics %}
+  <div id="ins-summary-photos" class="d-flex flex-wrap mb-3">
+    {% for picture in insPics %}
+      <a href="{{ picture.img.url }}" class="mr-2 mb-2"><img src="{{ picture.img.url }}" alt="{{ picture.title }}" style="width: 5rem; height: 5rem; object-fit: cover;" class="rounded"></a>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  <div id="ins-summary-actions">
+    {% if usrInfo.isOwner %}
+      <h5>What next?</h5>
+      <a href="{% url 'beedb:treatmentAdd' ins.colony.id %}?ins={{ ins.id }}" class="btn btn-lg btn-block btn-outline-primary text-left">Add varroa treatment</a>
+      <a href="{% url 'beedb:colDiaryAdd' ins.colony.id %}?ins={{ ins.id }}" class="btn btn-lg btn-block btn-outline-primary text-left">Add reminder</a>
+      <a href="{% url 'beedb:inspectPhotoAdd' ins.id %}?from=summary" class="btn btn-lg btn-block btn-outline-primary text-left">Add photo</a>
+      <a href="{% url 'beedb:inspectMod' ins.id %}?from=summary" class="btn btn-lg btn-block btn-outline-secondary text-left">Edit inspection</a>
+      <a href="{% url 'beedb:colDetail' ins.colony.id %}" class="btn btn-lg btn-block btn-success mt-3">Done</a>
+    {% else %}
+      <a href="{% url 'beedb:colDetail' ins.colony.id %}{{ usrInfo.getParams }}" class="btn btn-lg btn-block btn-info">Colony</a>
+    {% endif %}
+  </div>
+
+</div>
+{% endblock %}

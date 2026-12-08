@@ -9,7 +9,7 @@ Add Reminder
   <div id="diary-header"><h3>Add reminder</h3></div>
     <div id="diary_detail" class="content_block">
       <div id="diary_det_table">
-        <form action="{% url 'beedb:colDiaryAdd' col.id %}" method="POST">
+        <form action="{% url 'beedb:colDiaryAdd' col.id %}{% if ins %}?ins={{ ins.id }}{% endif %}" method="POST">
           {% csrf_token %}
           {{ fItems.management_form }}
           {{ form.non_field_errors}}
@@ -26,7 +26,7 @@ Add Reminder
           </table>
         <input type="submit" value="Submit">
         <span id="ap_cancel_button" class="cancel_button">
-          <a href="{% url 'beedb:colDetail' col.id %}" class="btn btn-link btn-outline-warning" role="button">Cancel</a>
+          <a href="{{ returnUrl }}" class="btn btn-link btn-outline-warning" role="button">Cancel</a>
         </span>
       </form>
     </div>
