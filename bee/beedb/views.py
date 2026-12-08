@@ -793,10 +793,15 @@ def inspectSummary(request, ins_ref):
     ins = get_object_or_404(Inspection, pk=ins_ref)
     if ins.colony.apiary.beek != usrInfo["procBeek"]:
         return render(request, "beedb/not_authorised.html")
+    col = ins.colony
     context = {
         "ins": ins,
         "usrInfo": usrInfo,
         "insPics": ins.picture_set.all(),  # type: ignore
+        # Same rules as the colony page (colDetail).
+        "treatments": col.treatment_set.filter(completed=False).order_by("removeDt"),  # type: ignore
+        "reminders": col.diary_set.filter(completed=False).order_by("dueDt"),  # type: ignore
+        "today": timezone.now(),
     }
     return render(request, "beedb/inspectSummary.html", context)
 
@@ -804,8 +809,9 @@ def inspectSummary(request, ins_ref):
 def _summaryInspection(request, col):
     """The inspection named by ?ins= (or a POSTed ins), if it is col's.
 
-    treatmentAdd and colDiaryAdd use it to return to the inspection
-    summary page they were opened from. Anything else is ignored.
+    The pages opened from the inspection summary (add treatment, add
+    reminder, remove treatment, complete reminder) use it to return there.
+    Anything else is ignored.
     """
     insId = request.POST.get("ins") or request.GET.get("ins") or ""
     if not insId.isdigit():
@@ -985,9 +991,12 @@ def colDiaryComplete(request, diary_ref):
     if _diaryOwner(diary) != request.user:
         return render(request, "beedb/not_authorised.html")
 
+    ins = _summaryInspection(request, diary.colony) if diary.colony else None
     if request.method == "POST":
         diary.completed = True
         diary.save()
+        if ins:
+            return HttpResponseRedirect(reverse("beedb:inspectSummary", args=[ins.id]))
         if diary.colony:
             return HttpResponseRedirect(
                 reverse("beedb:colDetail", args=[diary.colony.id])
@@ -998,7 +1007,13 @@ def colDiaryComplete(request, diary_ref):
             )
         return HttpResponseRedirect(reverse("beedb:index"))
 
-    return render(request, "beedb/diaryComplete.html", {"diary": diary})
+    returnUrl = (
+        reverse("beedb:inspectSummary", args=[ins.id])
+        if ins
+        else reverse("beedb:diaryDetail", args=[diary.id])
+    )
+    context = {"diary": diary, "ins": ins, "returnUrl": returnUrl}
+    return render(request, "beedb/diaryComplete.html", context)
 
 
 # Varroa treatment views
@@ -1015,6 +1030,8 @@ def treatmentAdd(request, col_ref):
         if ntf.is_valid():
             treatment = ntf.save(commit=False)
             treatment.colony = col
+            if ins:
+                treatment.inspection = ins
             if not treatment.treatmentType.requireRemoval:
                 treatment.completed = True
             treatment.save()
@@ -1071,19 +1088,28 @@ def treatComplete(request, treat_ref):
     treat = get_object_or_404(Treatment, pk=treat_ref)
     if treat.colony.apiary.beek != request.user:
         return render(request, "beedb/not_authorised.html")
+    ins = _summaryInspection(request, treat.colony)
+    if ins:
+        returnUrl = reverse("beedb:inspectSummary", args=[ins.id])
+    else:
+        returnUrl = reverse("beedb:treatDetail", args=[treat.id])  # type: ignore
     if request.method == "POST":
-        # print("Post message received")
         tf = RemoveTreatmentForm(request.POST, instance=treat)
         if tf.is_valid():
             tf.save()
 
-            return HttpResponseRedirect(reverse("beedb:treatDetail", args=[treat.id]))  # type: ignore
+            return HttpResponseRedirect(returnUrl)
     # if a GET (or any other method) we'll create a blank form
     else:
         treat.completed = True
+        if ins:
+            # Removed at this inspection: its date and varroa count are the
+            # removal date and the "after" count.
+            treat.removeDt = ins.dt
+            treat.postVarroa = ins.varroa
         tf = RemoveTreatmentForm(instance=treat)
 
-    context = {"form": tf, "treat": treat}
+    context = {"form": tf, "treat": treat, "ins": ins, "returnUrl": returnUrl}
     return render(request, "beedb/treatRemove.html", context)
 
 

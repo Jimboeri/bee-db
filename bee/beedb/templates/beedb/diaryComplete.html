@@ -5,24 +5,18 @@ Complete reminder
 {% endblock %}
 
 {% block web-body %}
-<div class="beedb_background">
-  <div id="diary-header"><h3>Mark reminder completed</h3></div>
-    <div id="diary_detail" class="content_block">
-      <div id="diary_det_table">
-        <form action="{% url 'beedb:colDiaryComplete' diary.id %}" method="POST">
-          {% csrf_token %}
-          <table>
-            {% if diary.apiary %}<tr><th>Apiary : </th><th>{{ diary.apiary.apiaryID }}</th></tr>{% endif %}
-            {% if diary.colony %}<tr><th>Colony : </th><th>{{ diary.colony.colonyID }}</th></tr>{% endif %}
-            <tr><td>Subject : </td><td class="wrap_cell">{{ diary.subject }}</td></tr>
-            <tr><td>Due date : </td><td>{{ diary.dueDt|date:"D d M Y" }}</td></tr>
-          </table>
-        <input type="submit" value="Mark completed">
-        <span id="diary_cancel_button" class="cancel_button">
-          <a href="{% url 'beedb:diaryDetail' diary.id %}" class="btn btn-link btn-outline-warning" role="button">Cancel</a>
-        </span>
-      </form>
-    </div>
-  </div>
+<div style="max-width: 32rem;">
+  <h3>Mark reminder done</h3>
+  <ul class="list-group mb-3">
+    {% if diary.apiary %}<li class="list-group-item d-flex justify-content-between"><span>Apiary</span><span>{{ diary.apiary.apiaryID }}</span></li>{% endif %}
+    {% if diary.colony %}<li class="list-group-item d-flex justify-content-between"><span>Colony</span><span>{{ diary.colony.colonyID }}</span></li>{% endif %}
+    <li class="list-group-item"><div>{{ diary.subject }}</div>{% if diary.details %}<div class="text-muted">{{ diary.details|linebreaksbr }}</div>{% endif %}</li>
+    <li class="list-group-item d-flex justify-content-between"><span>Due</span><span>{{ diary.dueDt|date:"D j M Y" }}</span></li>
+  </ul>
+  <form action="{% url 'beedb:colDiaryComplete' diary.id %}{% if ins %}?ins={{ ins.id }}{% endif %}" method="POST">
+    {% csrf_token %}
+    <input type="submit" value="Mark completed" class="btn btn-success btn-lg btn-block">
+    <a href="{{ returnUrl }}" class="btn btn-link btn-outline-warning btn-block" role="button">Cancel</a>
+  </form>
 </div>
 {% endblock %}

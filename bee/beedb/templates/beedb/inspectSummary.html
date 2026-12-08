@@ -41,6 +41,49 @@ Inspection summary
   </div>
   {% endif %}
 
+  {% if treatments or reminders %}
+  <div id="ins-summary-colony" class="mb-3">
+    {% if treatments %}
+      <h5>Treatments in the colony</h5>
+      <ul class="list-group mb-3">
+        {% for t in treatments %}
+        <li class="list-group-item">
+          <div class="d-flex justify-content-between">
+            <span>{{ t.treatmentType.name }}</span>
+            <span class="text-muted">in since {{ t.insertDt|date:"j M" }}</span>
+          </div>
+          {% if t.removeDt %}
+            <div class="text-muted">Remove by {{ t.removeDt|date:"j M Y" }}
+              {% if t.removeDt < today %}<span class="badge badge-warning">Overdue for removal</span>{% endif %}
+            </div>
+          {% endif %}
+          {% if usrInfo.isOwner %}
+            <a href="{% url 'beedb:treatComplete' t.id %}?ins={{ ins.id }}" class="btn btn-block btn-outline-danger mt-2">Remove treatment</a>
+          {% endif %}
+        </li>
+        {% endfor %}
+      </ul>
+    {% endif %}
+    {% if reminders %}
+      <h5>Reminders</h5>
+      <ul class="list-group">
+        {% for d in reminders %}
+        <li class="list-group-item">
+          <div class="d-flex justify-content-between">
+            <span class="mr-2">{{ d.subject }}</span>
+            <span class="text-muted text-nowrap">{{ d.dueDt|date:"j M" }}</span>
+          </div>
+          {% if d.dueDt < today %}<span class="badge badge-warning">Overdue</span>{% endif %}
+          {% if usrInfo.isOwner %}
+            <a href="{% url 'beedb:colDiaryComplete' d.id %}?ins={{ ins.id }}" class="btn btn-block btn-outline-success mt-2">Mark done</a>
+          {% endif %}
+        </li>
+        {% endfor %}
+      </ul>
+    {% endif %}
+  </div>
+  {% endif %}
+
   <div id="ins-summary-actions">
     {% if usrInfo.isOwner %}
       <h5>What next?</h5>

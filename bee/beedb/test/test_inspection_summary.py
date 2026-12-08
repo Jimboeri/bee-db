@@ -280,3 +280,182 @@ class InspectionSummaryTests(TestCase):
         self.assertRedirects(resp, self.summaryUrl)
         resp = self.client.post(url, data)
         self.assertRedirects(resp, reverse("beedb:inspectDetail", args=[self.ins.id]))
+
+
+@override_settings(MEDIA_ROOT=TEMP_MEDIA)
+class SummaryTreatmentReminderTests(TestCase):
+    """Card 773: remove a treatment and complete reminders from the summary."""
+
+    serialized_rollback = True
+
+    @classmethod
+    def setUpTestData(cls):
+        cls.owner = User.objects.create_user("ins_sum2_owner")
+        cls.superuser = User.objects.create_superuser("ins_sum2_super")
+        cls.apiary = models.Apiary.objects.create(apiaryID="Sum2Ap", beek=cls.owner)
+        cls.colony = models.Colony.objects.create(apiary=cls.apiary, colonyID="Sum2Col")
+        cls.otherColony = models.Colony.objects.create(
+            apiary=cls.apiary, colonyID="Sum2Other"
+        )
+        cls.ins = models.Inspection.objects.create(colony=cls.colony, varroa=1)
+        cls.treatType = models.TreatmentType.objects.create(
+            name="Sum2Strips",
+            manufacturer="x",
+            requireRemoval=True,
+            daysInHive=42,
+            description="d",
+            instructions="i",
+        )
+        cls.summaryUrl = reverse("beedb:inspectSummary", args=[cls.ins.id])
+
+    def setUp(self):
+        self.client.force_login(self.owner)
+
+    def _treatment(self, colony=None, completed=False):
+        return models.Treatment.objects.create(
+            treatmentType=self.treatType,
+            colony=colony or self.colony,
+            insertDt=timezone.now() - datetime.timedelta(days=40),
+            removeDt=timezone.now() - datetime.timedelta(days=1),
+            preVarroa=3,
+            completed=completed,
+        )
+
+    def _reminder(self, subject, colony=None, completed=False):
+        return models.Diary.objects.create(
+            colony=colony or self.colony,
+            apiary=self.apiary,
+            beek=self.owner,
+            subject=subject,
+            dueDt=timezone.now() - datetime.timedelta(days=1),
+            completed=completed,
+        )
+
+    # --- what the summary shows ----------------------------------------------
+
+    def test_nothing_in_the_colony_shows_no_sections(self):
+        resp = self.client.get(self.summaryUrl)
+        self.assertNotContains(resp, "Treatments in the colony")
+        self.assertNotContains(resp, "Remove treatment")
+        self.assertNotContains(resp, "Mark done")
+
+    def test_shows_treatment_in_colony_with_remove_button(self):
+        treat = self._treatment()
+        self._treatment(completed=True)  # already out: not shown
+        self._treatment(colony=self.otherColony)  # another colony: not shown
+        resp = self.client.get(self.summaryUrl)
+        self.assertContains(resp, "Treatments in the colony")
+        self.assertContains(resp, "Overdue for removal")
+        url = reverse("beedb:treatComplete", args=[treat.id]) + f"?ins={self.ins.id}"
+        self.assertContains(resp, f'href="{url}"')
+        self.assertContains(resp, "Remove treatment", count=1)
+
+    def test_shows_open_reminders_with_done_button(self):
+        d = self._reminder("Check the queen")
+        self._reminder("Old job", completed=True)
+        self._reminder("Elsewhere", colony=self.otherColony)
+        resp = self.client.get(self.summaryUrl)
+        self.assertContains(resp, "Check the queen")
+        self.assertNotContains(resp, "Old job")
+        self.assertNotContains(resp, "Elsewhere")
+        url = reverse("beedb:colDiaryComplete", args=[d.id]) + f"?ins={self.ins.id}"
+        self.assertContains(resp, f'href="{url}"')
+
+    def test_superuser_sees_them_without_buttons(self):
+        self._treatment()
+        self._reminder("Check the queen")
+        self.client.force_login(self.superuser)
+        resp = self.client.get(self.summaryUrl + f"?beek={self.owner.id}")
+        self.assertContains(resp, "Treatments in the colony")
+        self.assertContains(resp, "Check the queen")
+        self.assertNotContains(resp, "Remove treatment")
+        self.assertNotContains(resp, "Mark done")
+
+    # --- removing a treatment ------------------------------------------------
+
+    def test_remove_form_uses_inspection_date_and_varroa(self):
+        treat = self._treatment()
+        url = reverse("beedb:treatComplete", args=[treat.id])
+        resp = self.client.get(url + f"?ins={self.ins.id}")
+        form = resp.context["form"]
+        self.assertEqual(form.instance.removeDt, self.ins.dt)
+        self.assertEqual(form.instance.postVarroa, 1)
+        self.assertTrue(form.instance.completed)
+        self.assertContains(resp, f'action="{url}?ins={self.ins.id}"')
+        self.assertContains(resp, f'href="{self.summaryUrl}"')  # Cancel
+        treat.refresh_from_db()
+        self.assertFalse(treat.completed)  # nothing saved by GET
+
+    def test_remove_returns_to_summary(self):
+        treat = self._treatment()
+        url = reverse("beedb:treatComplete", args=[treat.id])
+        resp = self.client.post(
+            url + f"?ins={self.ins.id}",
+            {
+                "removeDt": timezone.localdate().strftime("%Y-%m-%d"),
+                "postVarroa": 1,
+                "trNotes": "",
+                "completed": "on",
+            },
+        )
+        self.assertRedirects(resp, self.summaryUrl)
+        treat.refresh_from_db()
+        self.assertTrue(treat.completed)
+        self.assertEqual(treat.postVarroa, 1)
+        resp = self.client.get(self.summaryUrl)
+        self.assertNotContains(resp, "Remove treatment")
+
+    def test_remove_without_ins_unchanged(self):
+        treat = self._treatment()
+        url = reverse("beedb:treatComplete", args=[treat.id])
+        resp = self.client.get(url)
+        self.assertEqual(resp.context["form"].instance.postVarroa, 0)
+        resp = self.client.post(
+            url,
+            {
+                "removeDt": timezone.localdate().strftime("%Y-%m-%d"),
+                "postVarroa": 0,
+                "completed": "on",
+            },
+        )
+        self.assertRedirects(resp, reverse("beedb:treatDetail", args=[treat.id]))
+
+    def test_remove_ignores_inspection_of_another_colony(self):
+        treat = self._treatment(colony=self.otherColony)
+        resp = self.client.get(
+            reverse("beedb:treatComplete", args=[treat.id]) + f"?ins={self.ins.id}"
+        )
+        self.assertIsNone(resp.context["ins"])
+
+    # --- completing a reminder -----------------------------------------------
+
+    def test_complete_reminder_returns_to_summary(self):
+        d = self._reminder("Check the queen")
+        url = reverse("beedb:colDiaryComplete", args=[d.id])
+        resp = self.client.get(url + f"?ins={self.ins.id}")
+        self.assertContains(resp, f'action="{url}?ins={self.ins.id}"')
+        self.assertContains(resp, f'href="{self.summaryUrl}"')  # Cancel
+        resp = self.client.post(url + f"?ins={self.ins.id}")
+        self.assertRedirects(resp, self.summaryUrl)
+        d.refresh_from_db()
+        self.assertTrue(d.completed)
+
+    def test_complete_reminder_without_ins_unchanged(self):
+        d = self._reminder("Check the queen")
+        resp = self.client.post(reverse("beedb:colDiaryComplete", args=[d.id]))
+        self.assertRedirects(resp, reverse("beedb:colDetail", args=[self.colony.id]))
+
+    # --- treatment added from the summary ------------------------------------
+
+    def test_added_treatment_linked_to_inspection(self):
+        url = reverse("beedb:treatmentAdd", args=[self.colony.id])
+        self.client.post(
+            url + f"?ins={self.ins.id}",
+            {
+                "treatmentType": self.treatType.id,
+                "insertDt": timezone.localdate().strftime("%Y-%m-%d"),
+                "preVarroa": 1,
+            },
+        )
+        treat = models.Treatment.objects.get(colony=self.colony)
+        self.assertEqual(treat.inspection, self.ins)
