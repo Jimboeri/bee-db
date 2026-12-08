@@ -131,7 +131,20 @@ SHOTS = [
         click="button[data-target='#retired_list']",
         element="#retired_apiaries",
     ),
+    Shot(
+        "apiaries/actions-retire",
+        "/beedb/apiary/{apiaries[bush]}/",
+        click=ACTIONS,
+        clip=(0, 0, 1280, 360),
+    ),
+    Shot("apiaries/retire", "/beedb/apiary/retire/{apiaries[bush]}/"),
     Shot("apiaries/retire-blocked", "/beedb/apiary/retire/{apiaries[hill]}/"),
+    Shot(
+        "apiaries/reinstate",
+        "/beedb/apiary/{apiaries[river]}/",
+        click=ACTIONS,
+        clip=(0, 0, 1280, 360),
+    ),
     Shot("apiaries/retired-detail", "/beedb/apiary/{apiaries[river]}/", jpeg=True),
     # Colonies
     Shot("colonies/detail", "/beedb/colony/{colonies[kahu]}/", fullPage=True),

@@ -43,6 +43,12 @@ class ApiaryAddForm(forms.ModelForm):
             "location",
             "hazards",
         ]
+        # Readable labels for the model's field names (card 751).
+        labels = {
+            "apiaryID": "Apiary name",
+            "descr": "Description",
+            "residentPhone": "Phone",
+        }
         widgets = {
             "descr": forms.Textarea(attrs={"rows": 3}),
             "address": forms.Textarea(attrs={"rows": 3}),
