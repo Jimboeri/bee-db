@@ -136,8 +136,8 @@ class ViewTests(TestCase):
         )
         print(response.status_code)
         self.assertEqual(response.status_code, 302)
-        # Should go to colony view
-        self.assertTemplateUsed("beedb/colDetail.html")
+        # Should go to the inspection summary (card 772)
+        self.assertIn("/beedb/inspection/summary/", response.url)
 
         # Now check that the inspection was created
         inspections = models.Inspection.objects.filter(colony=self.col1)

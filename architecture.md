@@ -33,6 +33,7 @@ Ownership chain: `User → Apiary → Colony → Inspection`. Profile is created
 Split across four modules — no class-based views, no DRF ViewSets.
 
 - **[views.py](bee/beedb/views.py) (1196 lines)** — CRUD for apiary/colony/inspection/diary/treatment, plus colony lifecycle workflows (split, combine across two steps `colCombine1`→`colCombine2`, transfer, move between apiaries, mark dead), reports (`colReport`, `apReport`, `purchSales`), and auth (`signup` + `activate_account` with token-based email activation).
+  Adding an inspection (`inspectAdd`) saves only the inspection, then goes to `inspectSummary`, a phone-first page with buttons to add a treatment, reminder or photo or edit the inspection (card 772). `treatmentAdd` and `colDiaryAdd` take `?ins=<id>` (ignored unless it is that colony's inspection) to return there, and `treatmentAdd` then pre-fills the insert date and "before" varroa from the inspection; `inspectPhotoAdd` and `inspectMod` take `?from=summary`. The summary also lists the colony's treatments still in place and open reminders; `treatComplete` and `colDiaryComplete` take `?ins=<id>` too, and `treatComplete` then uses the inspection's date and varroa as the removal date and "after" count (card 773). `inspectPhotoAdd` uses `InspectionPhotosForm`: up to `INSPECTION_PHOTOS_MAX` (10) photos per upload through `MultipleImageField` (each file gets the usual image checks; any error names the file and nothing is saved), `accept="image/*"` so phones offer the camera, and an optional title (default: colony and inspection date). The summary lists the inspection's photos with Edit/Delete (`?next=` back to the summary) (card 774).
 - **[profile.py](bee/beedb/profile.py)** — profile, inspection prefs, comms prefs (3× detail/mod pairs).
 - **[adminViews.py](bee/beedb/adminViews.py)** — `admin_menu`, `admBeekeepers` (custom admin pages distinct from Django admin).
 - **[apiViews.py](bee/beedb/apiViews.py)** — DRF `@api_view` functions for `TreatmentType` lookups (list, by id, by name). Auth-gated by `request.user.is_authenticated` rather than DRF permission classes.
@@ -45,7 +46,7 @@ Everything is under `/beedb/` ([bee/beedb/urls.py](bee/beedb/urls.py)), grouped:
 /beedb/                            index
 /beedb/apiary/{add,modify/<id>,<id>,photoAdd/<id>,retire/<id>,reinstate/<id>}
 /beedb/colony/{add,modify,<id>,moveChoose,moveSelect,transfer,split,combine,combine1,combine2,dead,adddiary,photoAdd}
-/beedb/inspection/{add,modify,del,<id>}
+/beedb/inspection/{add,modify,del,summary,<id>}
 /beedb/diary/{<id>,modify,complete}
 /beedb/treatment/{add,<id>,modify,complete}
 /beedb/profile/, /beedb/inspectPref{Detail,Mod}/, /beedb/commsPref{Detail,Mod}/, /beedb/passwordMod/

@@ -1,36 +1,30 @@
 {% extends "beedb/webbase.html" %}
 
 {% block title %}
-Add Reminder 
+Add Reminder
 {% endblock %}
 
 {% block web-body %}
-<div class="beedb_background">
-  <div id="diary-header"><h3>Add reminder</h3></div>
-    <div id="diary_detail" class="content_block">
-      <div id="diary_det_table">
-        <form action="{% url 'beedb:colDiaryAdd' col.id %}" method="POST">
-          {% csrf_token %}
-          {{ fItems.management_form }}
-          {{ form.non_field_errors}}
-          <table>
-            <tr>
-              <th>Apiary:</th>
-              <th><a href="{% url 'beedb:apDetail' col.apiary.id %}" class="text-info">{{ col.apiary.apiaryID }}</a></th>
-            </tr>
-            <tr>
-              <th>Colony:</th>
-              <th><a href="{% url 'beedb:colDetail' col.id %}" class="text-info">{{ col.colonyID }}</a></th>
-            </tr>
-            {{ form.as_table }}
-          </table>
-        <input type="submit" value="Submit">
-        <span id="ap_cancel_button" class="cancel_button">
-          <a href="{% url 'beedb:colDetail' col.id %}" class="btn btn-link btn-outline-warning" role="button">Cancel</a>
-        </span>
-      </form>
-    </div>
-  </div>
- 
+<style>
+  .reminder-form textarea, .reminder-form input[type=text] { width: 100%; }
+</style>
+<div class="reminder-form" style="max-width: 32rem;">
+  <h3 class="mb-1">Add reminder</h3>
+  <p class="text-muted">
+    <a href="{% url 'beedb:apDetail' col.apiary.id %}" class="text-info">{{ col.apiary.apiaryID }}</a> &middot;
+    <a href="{% url 'beedb:colDetail' col.id %}" class="text-info">{{ col.colonyID }}</a>
+  </p>
+  <form action="{% url 'beedb:colDiaryAdd' col.id %}{% if ins %}?ins={{ ins.id }}{% endif %}" method="POST">
+    {% csrf_token %}
+    {{ form.non_field_errors }}
+    {% for field in form %}
+      <div class="form-group">
+        {{ field.label_tag }}
+        {{ field }} {{ field.errors }}
+      </div>
+    {% endfor %}
+    <input type="submit" value="Add reminder" class="btn btn-primary btn-lg btn-block">
+    <a href="{{ returnUrl }}" class="btn btn-link btn-outline-warning btn-block" role="button">Cancel</a>
+  </form>
 </div>
 {% endblock %}

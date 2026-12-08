@@ -1,11 +1,10 @@
 {% extends "beedb/webbase.html" %}
 
 {% comment %}
-{% load static %}
-
-{% block javascript %} 
-<script src="{% static "beedb/treatment.js" %}"></script>
-{% endblock %}
+Labels sit above the fields so the page fits a phone (card 773).
+basic.js (loaded by webbase) fills in the description, instructions and
+removal date when a treatment type is chosen; the ids tDescr, tInstr,
+tDescrTxt, tInstrTxt and tRemoveDt are what it looks for.
 {% endcomment %}
 
 {% block title %}
@@ -13,73 +12,58 @@ Add Varroa Treatment
 {% endblock %}
 
 {% block web-body %}
-<div id="treatment-header"><h3>Add a varroa treatment</h3>
-</div>
-<div id="treatment_detail" class="content_block">
-  <div id="treatment_det_table">
-    <form action="{% url 'beedb:treatmentAdd' col.id %}" method="POST" name="trForm">
-      {% csrf_token %}
-      
-      {{ form.non_field_errors}}
-      <table>
-        <tr>
-          <th>Apiary:</th>
-          <th><a href="{% url 'beedb:apDetail' col.apiary.id %}" class="text-info">{{ col.apiary.apiaryID }}</a></th>
-        </tr>
-        <tr>
-          <th>Colony:</th>
-          <th><a href="{% url 'beedb:colDetail' col.id %}" class="text-info">{{ col.colonyID }}</a></th>
-        </tr>
-        <tr id="tLine1">
-          <td>Treatment type</td>
-          <td>{{form.treatmentType}} {{ form.treatmentType.errors }}</td>
-        </tr>
-        <tr id="tLine2">
-          <td>Notes</td>
-          <td>{{form.trNotes}} {{ form.trNotes.errors  }}</td>
-        </tr>
-        <tr id="tDescr">
-          <td>Description</td>
-          <td id="tDescrTxt" class="wrap_cell text-muted"></td>
-        </tr>
-        <tr id="tInstr">
-          <td>Instructions</td>
-          <td id="tInstrTxt" class="wrap_cell text-muted"></td>
-        </tr>
-        <tr id="tLine3"">
-          <td>Treatment dt</td>
-          <td>{{form.insertDt}} (YYYY-MM-DD) {{ form.insertDt.errors  }}</td>
-        </tr>
-        <tr id="tRemoveDt"">
-          <td>Removal dt</td>
-          <td>{{form.removeDt}} (YYYY-MM-DD) {{ form.removeDt.errors  }}</td>
-        </tr>
-        <tr id="tLine5"">
-          <td>Varroa per 300 bees before treating</td>
-          <td>{{form.preVarroa}}{{ form.preVarroa.errors  }}</td>
-        </tr>
-      </table>
-      <input type="submit" value="Submit" id="submitButton">
-      <span id="ap_cancel_button" class="cancel_button">
-        <a href="{% url 'beedb:colDetail' col.id %}" class="btn btn-link btn-outline-warning" role="button">Cancel</a>
-      </span>
-    </form>
-  </div>
+<style>
+  .treatment-form select, .treatment-form textarea, .treatment-form input[type=text] { width: 100%; }
+</style>
+<div class="treatment-form" style="max-width: 32rem;">
+  <h3 class="mb-1">Add a varroa treatment</h3>
+  <p class="text-muted">
+    <a href="{% url 'beedb:apDetail' col.apiary.id %}" class="text-info">{{ col.apiary.apiaryID }}</a> &middot;
+    <a href="{% url 'beedb:colDetail' col.id %}" class="text-info">{{ col.colonyID }}</a>
+  </p>
+  <form action="{% url 'beedb:treatmentAdd' col.id %}{% if ins %}?ins={{ ins.id }}{% endif %}" method="POST" name="trForm">
+    {% csrf_token %}
+    {{ form.non_field_errors }}
+
+    <div class="form-group" id="tLine1">
+      <label for="id_treatmentType">Treatment type</label>
+      {{ form.treatmentType }} {{ form.treatmentType.errors }}
+    </div>
+    <div class="form-group" id="tDescr">
+      <div>Description</div>
+      <div id="tDescrTxt" class="text-muted"></div>
+    </div>
+    <div class="form-group" id="tInstr">
+      <div>Instructions</div>
+      <div id="tInstrTxt" class="text-muted"></div>
+    </div>
+    <div class="form-group" id="tLine3">
+      <label for="id_insertDt">Date put in</label>
+      {{ form.insertDt }} {{ form.insertDt.errors }}
+    </div>
+    <div class="form-group" id="tRemoveDt">
+      <label for="id_removeDt">Date to remove</label>
+      {{ form.removeDt }} {{ form.removeDt.errors }}
+    </div>
+    <div class="form-group" id="tLine5">
+      <label for="id_preVarroa">Varroa per 300 bees before treating</label>
+      {{ form.preVarroa }} {{ form.preVarroa.errors }}
+    </div>
+    <div class="form-group" id="tLine2">
+      <label for="id_trNotes">Notes</label>
+      {{ form.trNotes }} {{ form.trNotes.errors }}
+    </div>
+
+    <input type="submit" value="Add treatment" id="submitButton" class="btn btn-primary btn-lg btn-block">
+    <a href="{{ returnUrl }}" class="btn btn-link btn-outline-warning btn-block" role="button">Cancel</a>
+  </form>
 </div>
 
 <script>
-  // Initially hide the descr & instruction lines
-  console.log(document.getElementById("id_treatmentType").value)
-  if (document.getElementById("id_treatmentType").value == ""){
-    console.log("No t Type")
+  // Description and instructions appear once a treatment type is chosen.
+  if (document.getElementById("id_treatmentType").value == "") {
     document.getElementById("tDescr").style.display = "none";
     document.getElementById("tInstr").style.display = "none";
-   } else {
-    console.log("Treatment Type chosen")
-    document.getElementById("tDescr").style.display = "";
-    document.getElementById("tInstr").style.display = "";
-   }
-  
+  }
 </script>
-
 {% endblock %}

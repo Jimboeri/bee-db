@@ -41,6 +41,11 @@ ROUTES = {
     "colDiaryAdd": ([2], "/beedb/colony/adddiary/2/", views.colDiaryAdd),
     # Inspections and pictures
     "inspectDetail": ([4], "/beedb/inspection/4/", views.inspectDetail),
+    "inspectSummary": (
+        [4],
+        "/beedb/inspection/summary/4/",
+        views.inspectSummary,
+    ),
     "inspectMod": ([4], "/beedb/inspection/modify/4/", views.inspectMod),
     "inspectAdd": ([2], "/beedb/inspection/add/2/", views.inspectAdd),
     "inspectDel": ([4], "/beedb/inspection/del/4/", views.inspectDel),

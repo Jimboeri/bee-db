@@ -41,6 +41,11 @@ urlpatterns = [
     path("colony/dead/<int:col_ref>/", views.colDead, name="colDead"),
     path("colony/adddiary/<int:col_ref>/", views.colDiaryAdd, name="colDiaryAdd"),
     path("inspection/<int:ins_ref>/", views.inspectDetail, name="inspectDetail"),
+    path(
+        "inspection/summary/<int:ins_ref>/",
+        views.inspectSummary,
+        name="inspectSummary",
+    ),
     path("inspection/modify/<int:ins_ref>/", views.inspectMod, name="inspectMod"),
     path("inspection/add/<int:col_ref>/", views.inspectAdd, name="inspectAdd"),
     path("inspection/del/<int:ins_ref>/", views.inspectDel, name="inspectDel"),

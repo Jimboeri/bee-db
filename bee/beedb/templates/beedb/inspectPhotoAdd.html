@@ -1,29 +1,38 @@
 {% extends "beedb/webbase.html" %}
 
+{% comment %}
+Add one or more photos to an inspection (card 774). On a phone the file
+field offers the camera or the photo library.
+{% endcomment %}
+
 {% block title %}
 Inspection Add Photo
 {% endblock %}
 
 {% block web-body %}
-<div class="beedb_background">
-  <div id="ins-header"><h3>Add a photo</h3></div>
-    <div id="ins_detail" class="bd_content_block">
-      <div id="ins-photo_table">
-        <form action="{% url 'beedb:inspectPhotoAdd' ins.id %}" method="POST" enctype="multipart/form-data">
-          {% csrf_token %}
-          {{ form.non_field_errors}}
-          <table>
-            <tr><th>Colony : </th><th>{{ ins.colony.colonyID }}</th></tr>
-            <tr><th>Inspection : </th><th>{{ ins.dt }}</th></tr>
-            {{ form.as_table }}
-          </table>
-        <input type="submit" value="Submit">
-        <span id="ins_cancel_button" class="cancel_button">
-          <a href="{% url 'beedb:inspectDetail' ins.id %}" class="btn btn-link btn-outline-warning" role="button">Cancel</a>
-        </span>
-      </form>
+<style>
+  .photo-form input[type=text], .photo-form input[type=file] { width: 100%; }
+</style>
+<div class="photo-form" style="max-width: 32rem;">
+  <h3 class="mb-1">Add photos</h3>
+  <p class="text-muted">{{ ins.colony.colonyID }} &middot; inspection {{ ins.dt|date:"j M Y" }}</p>
+  <form action="{% url 'beedb:inspectPhotoAdd' ins.id %}{% if fromSummary %}?from=summary{% endif %}" method="POST" enctype="multipart/form-data">
+    {% csrf_token %}
+    {{ form.non_field_errors }}
+    <div class="form-group">
+      <label for="id_img">Photos</label>
+      {{ form.img }}
+      <small class="form-text text-muted">{{ form.img.help_text }}</small>
+      {% for e in form.img.errors %}<div class="text-danger">{{ e }}</div>{% endfor %}
     </div>
-  </div>
-
+    <div class="form-group">
+      <label for="id_title">Title</label>
+      {{ form.title }}
+      <small class="form-text text-muted">{{ form.title.help_text }}</small>
+      {{ form.title.errors }}
+    </div>
+    <input type="submit" value="Upload" class="btn btn-primary btn-lg btn-block">
+    <a href="{{ returnUrl }}" class="btn btn-link btn-outline-warning btn-block" role="button">Cancel</a>
+  </form>
 </div>
 {% endblock %}

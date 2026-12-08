@@ -27,7 +27,6 @@ from .models import (
     Diary,
     Feedback,
     Treatment,
-    TreatmentType,
     Picture,
 )
 
@@ -35,7 +34,6 @@ from .forms import (
     DiaryModelForm,
     DiaryForm,
     CustomUserCreationForm,
-    TreatInInspectForm,
     UserFeedbackModelForm,
     AdminFeedbackModelForm,
     NewTreatmentForm,
@@ -624,25 +622,48 @@ def inspectPhotoAdd(request, ins_ref):
         return render(request, "beedb/not_authorised.html")
 
     if request.method == "POST":
-        pf = forms.PhotoForm2(request.POST, request.FILES)
+        pf = forms.InspectionPhotosForm(request.POST, request.FILES)
 
         if pf.is_valid():
-            # Link all levels so the photo also shows on the colony/apiary pages,
-            # matching apPhotoAdd/colPhotoAdd.
-            obj = Picture(title=pf.cleaned_data.get("title"))  # saved once, below
-            obj.beek = ins.colony.apiary.beek
-            obj.apiary = ins.colony.apiary
-            obj.colony = ins.colony
-            obj.inspection = ins
-            obj.img = pf.cleaned_data.get("img")  # type: ignore
-            obj.save()
+            files = pf.cleaned_data["img"]
+            title = pf.cleaned_data["title"] or (
+                f"{ins.colony.colonyID} {timezone.localtime(ins.dt):%-d %b %Y}"
+            )
+            for n, img in enumerate(files, start=1):
+                # Link all levels so the photo also shows on the colony/apiary
+                # pages, matching apPhotoAdd/colPhotoAdd.
+                # Number them when there are several; keep within 100 chars.
+                name = title if len(files) == 1 else f"{title[:94]} ({n})"
+                obj = Picture(title=name)
+                obj.beek = ins.colony.apiary.beek
+                obj.apiary = ins.colony.apiary
+                obj.colony = ins.colony
+                obj.inspection = ins
+                obj.img = img  # type: ignore
+                obj.save()
 
-            return HttpResponseRedirect(reverse("beedb:inspectDetail", args=[ins.id]))  # type: ignore
+            return HttpResponseRedirect(_inspectReturn(request, ins))
     else:
-        pf = forms.PhotoForm2()
+        pf = forms.InspectionPhotosForm()
 
-    context = {"form": pf, "ins": ins}
+    context = {
+        "form": pf,
+        "ins": ins,
+        "fromSummary": _fromSummary(request),
+        "returnUrl": _inspectReturn(request, ins),
+    }
     return render(request, "beedb/inspectPhotoAdd.html", context)
+
+
+def _fromSummary(request):
+    """True when a page was opened from the inspection summary (?from=summary)."""
+    return (request.POST.get("from") or request.GET.get("from")) == "summary"
+
+
+def _inspectReturn(request, ins):
+    """Where inspectMod/inspectPhotoAdd go afterwards: summary or detail page."""
+    name = "beedb:inspectSummary" if _fromSummary(request) else "beedb:inspectDetail"
+    return reverse(name, args=[ins.id])
 
 
 def _photoParentUrl(pic):
@@ -730,99 +751,79 @@ def inspectMod(request, ins_ref):
         if nf.is_valid():
             ins.save()
 
-            return HttpResponseRedirect(reverse("beedb:inspectDetail", args=[ins.id]))  # type: ignore
+            return HttpResponseRedirect(_inspectReturn(request, ins))
     # if a GET (or any other method) we'll create a blank form
     else:
         nf = forms.InspectionForm(instance=ins, inColony=ins.colony)
 
-    context = {"form": nf, "ins": ins}
+    context = {
+        "form": nf,
+        "ins": ins,
+        "fromSummary": _fromSummary(request),
+        "returnUrl": _inspectReturn(request, ins),
+    }
     return render(request, "beedb/inspectMod.html", context)
 
 
 @login_required
 def inspectAdd(request, col_ref):
-    # logging.debug("InspectAdd function")
+    """Record an inspection, then go to its summary page (card 772).
+
+    Treatments, reminders and photos are added from the summary page.
+    """
     col = get_object_or_404(Colony, pk=col_ref)
-    # logging.debug(f"col beek {col.apiary.beek}, request user {request.user}")
     if col.apiary.beek != request.user:
         return render(request, "beedb/not_authorised.html")
     if request.method == "POST":
-        logging.debug("Processing inspection")
         nf = forms.InspectionForm(request.POST, inColony=col)
-        df = DiaryModelForm(request.POST)
-        tf = TreatInInspectForm(request.POST)
-        optForm = forms.InspectionOptionsForm(request.POST)
-
-        optForm.is_valid()
-
-        lDiary = True
-        if optForm.cleaned_data["addReminder"]:
-            if not df.is_valid():
-                # should redisplay the form
-                lDiary = False
-
-        lTreatment = True
-        if optForm.cleaned_data["addTreatment"]:
-            if not tf.is_valid():
-                # should redisplay the form
-                lTreatment = False
-            if tf.cleaned_data["treatmentType"] is None:
-                lTreatment = False
-            logging.debug(f"TreatmentType = {tf.cleaned_data['treatmentType']}")
-
-        # logging.debug(f"lDiary = {lDiary} and lTreatment = {lTreatment}")
-
-        if nf.is_valid() and optForm.is_valid() and lDiary and lTreatment:
-            logging.debug(f"Inspection valid, cleaned data = {nf.cleaned_data}")
+        if nf.is_valid():
             ins = nf.save(commit=False)
             ins.colony = col
             ins.size = col.size
             ins.save()
-            if optForm.cleaned_data["addReminder"]:
-                if df.is_valid():
-                    logging.info("diary is valid")
-                    if df.cleaned_data["subject"]:
-                        logging.info("Diary subject not blank")
-                        diary = df.save(commit=False)
-                        diary.beek = request.user
-                        diary.colony = col
-                        diary.save()
-            if optForm.cleaned_data["addTreatment"]:
-                logging.debug("Treatment starting")
-                if tf.is_valid():
-                    logging.debug("Treatment is valid, ")
-                    cTreatmentType = tf.cleaned_data["treatmentType"]
-                    tTypes = TreatmentType.objects.filter(name=cTreatmentType)
-                    if tTypes:  # Definately found a tratement type
-                        treatment = Treatment(treatmentType=tTypes[0], colony=col)
-                        treatment.insertDt = ins.dt
-                        treatment.preVarroa = ins.varroa
-                        treatment.removeDt = tf.cleaned_data["removeDt"]
-                        treatment.trNotes = tf.cleaned_data["trNotes"]
-                        if not treatment.treatmentType.requireRemoval:
-                            treatment.completed = True
-                        treatment.save()
-
             return HttpResponseRedirect(
-                reverse("beedb:colDetail", args=[ins.colony.id])  # type: ignore
+                reverse("beedb:inspectSummary", args=[ins.id])  # type: ignore
             )
-        else:
-            logging.debug(f"Inspection form invalid, errors = {nf.errors}")
-    # if a GET (or any other method) we'll create a blank form
     else:
-        optForm = forms.InspectionOptionsForm()
         nf = forms.InspectionForm(inColony=col)
-        # logging.info(sizeChoices(col.size, "Number"))
-        df = DiaryModelForm()
-        tf = TreatInInspectForm(request.POST)
-    context = {
-        "form": nf,
-        "col": col,
-        "diaryForm": df,
-        "TreatForm": tf,
-        "optForm": optForm,
-    }
+    context = {"form": nf, "col": col}
     return render(request, "beedb/inspectAdd.html", context)
+
+
+@login_required
+def inspectSummary(request, ins_ref):
+    """The page shown after saving an inspection: what was recorded and
+    what to do next (treatment, reminder, photo). Built for a phone.
+    A superuser viewing another beekeeper (?beek=) sees it without buttons.
+    """
+    usrInfo = usrCheck(request)
+    ins = get_object_or_404(Inspection, pk=ins_ref)
+    if ins.colony.apiary.beek != usrInfo["procBeek"]:
+        return render(request, "beedb/not_authorised.html")
+    col = ins.colony
+    context = {
+        "ins": ins,
+        "usrInfo": usrInfo,
+        "insPics": ins.picture_set.all(),  # type: ignore
+        # Same rules as the colony page (colDetail).
+        "treatments": col.treatment_set.filter(completed=False).order_by("removeDt"),  # type: ignore
+        "reminders": col.diary_set.filter(completed=False).order_by("dueDt"),  # type: ignore
+        "today": timezone.now(),
+    }
+    return render(request, "beedb/inspectSummary.html", context)
+
+
+def _summaryInspection(request, col):
+    """The inspection named by ?ins= (or a POSTed ins), if it is col's.
+
+    The pages opened from the inspection summary (add treatment, add
+    reminder, remove treatment, complete reminder) use it to return there.
+    Anything else is ignored.
+    """
+    insId = request.POST.get("ins") or request.GET.get("ins") or ""
+    if not insId.isdigit():
+        return None
+    return Inspection.objects.filter(pk=int(insId), colony=col).first()
 
 
 @login_required
@@ -950,8 +951,8 @@ def colDiaryAdd(request, col_ref):
     if col.apiary.beek != request.user:
         return render(request, "beedb/not_authorised.html")
 
+    ins = _summaryInspection(request, col)
     if request.method == "POST":
-        # print("Post message received")
         nf = DiaryForm(request.POST)
         if nf.is_valid():
             diary = Diary(
@@ -965,13 +966,20 @@ def colDiaryAdd(request, col_ref):
             )
             diary.save()
 
-            return HttpResponseRedirect(reverse("beedb:colDetail", args=[col.id]))  # type: ignore
+            return HttpResponseRedirect(_colReturn(col, ins))
     # if a GET (or any other method) we'll create a blank form
     else:
         nf = DiaryForm()
 
-    context = {"form": nf, "col": col}
+    context = {"form": nf, "col": col, "ins": ins, "returnUrl": _colReturn(col, ins)}
     return render(request, "beedb/colDiaryAdd.html", context)
+
+
+def _colReturn(col, ins):
+    """Back to the inspection summary if opened from one, else the colony."""
+    if ins:
+        return reverse("beedb:inspectSummary", args=[ins.id])
+    return reverse("beedb:colDetail", args=[col.id])
 
 
 def _diaryOwner(diary):
@@ -990,9 +998,12 @@ def colDiaryComplete(request, diary_ref):
     if _diaryOwner(diary) != request.user:
         return render(request, "beedb/not_authorised.html")
 
+    ins = _summaryInspection(request, diary.colony) if diary.colony else None
     if request.method == "POST":
         diary.completed = True
         diary.save()
+        if ins:
+            return HttpResponseRedirect(reverse("beedb:inspectSummary", args=[ins.id]))
         if diary.colony:
             return HttpResponseRedirect(
                 reverse("beedb:colDetail", args=[diary.colony.id])
@@ -1003,7 +1014,13 @@ def colDiaryComplete(request, diary_ref):
             )
         return HttpResponseRedirect(reverse("beedb:index"))
 
-    return render(request, "beedb/diaryComplete.html", {"diary": diary})
+    returnUrl = (
+        reverse("beedb:inspectSummary", args=[ins.id])
+        if ins
+        else reverse("beedb:diaryDetail", args=[diary.id])
+    )
+    context = {"diary": diary, "ins": ins, "returnUrl": returnUrl}
+    return render(request, "beedb/diaryComplete.html", context)
 
 
 # Varroa treatment views
@@ -1012,27 +1029,32 @@ def treatmentAdd(request, col_ref):
     col = get_object_or_404(Colony, pk=col_ref)
     if col.apiary.beek != request.user:
         return render(request, "beedb/not_authorised.html")
+    ins = _summaryInspection(request, col)
     if request.method == "POST":
-        # print("Post message received")
-
         ntf = NewTreatmentForm(request.POST)
         # logging.debug(f"Form = {ntf}")
         # logging.debug(f"TreatmentType = {ntf.cleaned_data['treatmentType']}")
         if ntf.is_valid():
             treatment = ntf.save(commit=False)
             treatment.colony = col
+            if ins:
+                treatment.inspection = ins
             if not treatment.treatmentType.requireRemoval:
                 treatment.completed = True
             treatment.save()
 
-            return HttpResponseRedirect(reverse("beedb:colDetail", args=[col.id]))  # type: ignore
+            return HttpResponseRedirect(_colReturn(col, ins))
         else:
             logging.debug(f"Invalid treatment form {ntf.non_field_errors}")
     # if a GET (or any other method) we'll create a blank form
+    elif ins:
+        # Started from an inspection: it is inserted on the inspection's
+        # date, and the inspection's varroa count is the "before" count.
+        ntf = NewTreatmentForm(initial={"insertDt": ins.dt, "preVarroa": ins.varroa})
     else:
         ntf = NewTreatmentForm()
 
-    context = {"form": ntf, "col": col}
+    context = {"form": ntf, "col": col, "ins": ins, "returnUrl": _colReturn(col, ins)}
     return render(request, "beedb/treatmentAdd.html", context)
 
 
@@ -1073,19 +1095,28 @@ def treatComplete(request, treat_ref):
     treat = get_object_or_404(Treatment, pk=treat_ref)
     if treat.colony.apiary.beek != request.user:
         return render(request, "beedb/not_authorised.html")
+    ins = _summaryInspection(request, treat.colony)
+    if ins:
+        returnUrl = reverse("beedb:inspectSummary", args=[ins.id])
+    else:
+        returnUrl = reverse("beedb:treatDetail", args=[treat.id])  # type: ignore
     if request.method == "POST":
-        # print("Post message received")
         tf = RemoveTreatmentForm(request.POST, instance=treat)
         if tf.is_valid():
             tf.save()
 
-            return HttpResponseRedirect(reverse("beedb:treatDetail", args=[treat.id]))  # type: ignore
+            return HttpResponseRedirect(returnUrl)
     # if a GET (or any other method) we'll create a blank form
     else:
         treat.completed = True
+        if ins:
+            # Removed at this inspection: its date and varroa count are the
+            # removal date and the "after" count.
+            treat.removeDt = ins.dt
+            treat.postVarroa = ins.varroa
         tf = RemoveTreatmentForm(instance=treat)
 
-    context = {"form": tf, "treat": treat}
+    context = {"form": tf, "treat": treat, "ins": ins, "returnUrl": returnUrl}
     return render(request, "beedb/treatRemove.html", context)
 
 

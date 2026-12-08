@@ -9,7 +9,7 @@ Inspection Update
   <div id="ins-header"><h3>Update Inspection</h3></div>
     <div id="ins_detail" class="content_block">
       <div id="ins_det_table">
-        <form action="{% url 'beedb:inspectMod' ins.id %}" method="POST">
+        <form action="{% url 'beedb:inspectMod' ins.id %}{% if fromSummary %}?from=summary{% endif %}" method="POST">
           {% csrf_token %}
           {{ form.non_field_errors}}
           <table>
@@ -19,7 +19,7 @@ Inspection Update
           </table>
         <input type="submit" value="Submit">
         <span id="ins_cancel_button" class="cancel_button">
-          <a href="{% url 'beedb:inspectDetail' ins.id %}" class="btn btn-link btn-outline-warning" role="button">Cancel</a>
+          <a href="{{ returnUrl }}" class="btn btn-link btn-outline-warning" role="button">Cancel</a>
         </span>
       </form>
     </div>
