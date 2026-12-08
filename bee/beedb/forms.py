@@ -247,7 +247,9 @@ class InspectionForm(forms.ModelForm):
             "notes",
         ]
         widgets = {
-            "notes": forms.Textarea(attrs={"rows": 3}),
+            "notes": forms.Textarea(
+                attrs={"rows": 3, "cols": 20, "style": "width: 100%; max-width: 30em"}
+            ),
             "dt": FengyuanChenDatePickerInput(
                 attrs={"onchange": "TreatRemoveDt('id_dt')"}
             ),

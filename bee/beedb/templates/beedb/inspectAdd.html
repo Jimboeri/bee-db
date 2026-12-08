@@ -22,48 +22,7 @@ Add Inspection
             <th>Colony : </th>
             <th>{{ col.colonyID }}</th>
           </tr>
-          <tr>
-            <td>Date:</td>
-            <td>{{ form.dt }} (YYYY-MM-DD) {{ form.dt.errors }}</td>
-          </tr>
-          <tr>
-            <td>Bee numbers:</td>
-            <td>{{ form.numbers }}<br>{{ form.numbers.help_text }} {{ form.numbers.errors }}</td>
-          </tr>
-          <tr>
-            <td>Eggs & larvae:</td>
-            <td>{{ form.eggs }}<br>{{ form.eggs.help_text }} {{ form.eggs.errors }}</td>
-          </tr>
-          <tr>
-            <td>Varroa:</td>
-            <td>{{ form.varroa }}<br>{{ form.varroa.help_text }} {{ form.varroa.errors }}</td>
-          </tr>
-          <tr>
-            <td>Weight:</td>
-            <td>{{ form.weight }}<br>{{ form.weight.help_text }} {{ form.weight.errors }}</td>
-          </tr>
-          <tr>
-            <td>Disease:</td>
-            <td>{{ form.disease }}<br>{{ form.disease.help_text }} {{ form.disease.errors }}</td>
-          </tr>
-          <tr>
-            <td>Temper:</td>
-            <td>{{ form.temper }}<br>{{ form.temper.help_text }} {{ form.temper.errors }}</td>
-          </tr>
-          <tr>
-            <td>Brood frames:</td>
-            <td>{{ form.broodFrames }}<br>{{ form.broodFrames.help_text }} {{ form.broodFrames.errors }}</td>
-          </tr>
- 
-          <tr>
-            <td>Queen seen:</td>
-            <td>{{ form.queen_seen }}</td>
-            <td id="Jim"> </td>
-          </tr>
-          <tr>
-            <td>Notes:</td>
-            <td>{{ form.notes }}</td>
-          </tr>
+          {% include "beedb/inspectFields.html" %}
         </table>
         <input type="submit" value="Save inspection" class="btn btn-primary">
         <span id="ins_cancel_button" class="cancel_button">

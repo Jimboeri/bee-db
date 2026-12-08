@@ -181,7 +181,34 @@ SHOTS = [
         "/beedb/inspection/{inspections[kahu]}/",
         fullPage=True,
     ),
+    Shot(
+        "inspections/actions",
+        "/beedb/inspection/{inspections[kahu]}/",
+        click=ACTIONS,
+        clip=(0, 0, 1280, 400),
+    ),
     Shot("inspections/add", "/beedb/inspection/add/{colonies[kahu]}/", fullPage=True),
+    Shot(
+        "inspections/add-phone",
+        "/beedb/inspection/add/{colonies[kahu]}/",
+        phone=True,
+    ),
+    Shot(
+        "inspections/summary",
+        "/beedb/inspection/summary/{inspections[kahu]}/",
+        fullPage=True,
+    ),
+    Shot(
+        "inspections/edit",
+        "/beedb/inspection/modify/{inspections[kahu]}/",
+        fullPage=True,
+    ),
+    Shot("inspections/delete", "/beedb/inspection/del/{inspections[kahu]}/"),
+    Shot(
+        "inspections/photos",
+        "/beedb/inspection/photoAdd/{inspections[kahu]}/?from=summary",
+    ),
+    Shot("inspections/preferences", "/beedb/inspectPrefDetail/"),
     # Varroa treatments
     Shot("treatments/detail", "/beedb/treatment/{treatments[dueOut]}/"),
     # Reminders

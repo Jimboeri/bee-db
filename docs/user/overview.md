@@ -82,7 +82,7 @@ to help when you report a problem.
 2. [Registering and signing in](register.md): creating an account, signing in and out, changing or resetting your password
 3. [Managing apiaries](apiaries.md)
 4. [Managing colonies](colonies.md): adding, moving, splitting, combining, selling and recording dead colonies
-5. Inspections (coming soon)
+5. [Inspections](inspections.md): recording an inspection, the health score, photos and how often to inspect
 6. Varroa treatments (coming soon)
 7. Reminders (coming soon)
 8. Reports (coming soon)
