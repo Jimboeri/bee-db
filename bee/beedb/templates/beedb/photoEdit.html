@@ -10,7 +10,7 @@ Edit Photo
     <div id="photo_detail" class="bd_content_block">
       <div id="photo-edit_table">
         <img src="{{ pic.img.url }}" alt="{{ pic.title }}" width="300" height="auto">
-        <form action="{% url 'beedb:photoEdit' pic.id %}" method="POST" enctype="multipart/form-data">
+        <form action="{% url 'beedb:photoEdit' pic.id %}" method="POST" enctype="multipart/form-data" data-shrink-photos>
           {% csrf_token %}
           <input type="hidden" name="next" value="{{ next }}">
           {{ form.non_field_errors}}

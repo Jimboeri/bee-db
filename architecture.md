@@ -26,7 +26,7 @@ Ownership chain: `User → Apiary → Colony → Inspection`. Profile is created
 | [Config](bee/beedb/models.py#L432) | KV store for cross-process scheduling state (`lstDaily`, `lstWeekly`, `commsWeeklyDay`). |
 | [SizeChoice](bee/beedb/models.py#L563) | DB-driven display text for Inspection counts/weight, reloaded from `sizeChoice.json` on every background restart. |
 | [Feedback](bee/beedb/models.py#L454) | User-submitted bug/feature/suggestion items. |
-| [Picture](bee/beedb/models.py#L592) | Image upload routed by [`user_directory()`](bee/beedb/models.py#L576) under `MEDIA_ROOT/images/<beek>/<apiary>/<colony>/...`. |
+| [Picture](bee/beedb/models.py#L592) | Image upload routed by [`user_directory()`](bee/beedb/models.py#L576) under `MEDIA_ROOT/images/<beek>/<apiary>/<colony>/...`. Upload forms marked `data-shrink-photos` are shrunk in the browser first by [photoShrink.js](bee/beedb/static/beedb/photoShrink.js) (JPEG/WebP/HEIC over 500 KB → max 2000 px, JPEG 85%, upright; falls back to the original file), card 775. |
 
 ## Views (43 view functions, all FBV)
 
