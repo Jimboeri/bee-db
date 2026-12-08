@@ -459,3 +459,114 @@ class SummaryTreatmentReminderTests(TestCase):
         )
         treat = models.Treatment.objects.get(colony=self.colony)
         self.assertEqual(treat.inspection, self.ins)
+
+
+@override_settings(MEDIA_ROOT=TEMP_MEDIA)
+class SummaryPhotoTests(TestCase):
+    """Card 774: several photos at once, listed on the summary page."""
+
+    serialized_rollback = True
+
+    @classmethod
+    def setUpTestData(cls):
+        cls.owner = User.objects.create_user("ins_sum3_owner")
+        cls.superuser = User.objects.create_superuser("ins_sum3_super")
+        cls.apiary = models.Apiary.objects.create(apiaryID="Sum3Ap", beek=cls.owner)
+        cls.colony = models.Colony.objects.create(apiary=cls.apiary, colonyID="Sum3Col")
+        cls.ins = models.Inspection.objects.create(
+            colony=cls.colony,
+            dt=datetime.datetime(2026, 12, 2, 10, tzinfo=datetime.timezone.utc),
+        )
+        cls.url = reverse("beedb:inspectPhotoAdd", args=[cls.ins.id])
+        cls.summaryUrl = reverse("beedb:inspectSummary", args=[cls.ins.id])
+
+    def setUp(self):
+        self.client.force_login(self.owner)
+
+    def _pics(self):
+        return models.Picture.objects.filter(inspection=self.ins).order_by("id")
+
+    def test_field_offers_camera_and_several_files(self):
+        resp = self.client.get(self.url + "?from=summary")
+        self.assertContains(resp, 'accept="image/*"')
+        self.assertContains(resp, "multiple")
+        self.assertNotContains(resp, "capture=")
+
+    def test_several_photos_in_one_upload(self):
+        resp = self.client.post(
+            self.url + "?from=summary",
+            {"title": "Frames", "img": [_png(), _png(), _png()]},
+        )
+        self.assertRedirects(resp, self.summaryUrl)
+        self.assertEqual(
+            [p.title for p in self._pics()], ["Frames (1)", "Frames (2)", "Frames (3)"]
+        )
+        for p in self._pics():
+            self.assertEqual(p.colony, self.colony)
+            self.assertEqual(p.beek, self.owner)
+
+    def test_blank_title_uses_colony_and_date(self):
+        self.client.post(self.url, {"title": "", "img": _png()})
+        self.assertEqual(self._pics().get().title, "Sum3Col 2 Dec 2026")
+
+    def test_long_title_still_fits_when_numbered(self):
+        self.client.post(self.url, {"title": "x" * 100, "img": [_png(), _png()]})
+        titles = [p.title for p in self._pics()]
+        self.assertEqual(len(titles), 2)
+        self.assertTrue(all(len(t) <= 100 for t in titles))
+
+    def test_one_bad_file_saves_none_and_names_it(self):
+        bad = SimpleUploadedFile("notes.png", b"not an image", content_type="image/png")
+        resp = self.client.post(self.url, {"title": "Mixed", "img": [_png(), bad]})
+        self.assertEqual(resp.status_code, 200)
+        self.assertContains(resp, "notes.png:")
+        self.assertFalse(self._pics().exists())
+
+    def test_too_many_files_rejected(self):
+        from beedb.forms import INSPECTION_PHOTOS_MAX
+
+        files = [_png() for _ in range(INSPECTION_PHOTOS_MAX + 1)]
+        resp = self.client.post(self.url, {"title": "Lots", "img": files})
+        self.assertEqual(resp.status_code, 200)
+        self.assertContains(resp, f"up to {INSPECTION_PHOTOS_MAX} photos")
+        self.assertFalse(self._pics().exists())
+
+    def test_no_file_is_required_error(self):
+        resp = self.client.post(self.url, {"title": "None"})
+        self.assertEqual(resp.status_code, 200)
+        self.assertContains(resp, "This field is required")
+
+    def test_summary_lists_photos_with_edit_and_delete(self):
+        self.client.post(self.url, {"title": "Queen cell", "img": _png()})
+        pic = self._pics().get()
+        resp = self.client.get(self.summaryUrl)
+        self.assertContains(resp, "Queen cell")
+        nxt = f"?next={self.summaryUrl}"
+        self.assertContains(
+            resp, f'href="{reverse("beedb:photoEdit", args=[pic.id])}{nxt}"'
+        )
+        self.assertContains(
+            resp, f'href="{reverse("beedb:photoDelete", args=[pic.id])}{nxt}"'
+        )
+
+    def test_edit_and_delete_return_to_summary(self):
+        self.client.post(self.url, {"title": "Old", "img": _png()})
+        pic = self._pics().get()
+        resp = self.client.post(
+            reverse("beedb:photoEdit", args=[pic.id]),
+            {"title": "New", "next": self.summaryUrl},
+        )
+        self.assertRedirects(resp, self.summaryUrl)
+        resp = self.client.post(
+            reverse("beedb:photoDelete", args=[pic.id]), {"next": self.summaryUrl}
+        )
+        self.assertRedirects(resp, self.summaryUrl)
+        self.assertFalse(self._pics().exists())
+
+    def test_superuser_sees_photos_without_buttons(self):
+        self.client.post(self.url, {"title": "Queen cell", "img": _png()})
+        self.client.force_login(self.superuser)
+        resp = self.client.get(self.summaryUrl + f"?beek={self.owner.id}")
+        self.assertContains(resp, "Queen cell")
+        self.assertNotContains(resp, "/beedb/picture/edit/")
+        self.assertNotContains(resp, "/beedb/picture/delete/")

@@ -622,22 +622,29 @@ def inspectPhotoAdd(request, ins_ref):
         return render(request, "beedb/not_authorised.html")
 
     if request.method == "POST":
-        pf = forms.PhotoForm2(request.POST, request.FILES)
+        pf = forms.InspectionPhotosForm(request.POST, request.FILES)
 
         if pf.is_valid():
-            # Link all levels so the photo also shows on the colony/apiary pages,
-            # matching apPhotoAdd/colPhotoAdd.
-            obj = Picture(title=pf.cleaned_data.get("title"))  # saved once, below
-            obj.beek = ins.colony.apiary.beek
-            obj.apiary = ins.colony.apiary
-            obj.colony = ins.colony
-            obj.inspection = ins
-            obj.img = pf.cleaned_data.get("img")  # type: ignore
-            obj.save()
+            files = pf.cleaned_data["img"]
+            title = pf.cleaned_data["title"] or (
+                f"{ins.colony.colonyID} {timezone.localtime(ins.dt):%-d %b %Y}"
+            )
+            for n, img in enumerate(files, start=1):
+                # Link all levels so the photo also shows on the colony/apiary
+                # pages, matching apPhotoAdd/colPhotoAdd.
+                # Number them when there are several; keep within 100 chars.
+                name = title if len(files) == 1 else f"{title[:94]} ({n})"
+                obj = Picture(title=name)
+                obj.beek = ins.colony.apiary.beek
+                obj.apiary = ins.colony.apiary
+                obj.colony = ins.colony
+                obj.inspection = ins
+                obj.img = img  # type: ignore
+                obj.save()
 
             return HttpResponseRedirect(_inspectReturn(request, ins))
     else:
-        pf = forms.PhotoForm2()
+        pf = forms.InspectionPhotosForm()
 
     context = {
         "form": pf,

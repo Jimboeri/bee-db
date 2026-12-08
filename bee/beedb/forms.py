@@ -86,6 +86,70 @@ class PhotoForm2(forms.Form):
     )
 
 
+class MultipleImageInput(forms.ClearableFileInput):
+    """A file input that lets the user pick several images at once.
+
+    accept="image/*" makes a phone offer the camera as well as the photo
+    library. (capture= is left off: it forces the camera and stops the
+    beekeeper choosing several photos already taken.)
+    """
+
+    allow_multiple_selected = True
+
+    def __init__(self, attrs=None):
+        super().__init__({"accept": "image/*", **(attrs or {})})
+
+
+class MultipleImageField(forms.ImageField):
+    """An ImageField that takes one or more files and returns a list.
+
+    Each file gets the normal image checks and validate_picture_file; any
+    errors name the file they belong to.
+    """
+
+    widget = MultipleImageInput
+
+    def clean(self, data, initial=None):
+        files = data if isinstance(data, (list, tuple)) else [data]
+        files = [f for f in files if f]
+        if not files:
+            return super().clean(None, initial)  # "This field is required."
+        if len(files) > INSPECTION_PHOTOS_MAX:
+            raise ValidationError(
+                f"Add up to {INSPECTION_PHOTOS_MAX} photos at a time.",
+                code="too_many_photos",
+            )
+        cleaned, errors = [], []
+        for f in files:
+            try:
+                cleaned.append(super().clean(f, initial))
+            except ValidationError as e:
+                errors += [f"{f.name}: {m}" for m in e.messages]
+        if errors:
+            raise ValidationError(errors)
+        return cleaned
+
+
+# Photos one inspection upload may carry (card 774).
+INSPECTION_PHOTOS_MAX = 10
+
+
+class InspectionPhotosForm(forms.Form):
+    """Add one or more photos to an inspection (card 774)."""
+
+    title = forms.CharField(
+        max_length=100,
+        required=False,
+        help_text="Optional. Left blank, photos are named after the colony and date.",
+    )
+    img = MultipleImageField(
+        label="Photos",
+        validators=[models.validate_picture_file],
+        help_text=f"Take a photo or choose up to {INSPECTION_PHOTOS_MAX}. "
+        "JPEG, PNG, WebP or GIF, up to 10 MB each.",
+    )
+
+
 class PhotoEditForm(forms.Form):
     """Edit a picture's title and optionally replace its file."""
 
