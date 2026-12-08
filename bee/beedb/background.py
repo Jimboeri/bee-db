@@ -7,6 +7,7 @@ import json
 import datetime
 import time
 from django.utils import timezone  # type: ignore
+from django.db import InterfaceError, OperationalError, connection  # type: ignore
 from django.db.models import Q  # type: ignore
 from django import template  # type: ignore
 import logging
@@ -14,6 +15,8 @@ import apprise  # type: ignore
 
 MESSAGE_MAX_ATTEMPTS = 5
 MESSAGE_RETRY_BACKOFF_SECONDS = 60
+# How long to wait before trying again when the database can't be reached.
+DB_RETRY_SECONDS = 5
 
 # from email.mime.text import MIMEText
 
@@ -434,54 +437,83 @@ def sys_background():
     logging.info("Start function - Background script")
     logging.info("---------------------------------")
 
-    # lets ensure the needed config parameters are available
-    check_config()
-
-    # Do initial table load
-    loadSizeChoices()
-
-    # initialise timers
-    checkTimer = timezone.now()
-    lastHour = 0
-    # statusTimer = timezone.now()
-    # startTime = timezone.now()
-
-    logging.info(f"About to start loop, time is {timezone.now()}")
+    # Start-up work needs the database; wait for it rather than crash.
+    while not runSafely(_startup):
+        time.sleep(DB_RETRY_SECONDS)
 
     if testFlag:
         logging.info("Testing - run weekly summary proc")
         logging.info("---------------------------------")
-        # procWeeklyReminders()
-        logging.info("---------------------------------")
-        # logging.info("Testing - run hourly diary proc")
-        # logging.info("---------------------------------")
-        # procHourlyDiary()
-        # logging.info("---------------------------------")
 
+    state = {"checkTimer": timezone.now(), "lastHour": None}
+    logging.info(f"About to start loop, time is {timezone.now()}")
     while True:
         time.sleep(1)
+        if not runSafely(runOnce, state):
+            time.sleep(DB_RETRY_SECONDS)
 
-        # this section runs regularly (every 15 sec) and does a number of functions
-        # second value is seconds to pause between....
-        if (timezone.now() - checkTimer) > datetime.timedelta(0, 15):
-            # update the checkpoint timer
-            checkTimer = timezone.now()  # reset timer
-            testPr("Time check")
 
-            # Check for weekly email summaries
-            if checkIfWeeklyReminders():
-                procWeeklyReminders()
+def _startup():
+    # lets ensure the needed config parameters are available
+    check_config()
+    # Do initial table load
+    loadSizeChoices()
 
-            if lastHour != timezone.now().hour:
-                lastHour = timezone.now().hour
-                testPr("New hour")
-                logging.info("New hour - run hourly diary proc")
-                logging.info("---------------------------------")
-                procHourlyDiary()
-                logging.info("---------------------------------")
 
-        for msg in pendingMessages():
-            sendMessage(msg)
+def runOnce(state):
+    """One pass of the background loop.
+
+    Every 15 seconds: weekly summaries if due, and the hourly diary job
+    when the hour changes. Every pass: send pending messages. state holds
+    "checkTimer" and "lastHour" between passes.
+    """
+    # this section runs regularly (every 15 sec) and does a number of functions
+    if (timezone.now() - state["checkTimer"]) > datetime.timedelta(0, 15):
+        state["checkTimer"] = timezone.now()  # reset timer
+        testPr("Time check")
+
+        # Check for weekly email summaries
+        if checkIfWeeklyReminders():
+            procWeeklyReminders()
+
+        hour = timezone.now().hour
+        if state["lastHour"] != hour:
+            testPr("New hour")
+            logging.info("New hour - run hourly diary proc")
+            logging.info("---------------------------------")
+            procHourlyDiary()
+            logging.info("---------------------------------")
+            # Only once it has run: if the database failed part way, the
+            # next pass tries this hour again.
+            state["lastHour"] = hour
+
+    for msg in pendingMessages():
+        sendMessage(msg)
+
+
+def runSafely(func, *args):
+    """Run func; return False instead of crashing if the database is lost.
+
+    The background process keeps one database connection for its whole
+    life. When Postgres restarts or the connection drops (card 770), the
+    next query raises OperationalError or InterfaceError. Close the broken
+    connection so the next query opens a new one, log one line and let the
+    caller wait DB_RETRY_SECONDS. Other errors still raise.
+    """
+    try:
+        func(*args)
+        return True
+    except (OperationalError, InterfaceError) as e:
+        firstLine = (str(e).strip().splitlines() or [type(e).__name__])[0]
+        logging.error(
+            f"Database unavailable ({type(e).__name__}: {firstLine}); "
+            f"retrying in {DB_RETRY_SECONDS}s"
+        )
+        try:
+            connection.close()
+        except Exception:
+            pass  # already broken; Django reconnects on the next query
+        return False
 
 
 # ********************************************************************
