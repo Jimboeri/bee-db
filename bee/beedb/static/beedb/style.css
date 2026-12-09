@@ -55,6 +55,30 @@
     float: right;
   }
   
+  /* card 360: drop zone around photo file boxes (photoDrop.js) */
+  .photo-drop {
+    border: 2px dashed #c9a227;
+    border-radius: 0.5rem;
+    padding: 0.75rem;
+    background: #fffbe6;
+  }
+
+  .photo-drop-over {
+    border-color: #007bff;
+    background: #e7f1ff;
+  }
+
+  .photo-drop-hint {
+    font-weight: bold;
+    margin-bottom: 0.5rem;
+  }
+
+  .photo-drop-files {
+    margin-top: 0.5rem;
+    font-size: 0.9rem;
+    color: #555;
+  }
+
   /* items for a photo gallery */
   div.gallery {
     border: 1px solid #ccc;

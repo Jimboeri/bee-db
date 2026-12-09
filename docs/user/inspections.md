@@ -151,8 +151,9 @@ the inspection's page.
 
 ![Adding photos to an inspection](../img/inspections/photos.png)
 
-Press **Choose Files**. On a phone you can take a photo with the camera or
-pick up to 10 from your gallery. Add a title if you like; left blank, the
+Press **Choose Files**, or on a computer drag the photos onto the dashed
+box. On a phone you can take a photo with the camera or pick up to 10 from
+your gallery. Add a title if you like; left blank, the
 photos are named after the colony and the date. Then press **Upload**.
 
 Large photos are shrunk on your phone or computer before they are sent,
