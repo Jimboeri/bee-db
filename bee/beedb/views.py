@@ -159,6 +159,9 @@ def apDetail(request, ap_ref):
     apPics = ap.picture_set.filter(colony__isnull=True)  # type: ignore
     context["apPics"] = apPics[:GALLERY_SIZE]
     context["apPicsCount"] = apPics.count()
+    # Open reminders for the apiary and its current colonies (card 338).
+    context["reminders"] = ap.openReminders()
+    context["today"] = timezone.now()
     context["usrInfo"] = usrInfo  # type: ignore
     return render(request, "beedb/apDetail.html", context)
 
@@ -1024,7 +1027,47 @@ def colDiaryAdd(request, col_ref):
     else:
         nf = DiaryForm()
 
-    context = {"form": nf, "col": col, "ins": ins, "returnUrl": _colReturn(col, ins)}
+    context = {
+        "form": nf,
+        "ap": col.apiary,
+        "col": col,
+        "ins": ins,
+        "actionUrl": reverse("beedb:colDiaryAdd", args=[col.id])
+        + (f"?ins={ins.id}" if ins else ""),
+        "returnUrl": _colReturn(col, ins),
+    }
+    return render(request, "beedb/colDiaryAdd.html", context)
+
+
+@login_required
+def apDiaryAdd(request, ap_ref):
+    """Add a reminder for the apiary itself, not for one colony (card 524)."""
+    ap = get_object_or_404(Apiary, pk=ap_ref)
+    if ap.beek != request.user:
+        return render(request, "beedb/not_authorised.html")
+
+    returnUrl = reverse("beedb:apDetail", args=[ap.id])  # type: ignore
+    if request.method == "POST":
+        nf = DiaryForm(request.POST)
+        if nf.is_valid():
+            Diary.objects.create(
+                apiary=ap,
+                colony=None,
+                beek=request.user,
+                dueDt=nf.cleaned_data["dueDt"],
+                subject=nf.cleaned_data["subject"],
+                details=nf.cleaned_data["details"],
+            )
+            return HttpResponseRedirect(returnUrl)
+    else:
+        nf = DiaryForm()
+
+    context = {
+        "form": nf,
+        "ap": ap,
+        "actionUrl": reverse("beedb:apDiaryAdd", args=[ap.id]),  # type: ignore
+        "returnUrl": returnUrl,
+    }
     return render(request, "beedb/colDiaryAdd.html", context)
 
 

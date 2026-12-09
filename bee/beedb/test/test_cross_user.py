@@ -199,6 +199,7 @@ class CrossUserTests(TestCase):
             "colMod": {"colonyID": "Hacked", "descr": "x", "size": "N"},
             "diaryMod": {"subject": "Hacked", "dueDt": "2030-01-01 10:00"},
             "colDiaryAdd": {"subject": "Hacked", "dueDt": "2030-01-01 10:00"},
+            "apDiaryAdd": {"subject": "Hacked", "dueDt": "2030-01-01 10:00"},
             "userfbView": {"subject": "Hacked"},
         }
         routes = dict(_idRoutes())

@@ -14,6 +14,35 @@ Reminders
 
   {% for ap in beek.apiary_set.all %}
 
+    {% with newReminders=ap.diaryDueNew %}
+      {% if newReminders.count > 0 %}
+        <div class="indent">
+          <br>
+          <strong>Apiary: <a href="{{web_base_url}}/beedb/apiary/{{ap.id}}">{{ ap.apiaryID }}</a></strong>
+        </div>
+        <div class="indent">
+          <em>New reminders:</em>
+        </div>
+        {% for new in newReminders %}
+          <div class="indent2">
+            <a href="{{web_base_url}}/beedb/diary/{{new.id}}">{{ new.subject }}</a> - Due by: {{ new.dueDt|date:"D d M Y" }}
+          </div>
+        {% endfor %}
+        {% with oldReminders=ap.diaryDue %}
+          {% if oldReminders.count > 0 %}
+            <div class="indent">
+              <em>Older reminders:</em>
+            </div>
+            {% for old in oldReminders %}
+              <div class="indent2">
+                <a href="{{web_base_url}}/beedb/diary/{{old.id}}">{{ old.subject }}</a> - Due by: {{ old.dueDt|date:"D d M Y" }}
+              </div>
+            {% endfor %}
+          {% endif %}
+        {% endwith %}
+      {% endif %}
+    {% endwith %}
+
     {% for col in ap.colony_set.all %}
       {% with newReminders=col.diaryDueNew %}
         {% if newReminders.count > 0 %}

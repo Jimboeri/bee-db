@@ -36,6 +36,10 @@ Reminder entry Details
       </div>
     </div>
   </div>
-  <a href="{% url 'beedb:colDetail' diary.colony.id %}{{usrInfo.getParams}}" class="btn btn-info" role="button">Colony</a>
+  {% if diary.colony %}
+    <a href="{% url 'beedb:colDetail' diary.colony.id %}{{usrInfo.getParams}}" class="btn btn-info" role="button">Colony</a>
+  {% elif diary.apiary %}
+    <a href="{% url 'beedb:apDetail' diary.apiary.id %}{{usrInfo.getParams}}" class="btn btn-info" role="button">Apiary</a>
+  {% endif %}
 </div>
 {% endblock %}

@@ -270,6 +270,9 @@ def procHourlyDiary():
         apiaries = Apiary.objects.filter(beek=beek)
         for ap in apiaries:
             logging.info(f"Processing apiary: {ap.apiaryID}")
+            if ap.diaryDueNew().exists():
+                logging.info(f"New diary entry due for apiary: {ap.apiaryID}")
+                beekNewReminder = True
             colonies = Colony.objects.filter(apiary=ap).filter(status="C")
             for colony in colonies:
                 logging.info(f"Processing colony: {colony.colonyID}")
@@ -292,6 +295,10 @@ def procHourlyDiary():
             )
             for ap in apiaries:
                 logging.debug(f"Post Processing apiary: {ap.apiaryID}")
+                for diary in ap.diaryDueNew():
+                    logging.info(f"Updating Diary entry {diary.id} as notified")
+                    diary.notifyDt = timezone.now()
+                    diary.save()
                 colonies = Colony.objects.filter(apiary=ap)
                 for colony in colonies:
                     logging.debug(f"Post Processing colony: {colony.colonyID}")
@@ -308,7 +315,7 @@ def procHourlyDiary():
 def weeklySummary(beek):
     """The apiaries, current colonies, last inspections and open reminders
     for a beekeeper's weekly summary email. Only apiaries with current
-    colonies are included. Also used by demo_data to show the email."""
+    colonies or open apiary reminders are included. Also used by demo_data to show the email."""
     apiaryDets = []
     apiaries = Apiary.objects.filter(beek=beek)
     for ap in apiaries:
@@ -349,7 +356,12 @@ def weeklySummary(beek):
                 colonyDets.append(colDet)
 
         apDet["colonies"] = colonyDets
-        if liveApiary:  # Onle send info if there are live colonies
+        # Open reminders for the apiary itself (not one colony).
+        apDet["reminders"] = list(
+            ap.apiaryReminders().filter(completed=False).order_by("dueDt")
+        )
+        # Only send info for apiaries with live colonies or apiary reminders.
+        if liveApiary or apDet["reminders"]:
             apiaryDets.append(apDet)
     return apiaryDets
 

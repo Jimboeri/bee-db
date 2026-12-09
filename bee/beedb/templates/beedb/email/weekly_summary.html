@@ -13,6 +13,15 @@ Weekly summary
       {% for apiary in apList %}
         <div>
           <h2>Apiary: <a href="{{web_base_url}}/beedb/apiary/{{apiary.element.id}}">{{ apiary.element.apiaryID }}</a></h2>
+          {% if apiary.reminders %}
+            <div class="indent bold">Apiary reminders</div>
+            {% for remind in apiary.reminders %}
+              <div class="indent2">
+                <a href="{{web_base_url}}/beedb/diary/{{remind.id}}">{{ remind.subject }}</a> - Due by: {{ remind.dueDt|date:"D d M Y" }}
+              </div>
+            {% endfor %}
+            <br>
+          {% endif %}
           {% for colony in apiary.colonies %}
             <div id="colony">
               <b>Colony:</b> <a href="{{web_base_url}}/beedb/colony/{{colony.element.id}}">{{colony.element.colonyID}}</a> - {{colony.element.descr}}
