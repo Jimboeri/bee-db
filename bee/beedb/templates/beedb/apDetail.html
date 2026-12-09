@@ -65,7 +65,7 @@ Apiary Details
           <td class="col-thumb-cell text-right">
             {% if colony.thumb %}
               <a href="{% url 'beedb:colDetail' colony.colony.id %}{{usrInfo.getParams}}">
-                <img class="col-thumb" width="60" height="60" style="width:60px;height:60px;max-width:none;object-fit:cover;" src="{{ colony.thumb.img.url }}" alt="{{ colony.thumb.title }}" title="{{ colony.thumb.title }}">
+                <img class="col-thumb" width="60" height="60" style="width:60px;height:60px;max-width:none;object-fit:cover;" src="{{ colony.thumb.thumbnailUrl }}" alt="{{ colony.thumb.title }}" title="{{ colony.thumb.title }}">
               </a>
             {% endif %}
           </td>
@@ -81,7 +81,7 @@ Apiary Details
     {% for picture in apPics %}
       <div class="responsive">
         <div class="gallery">
-          <img src="{{ picture.img.url }}" alt="{{ picture.title }}">
+          <a href="{{ picture.img.url }}"><img src="{{ picture.thumbnailUrl }}" alt="{{ picture.title }}" loading="lazy"></a>
           <div class="desc">{{picture.title}}
             {% if usrInfo.isOwner %}
               <div class="mt-2"><a href="{% url 'beedb:photoEdit' picture.id %}?next={% url 'beedb:apDetail' ap.id %}" class="btn btn-sm btn-warning" role="button">Edit</a>

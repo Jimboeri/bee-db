@@ -111,7 +111,8 @@ quicker and uses less data.
 ### Where photos show
 
 The photos appear at the bottom of the apiary's or colony's page, each with
-**Edit** and **Delete** buttons.
+**Edit** and **Delete** buttons. Pages show a smaller copy of each photo,
+so they load quickly; click a photo to see it full size.
 
 ![A colony's photos](../img/other/colony-photos.png)
 

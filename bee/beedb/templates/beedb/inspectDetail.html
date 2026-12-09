@@ -50,7 +50,7 @@ Inspection Details
     {% for picture in insPics %}
       <div class="responsive">
         <div class="gallery">
-          <img src="{{ picture.img.url }}" alt="{{ picture.title }}">
+          <a href="{{ picture.img.url }}"><img src="{{ picture.thumbnailUrl }}" alt="{{ picture.title }}" loading="lazy"></a>
           <div class="desc">{{picture.title}}
             {% if usrInfo.isOwner %}
               <div class="mt-2"><a href="{% url 'beedb:photoEdit' picture.id %}?next={% url 'beedb:inspectDetail' ins.id %}" class="btn btn-sm btn-warning" role="button">Edit</a>

@@ -20,10 +20,29 @@ described in `architecture.md` at the top of the repository.
 |---|---|
 | `bee/beedb/` | The Django app: models, views, forms, templates, `background.py` |
 | `bee/beedb/test/` | Tests (see the [testing guide](testing.md)) |
-| `bee/beedb/management/commands/` | `manage.py` commands: `demo_data` |
+| `bee/beedb/management/commands/` | `manage.py` commands: `demo_data`, `make_thumbnails` |
 | `docs/` | This documentation site (MkDocs Material) |
 | `docs/img/<topic>/` | User guide screenshots, made by `tools/screenshots/take.sh` |
 | `tools/screenshots/` | The screenshot tool: `take.sh`, `shots.py` and its Dockerfile |
+
+## Photos and thumbnails
+
+Each `Picture` has a `thumbnail`: a JPEG at most 600 pixels on its long
+side, stored in a `thumbs/` folder next to the photo. It is made when a
+photo is uploaded or replaced (`Picture.save()` calls `makeThumbnail()`)
+and deleted with the photo. Pages show `picture.thumbnailUrl`, which falls
+back to the full image if there is no thumbnail, and link to
+`picture.img.url` for the full-size photo.
+
+Photos stored before thumbnails existed have none. After deploying
+migration `0012_picture_thumbnail`, run once:
+
+```bash
+docker compose run --rm web python manage.py make_thumbnails
+```
+
+`make_thumbnails --all` remakes every thumbnail, e.g. after changing
+`THUMBNAIL_MAX` in `models.py`.
 
 ## Documentation
 

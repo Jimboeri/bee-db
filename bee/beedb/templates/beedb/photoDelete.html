@@ -9,7 +9,7 @@ Delete Photo
   <div id="photo-header"><h3>Delete photo</h3></div>
     <div id="photo_detail" class="bd_content_block">
       <div id="photo-delete_table">
-        <img src="{{ pic.img.url }}" alt="{{ pic.title }}" width="300" height="auto">
+        <a href="{{ pic.img.url }}"><img src="{{ pic.thumbnailUrl }}" alt="{{ pic.title }}" width="300" height="auto"></a>
         <form action="{% url 'beedb:photoDelete' pic.id %}" method="POST">
           {% csrf_token %}
           <input type="hidden" name="next" value="{{ next }}">

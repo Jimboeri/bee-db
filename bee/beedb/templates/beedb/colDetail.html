@@ -120,7 +120,7 @@ Colony Details
             <td class="col-thumb-cell text-right ml-auto">
               {% if ins.thumb %}
                 <a href="{% url 'beedb:inspectDetail' ins.id %}{{usrInfo.getParams}}">
-                  <img class="col-thumb" width="60" height="60" style="width:60px;height:60px;max-width:none;object-fit:cover;" src="{{ ins.thumb.img.url }}" alt="{{ ins.thumb.title }}" title="{{ ins.thumb.title }}">
+                  <img class="col-thumb" width="60" height="60" style="width:60px;height:60px;max-width:none;object-fit:cover;" src="{{ ins.thumb.thumbnailUrl }}" alt="{{ ins.thumb.title }}" title="{{ ins.thumb.title }}">
                 </a>
               {% endif %}
             </td>
@@ -150,7 +150,7 @@ Colony Details
       {% for picture in colPics %}
         <div class="responsive">
           <div class="gallery">
-            <img src="{{ picture.img.url }}" alt="{{ picture.title }}">
+            <a href="{{ picture.img.url }}"><img src="{{ picture.thumbnailUrl }}" alt="{{ picture.title }}" loading="lazy"></a>
             <div class="desc">{{picture.title}}
               {% if usrInfo.isOwner %}
                 <div class="mt-2"><a href="{% url 'beedb:photoEdit' picture.id %}?next={% url 'beedb:colDetail' col.id %}" class="btn btn-sm btn-warning" role="button">Edit</a>
