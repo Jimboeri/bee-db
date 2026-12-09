@@ -266,9 +266,8 @@ SHOTS = [
     # Other features: profile, preferences, photos, weekly email
     Shot("other/profile", "/beedb/profile/"),
     Shot("other/profile-edit", "/beedb/profileMod/"),
-    Shot("other/inspect-prefs-edit", "/beedb/inspectPrefMod/"),
+    Shot("other/inspect-prefs", "/beedb/inspectPrefDetail/"),
     Shot("other/comms-prefs", "/beedb/commsPrefDetail/"),
-    Shot("other/comms-prefs-edit", "/beedb/commsPrefMod/"),
     Shot(
         "other/weekly-email", ".emails/weekly-summary.html", local=True, fullPage=True
     ),

@@ -5,37 +5,25 @@ Profile
 {% endblock %}
 
 {% block web-body %}
+  {% with page=request.resolver_match.url_name %}
   <div class="bd_bee_background">
-    <p> </p>
-    <div id="profileBase">
-      <div class="row">
-        <div class="column">
-          <nav class="navbar bd_bee_background">
-
-            <!-- Links -->
-            <ul class="navbar-nav">
-                <li class="nav-item">
-                <a class="nav-link" href="{% url 'beedb:profileDetail' %}">Personal details</a>
-                </li>
-                <li class="nav-item">
-                <a class="nav-link" href="{% url 'beedb:change_password' %}">Reset password</a>
-                </li>
-                <li class="nav-item">
-                <a class="nav-link" href="{% url 'beedb:inspectPrefDetail' %}">Inspection preferences</a>
-                </li>
-                <li class="nav-item">
-                  <a class="nav-link" href="{% url 'beedb:commsPrefDetail' %}">Communication preferences</a>
-                  </li>
-            </ul>
-            
-          </nav>
-        </div>
-        <div class="column">
-          {% block profile-body %}
-            TEST-profile-base
-          {% endblock %}
-        </div>
+    <div id="profileBase" class="row mt-3">
+      <div class="col-md-3 mb-3">
+        <nav class="nav nav-pills flex-column">
+          <a class="nav-link{% if page == 'profileDetail' or page == 'profileMod' %} active{% endif %}" href="{% url 'beedb:profileDetail' %}">Personal details</a>
+          <a class="nav-link{% if page == 'change_password' %} active{% endif %}" href="{% url 'beedb:change_password' %}">Reset password</a>
+          <a class="nav-link{% if page == 'inspectPrefDetail' %} active{% endif %}" href="{% url 'beedb:inspectPrefDetail' %}">Inspection preferences</a>
+          <a class="nav-link{% if page == 'commsPrefDetail' %} active{% endif %}" href="{% url 'beedb:commsPrefDetail' %}">Communication preferences</a>
+        </nav>
+      </div>
+      <div class="col-md-9">
+        {% for message in messages %}
+          <div class="alert alert-success" role="alert">{{ message }}</div>
+        {% endfor %}
+        {% block profile-body %}
+        {% endblock %}
       </div>
     </div>
   </div>
+  {% endwith %}
 {% endblock %}
