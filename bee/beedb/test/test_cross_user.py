@@ -41,7 +41,9 @@ FEEDBACK_ROUTES = {"userfbView", "adminfbMod"}
 # Pages staff and superusers may open read-only for another beekeeper (?beek=).
 ADMIN_READ_ROUTES = {
     "apDetail",
+    "apPhotos",
     "colDetail",
+    "colPhotos",
     "inspectDetail",
     "inspectSummary",
     "diaryDetail",

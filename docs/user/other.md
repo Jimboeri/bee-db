@@ -110,9 +110,13 @@ quicker and uses less data.
 
 ### Where photos show
 
-The photos appear at the bottom of the apiary's or colony's page, each with
-**Edit** and **Delete** buttons. Pages show a smaller copy of each photo,
-so they load quickly; click a photo to see it full size.
+The three newest photos appear at the bottom of the apiary's or colony's
+page, each with **Edit** and **Delete** buttons. Pages show a smaller copy
+of each photo, so they load quickly; click a photo to see it full size.
+
+If there are more than three, a **Show all photos** link under them shows
+how many there are. It opens a page with every photo, newest first, where
+you can edit or delete older ones too.
 
 ![A colony's photos](../img/other/colony-photos.png)
 

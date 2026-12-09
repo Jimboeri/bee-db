@@ -12,6 +12,7 @@ urlpatterns = [
     path("apiary/add/", views.apAdd, name="apAdd"),
     path("apiary/modify/<int:ap_ref>/", views.apMod, name="apMod"),
     path("apiary/photoAdd/<int:ap_ref>/", views.apPhotoAdd, name="apPhotoAdd"),
+    path("apiary/photos/<int:ap_ref>/", views.apPhotos, name="apPhotos"),
     path("apiary/retire/<int:ap_ref>/", views.apRetire, name="apRetire"),
     path("apiary/reinstate/<int:ap_ref>/", views.apReinstate, name="apReinstate"),
     # Colony views
@@ -19,6 +20,7 @@ urlpatterns = [
     path("colony/add/<int:ap_ref>/<int:col_add_type>/", views.colAdd, name="colAdd"),
     path("colony/modify/<int:col_ref>/", views.colMod, name="colMod"),
     path("colony/photoAdd/<int:col_ref>", views.colPhotoAdd, name="colPhotoAdd"),
+    path("colony/photos/<int:col_ref>/", views.colPhotos, name="colPhotos"),
     path("colony/moveChoose/<int:col_ref>/", views.colMoveChoose, name="colMoveChoose"),
     path(
         "colony/moveSelect/<int:col_ref>/<int:ap_ref>/",

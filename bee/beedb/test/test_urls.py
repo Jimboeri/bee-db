@@ -23,6 +23,7 @@ ROUTES = {
     "apAdd": ([], "/beedb/apiary/add/", views.apAdd),
     "apMod": ([1], "/beedb/apiary/modify/1/", views.apMod),
     "apPhotoAdd": ([1], "/beedb/apiary/photoAdd/1/", views.apPhotoAdd),
+    "apPhotos": ([1], "/beedb/apiary/photos/1/", views.apPhotos),
     "apRetire": ([1], "/beedb/apiary/retire/1/", views.apRetire),
     "apReinstate": ([1], "/beedb/apiary/reinstate/1/", views.apReinstate),
     # Colonies
@@ -30,6 +31,7 @@ ROUTES = {
     "colAdd": ([1, 3], "/beedb/colony/add/1/3/", views.colAdd),
     "colMod": ([2], "/beedb/colony/modify/2/", views.colMod),
     "colPhotoAdd": ([2], "/beedb/colony/photoAdd/2", views.colPhotoAdd),
+    "colPhotos": ([2], "/beedb/colony/photos/2/", views.colPhotos),
     "colMoveChoose": ([2], "/beedb/colony/moveChoose/2/", views.colMoveChoose),
     "colMoveSelect": ([2, 1], "/beedb/colony/moveSelect/2/1/", views.colMoveSelect),
     "colTransfer": ([2], "/beedb/colony/transfer/2/", views.colTransfer),

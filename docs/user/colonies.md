@@ -20,8 +20,9 @@ The colony page shows:
 - **Inspections in the last year**, newest first, with a small photo when
   the inspection has one. Click a date to open the inspection
 - **Treatments in the last year**
-- the colony's own photos (photos added to an inspection show with the
-  inspection instead)
+- the colony's three newest photos, with a **Show all photos** link when
+  there are more (photos added to an inspection show with the inspection
+  instead)
 
 The **Inspect** button starts a new inspection. Everything else is in the
 **Other actions** menu:

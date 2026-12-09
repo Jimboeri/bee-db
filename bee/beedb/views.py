@@ -58,6 +58,10 @@ eWeb_Base_URL = os.getenv("BEEDB_WEB_BASE_URL", "http://beedb.west.net.nz")
 # Create your views here.
 
 
+# How many photos the apiary and colony pages show before "Show all photos".
+GALLERY_SIZE = 3
+
+
 @login_required
 def index(request):
     usrInfo = usrCheck(request)
@@ -150,8 +154,11 @@ def apDetail(request, ap_ref):
             liveCol.append(cCol)
     context["deadCol"] = deadCol  # type: ignore
     context["liveCol"] = liveCol  # type: ignore
-    # Up to 3 newest apiary-level pictures (not linked to a colony).
-    context["apPics"] = ap.picture_set.filter(colony__isnull=True)[:3]  # type: ignore
+    # Up to 3 newest apiary-level pictures (not linked to a colony); the rest
+    # are on the all-photos page.
+    apPics = ap.picture_set.filter(colony__isnull=True)  # type: ignore
+    context["apPics"] = apPics[:GALLERY_SIZE]
+    context["apPicsCount"] = apPics.count()
     context["usrInfo"] = usrInfo  # type: ignore
     return render(request, "beedb/apDetail.html", context)
 
@@ -418,8 +425,11 @@ def colDetail(request, col_ref):
     context["today"] = timezone.now()
     context["pastTreatments"] = pastTreatments
     context["pastInspections"] = pastInspections
-    # Up to 3 newest colony-level pictures (not linked to an inspection).
-    context["colPics"] = col.picture_set.filter(inspection__isnull=True)[:3]  # type: ignore
+    # Up to 3 newest colony-level pictures (not linked to an inspection); the
+    # rest are on the all-photos page.
+    colPics = col.picture_set.filter(inspection__isnull=True)  # type: ignore
+    context["colPics"] = colPics[:GALLERY_SIZE]
+    context["colPicsCount"] = colPics.count()
 
     return render(request, "beedb/colDetail.html", context)
 
@@ -690,6 +700,40 @@ def _photoNextUrl(request, pic):
     ):
         return nextUrl
     return _photoParentUrl(pic)
+
+
+@login_required
+def apPhotos(request, ap_ref):
+    """Every apiary-level photo, newest first (the apiary page shows only 3)."""
+    usrInfo = usrCheck(request)
+    ap = get_object_or_404(Apiary, pk=ap_ref)
+    if ap.beek != usrInfo["procBeek"]:
+        return render(request, "beedb/not_authorised.html")
+    context = {
+        "usrInfo": usrInfo,
+        "pics": ap.picture_set.filter(colony__isnull=True),  # type: ignore
+        "heading": f"Photos of apiary {ap.apiaryID}",
+        "backUrl": reverse("beedb:apDetail", args=[ap.id]),  # type: ignore
+        "backText": "Return to Apiary",
+    }
+    return render(request, "beedb/photoList.html", context)
+
+
+@login_required
+def colPhotos(request, col_ref):
+    """Every colony-level photo, newest first (the colony page shows only 3)."""
+    usrInfo = usrCheck(request)
+    col = get_object_or_404(Colony, pk=col_ref)
+    if col.apiary.beek != usrInfo["procBeek"]:
+        return render(request, "beedb/not_authorised.html")
+    context = {
+        "usrInfo": usrInfo,
+        "pics": col.picture_set.filter(inspection__isnull=True),  # type: ignore
+        "heading": f"Photos of colony {col.colonyID}",
+        "backUrl": reverse("beedb:colDetail", args=[col.id]),  # type: ignore
+        "backText": "Return to Colony",
+    }
+    return render(request, "beedb/photoList.html", context)
 
 
 @login_required
