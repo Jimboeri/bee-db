@@ -1,0 +1,18 @@
+{% extends "beedb/webbase.html" %}
+
+{% block title %}
+Photos
+{% endblock %}
+
+{% block web-body %}
+<div class="bee_background">
+  <h2>{{ heading }}</h2>
+  <p>Newest first.</p>
+  {% if pics %}
+    {% include "beedb/_photoGallery.html" with pics=pics galleryId="all_pictures" %}
+  {% else %}
+    <p>No photos yet.</p>
+  {% endif %}
+  <a href="{{ backUrl }}{{ usrInfo.getParams }}" class="btn btn-warning" role="button">{{ backText }}</a>
+</div>
+{% endblock %}

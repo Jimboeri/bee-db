@@ -32,8 +32,8 @@ Click **Submit** to save. You are taken to the new apiary's page.
 
 The apiary page shows the apiary's name and description, its current
 colonies (with badges for overdue reminders or treatments that need
-removing, and the colony's newest photo), the apiary's own photos and
-a map.
+removing, and the colony's newest photo), the apiary's three newest
+photos (with a **Show all photos** link when there are more) and a map.
 
 ![An apiary page](../img/apiaries/detail.jpg)
 

@@ -1,0 +1,21 @@
+{% comment %}
+Photo gallery used on the apiary, colony and all-photos pages.
+Pass: pics (pictures to show), galleryId (the div's id).
+Edit/Delete show only to the owner and return to this page (?next=).
+{% endcomment %}
+<div id="{{ galleryId }}">
+  {% for picture in pics %}
+    <div class="responsive">
+      <div class="gallery">
+        <a href="{{ picture.img.url }}"><img src="{{ picture.thumbnailUrl }}" alt="{{ picture.title }}" loading="lazy"></a>
+        <div class="desc">{{ picture.title }}
+          {% if usrInfo.isOwner %}
+            <div class="mt-2"><a href="{% url 'beedb:photoEdit' picture.id %}?next={{ request.path|urlencode }}" class="btn btn-sm btn-warning" role="button">Edit</a>
+            <a href="{% url 'beedb:photoDelete' picture.id %}?next={{ request.path|urlencode }}" class="btn btn-sm btn-outline-danger ml-1" role="button">Delete</a></div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  {% endfor %}
+  <div class="clearfix"></div>
+</div>

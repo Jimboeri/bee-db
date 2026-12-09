@@ -146,23 +146,11 @@ Colony Details
     {% endif %}
 
     {% if colPics %}
-    <div id="col_pictures">
-      {% for picture in colPics %}
-        <div class="responsive">
-          <div class="gallery">
-            <a href="{{ picture.img.url }}"><img src="{{ picture.thumbnailUrl }}" alt="{{ picture.title }}" loading="lazy"></a>
-            <div class="desc">{{picture.title}}
-              {% if usrInfo.isOwner %}
-                <div class="mt-2"><a href="{% url 'beedb:photoEdit' picture.id %}?next={% url 'beedb:colDetail' col.id %}" class="btn btn-sm btn-warning" role="button">Edit</a>
-              <a href="{% url 'beedb:photoDelete' picture.id %}?next={% url 'beedb:colDetail' col.id %}" class="btn btn-sm btn-outline-danger ml-1" role="button">Delete</a></div>
-              {% endif %}
-            </div>
-          </div>
-        </div>
-      {% endfor %}
-      <div class="clearfix"></div>
-    </div>
+  {% include "beedb/_photoGallery.html" with pics=colPics galleryId="col_pictures" %}
+  {% if colPicsCount > colPics|length %}
+    <p><a href="{% url 'beedb:colPhotos' col.id %}{{usrInfo.getParams}}" class="text-warning">Show all photos ({{ colPicsCount }})</a></p>
   {% endif %}
+{% endif %}
 
 
   </div>
