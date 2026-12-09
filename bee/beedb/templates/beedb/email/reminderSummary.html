@@ -37,7 +37,6 @@ Reminders
               {% for old in oldReminders %}
                 <div class="indent2">
                   <a href="{{web_base_url}}/beedb/diary/{{old.id}}">{{ old.subject }}</a> - Due by: {{ old.dueDt|date:"D d M Y" }}
-                  {{ old }}
                 </div>
               {% endfor %}
             {% endif %}

@@ -1,40 +1,43 @@
 {% extends "beedb/webbase.html" %}
 
+{% comment %}
+Laid out like the Add reminder page, labels above the fields (card 755).
+{% endcomment %}
+
 {% block title %}
-Update reminder 
+Update reminder
 {% endblock %}
 
 {% block web-body %}
-<div class="beedb_background">
-  <div id="diary-header"><h3>Reminder</h3></div>
-    <div id="diary_detail" class="content_block">
-      <div id="diary_det_table">
-        <form action="{% url 'beedb:diaryMod' diary.id %}" method="POST">
-          {% csrf_token %}
-          {{ fItems.management_form }}
-          {{ form.non_field_errors}}
-          <table>
-            {% if diary.apiary %}
-              <tr>
-                <th>Apiary:</th>
-                <th><a href="{% url 'beedb:apDetail' diary.apiary.id %}" class="text-info">{{ diary.apiary.apiaryID }}</a></th>
-              </tr>
-            {% endif %}
-            {% if diary.colony %}
-              <tr>
-                <th>Colony:</th>
-                <th><a href="{% url 'beedb:colDetail' diary.colony.id %}" class="text-info">{{ diary.colony.colonyID }}</a></th>
-              </tr>
-            {% endif %}
-            {{ form.as_table }}
-          </table>
-        <input type="submit" value="Submit">
-        <span id="ap_cancel_button" class="cancel_button">
-          <a href="{% url 'beedb:diaryDetail' diary.id %}" class="btn btn-link btn-outline-warning" role="button">Cancel</a>
-        </span>
-      </form>
-    </div>
-  </div>
- 
+<style>
+  .reminder-form textarea, .reminder-form input[type=text] { width: 100%; }
+</style>
+<div class="reminder-form" style="max-width: 32rem;">
+  <h3 class="mb-1">Update reminder</h3>
+  <p class="text-muted">
+    {% if diary.apiary %}<a href="{% url 'beedb:apDetail' diary.apiary.id %}" class="text-info">{{ diary.apiary.apiaryID }}</a>{% endif %}
+    {% if diary.apiary and diary.colony %}&middot;{% endif %}
+    {% if diary.colony %}<a href="{% url 'beedb:colDetail' diary.colony.id %}" class="text-info">{{ diary.colony.colonyID }}</a>{% endif %}
+  </p>
+  <form action="{% url 'beedb:diaryMod' diary.id %}" method="POST">
+    {% csrf_token %}
+    {{ form.non_field_errors }}
+    {% for field in form %}
+      {% if field.name == "completed" %}
+        <div class="form-group form-check">
+          {{ field }}
+          <label class="form-check-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+          {{ field.errors }}
+        </div>
+      {% else %}
+        <div class="form-group">
+          {{ field.label_tag }}
+          {{ field }} {{ field.errors }}
+        </div>
+      {% endif %}
+    {% endfor %}
+    <input type="submit" value="Save changes" class="btn btn-primary btn-lg btn-block">
+    <a href="{% url 'beedb:diaryDetail' diary.id %}" class="btn btn-link btn-outline-warning btn-block" role="button">Cancel</a>
+  </form>
 </div>
 {% endblock %}

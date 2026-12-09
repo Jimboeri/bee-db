@@ -34,13 +34,13 @@ Colony report
         <div class="w3-col l1 m2 s3"><a href="{% url 'beedb:treatDetail' event.obj.id %}{{usrInfo.getParams}}" class="text-warning">Treatment</a></div>
         <div class="w3-col l5 m4 s4">
           {{ event.obj.treatmentType.name }}<br>
-          Notes: {{ event.obj.trNotes }}
+          Notes: {{ event.obj.trNotes|default_if_none:"" }}
         </div>
         <div class="w3-rest w3-hide-small w3-hide-medium">
           {% if event.obj.treatmentType.requireRemoval %}
             <div class="w3-row">
-              <div class="w3-half">Treatment finished: {{event.obj.completed}}</div>
-              <div class="w3-half">Removal dt: {{event.obj.removeDt|date:"d/m/y"}}</div>
+              <div class="w3-half">Treatment removed: {{event.obj.completed|yesno:"Yes,No"}}</div>
+              <div class="w3-half">Removal date: {{event.obj.removeDt|date:"d/m/y"}}</div>
             </div>
           {% endif %}
           {% if event.obj.preVarroa or event.obj.postVarroa %}

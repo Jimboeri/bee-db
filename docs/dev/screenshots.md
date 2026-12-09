@@ -53,7 +53,7 @@ user's data is read or changed.
 | Inspections | 3 to 6 per current colony over the last 6 months |
 | Reminders | An overdue one (Rata), an upcoming one and a completed one (Kahu) |
 | Treatments | Apivar due for removal (Kowhai); a completed Bayvarol treatment (Kahu) |
-| Photos | Two apiary photos, two colony photos and one inspection photo |
+| Photos | Two apiary photos, two colony photos and one inspection photo. Drawn honeycomb, unless a real photo of the same name is in `tools/screenshots/photos/` (see the README there) |
 | Feedback | One feature request with a reply |
 
 So that the badges appear in screenshots, Rata shows *Overdue reminder* and

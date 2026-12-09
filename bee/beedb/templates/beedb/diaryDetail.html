@@ -31,7 +31,7 @@ Reminder entry Details
           <tr><td>Description : </td><td class = "wrap_cell">{{ diary.details }}</td></tr>
           <tr><td>Created : </td><td class = "wrap_cell">{{ diary.createdDt|date:"D d M Y" }}</td></tr>
           <tr><td>Due date : </td><td class = "wrap_cell">{{ diary.dueDt|date:"D d M Y" }}</td></tr>
-          <tr><td>Completed : </td><td class = "wrap_cell">{{ diary.completed }}</td></tr>
+          <tr><td>Completed : </td><td class = "wrap_cell">{{ diary.completed|yesno:"Yes,No" }}</td></tr>
         </table>
       </div>
     </div>

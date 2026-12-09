@@ -38,7 +38,6 @@ Weekly summary
                     <a href="{{web_base_url}}/beedb/diary/{{remind.id}}">{{ remind.subject }}</a> - Due by: {{ remind.dueDt|date:"D d M Y" }}
                   </div>
                 {% endfor %}
-              </div>
               {% endif %}
               
             </div>
@@ -48,7 +47,7 @@ Weekly summary
         {% endfor %}
     </div>
   {% else %}
-    <h3>You have no apriaries registered</h3>
+    <h3>You have no apiaries registered</h3>
   {% endif %}
 </div>
 

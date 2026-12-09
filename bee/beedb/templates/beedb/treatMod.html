@@ -1,83 +1,70 @@
 {% extends "beedb/webbase.html" %}
 
+{% comment %}
+Laid out like the add and remove pages, labels above the fields (card 754).
+basic.js (loaded by webbase) fills in the description, instructions and
+removal date when the treatment type or date put in changes; the ids tDescr,
+tInstr, tDescrTxt, tInstrTxt, tRemoveDt and tCompleted are what it looks for.
+{% endcomment %}
+
 {% block title %}
 Treatment Update
 {% endblock %}
 
 {% block web-body %}
-<div id="ins-header"><h3>Update Treatment</h3>
-</div>
-<div id="treat_detail" class="content_block">
-  <div id="treat_det_table">
-    <form action="{% url 'beedb:treatMod' treat.id %}" method="POST">
-      {% csrf_token %}
-      {{ form.non_field_errors}}
-      <table>
-        <tr>
-          <th>Apiary:</th>
-          <th><a href="{% url 'beedb:apDetail' treat.colony.apiary.id %}" class="text-info">{{ treat.colony.apiary.apiaryID }}</a></th>
-        </tr>
-        <tr>
-          <th>Colony:</th>
-          <th><a href="{% url 'beedb:colDetail' treat.colony.id %}" class="text-info">{{ treat.colony.colonyID }}</a></th>
-        </tr>
-        <tr id="tLine1">
-          <td>Treatment type</td>
-          <td>{{form.treatmentType}} {{ form.treatmentType.errors }}</td>
-        </tr>
-        <tr id="tDescr">
-          <td>Description</td>
-          <td id="tDescrTxt" class="wrap_cell text-muted">{{ treat.treatmentType.description }}</td>
-        </tr>
-        <tr id="tInstr">
-          <td>Instructions</td>
-          <td id="tInstrTxt" class="wrap_cell text-muted">{{ treat.treatmentType.instructions }}</td>
-        </tr>
-        <tr id="tLine2">
-          <td>{{form.trNotes.label_tag}}</td>
-          <td>{{form.trNotes}} {{ form.trNotes.errors  }}</td>
-        </tr>
-        <tr id="tLine4"">
-          <td>{{form.insertDt.label_tag}}</td>
-          <td>{{form.insertDt}} {{ form.insertDt.errors  }}</td>
-        </tr>
-        <tr id="tRemoveDt"">
-          <td>{{form.removeDt.label_tag}}</td>
-          <td>{{form.removeDt}} {{ form.removeDt.errors  }}</td>
-        </tr>
-        <tr id="tLine6"">
-          <td>{{form.preVarroa.label_tag}}</td>
-          <td>{{form.preVarroa}} {{ form.preVarroa.errors  }}</td>
-        </tr>
-        <tr id="tpostVarroa"">
-          <td>{{form.postVarroa.label_tag}}</td>
-          <td>{{form.postVarroa}} {{ form.postVarroa.errors  }}</td>
-        </tr>
-        <tr id="tCompleted"">
-          <td>{{form.completed.label_tag}}</td>
-          <td>{{form.completed}} {{ form.completed.errors  }}</td>
-        </tr>
-      </table>
-    <input type="submit" value="Submit">
-    <span id="ins_cancel_button" class="cancel_button">
-      <a href="{% url 'beedb:treatDetail' treat.id %}" class="btn btn-link btn-outline-warning" role="button">Cancel</a>
-    </span>
+<style>
+  .treatment-form select, .treatment-form textarea, .treatment-form input[type=text] { width: 100%; }
+</style>
+<div class="treatment-form" style="max-width: 32rem;">
+  <h3 class="mb-1">Update treatment</h3>
+  <p class="text-muted">
+    <a href="{% url 'beedb:apDetail' treat.colony.apiary.id %}" class="text-info">{{ treat.colony.apiary.apiaryID }}</a> &middot;
+    <a href="{% url 'beedb:colDetail' treat.colony.id %}" class="text-info">{{ treat.colony.colonyID }}</a>
+  </p>
+  <form action="{% url 'beedb:treatMod' treat.id %}" method="POST">
+    {% csrf_token %}
+    {{ form.non_field_errors }}
+
+    <div class="form-group" id="tLine1">
+      <label for="id_treatmentType">Treatment type</label>
+      {{ form.treatmentType }} {{ form.treatmentType.errors }}
+    </div>
+    <div class="form-group" id="tDescr">
+      <div>Description</div>
+      <div id="tDescrTxt" class="text-muted">{{ treat.treatmentType.description }}</div>
+    </div>
+    <div class="form-group" id="tInstr">
+      <div>Instructions</div>
+      <div id="tInstrTxt" class="text-muted">{{ treat.treatmentType.instructions }}</div>
+    </div>
+    <div class="form-group" id="tLine3">
+      <label for="id_insertDt">Date put in</label>
+      {{ form.insertDt }} {{ form.insertDt.errors }}
+    </div>
+    <div class="form-group" id="tRemoveDt">
+      <label for="id_removeDt">Date to remove</label>
+      {{ form.removeDt }} {{ form.removeDt.errors }}
+    </div>
+    <div class="form-group" id="tLine5">
+      <label for="id_preVarroa">Varroa per 300 bees before treating</label>
+      {{ form.preVarroa }} {{ form.preVarroa.errors }}
+    </div>
+    <div class="form-group" id="tpostVarroa">
+      <label for="id_postVarroa">Varroa per 300 bees after treating</label>
+      {{ form.postVarroa }} {{ form.postVarroa.errors }}
+    </div>
+    <div class="form-group" id="tLine2">
+      <label for="id_trNotes">Notes</label>
+      {{ form.trNotes }} {{ form.trNotes.errors }}
+    </div>
+    <div class="form-group form-check" id="tCompleted">
+      {{ form.completed }}
+      <label class="form-check-label" for="id_completed">Treatment completed &amp; removed</label>
+      {{ form.completed.errors }}
+    </div>
+
+    <input type="submit" value="Save changes" class="btn btn-primary btn-lg btn-block">
+    <a href="{% url 'beedb:treatDetail' treat.id %}" class="btn btn-link btn-outline-warning btn-block" role="button">Cancel</a>
   </form>
 </div>
-
-
-<script>
-  // Initially hide the descr & instruction lines
-  console.log(document.getElementById("id_treatmentType").value)
-  if (document.getElementById("id_treatmentType").value == ""){
-    console.log("No t Type")
-    document.getElementById("tDescr").style.display = "none";
-    document.getElementById("tInstr").style.display = "none";
-   } else {
-    console.log("Treatment Type chosen")
-    document.getElementById("tDescr").style.display = "";
-    document.getElementById("tInstr").style.display = "";
-   }
-</script>
-
 {% endblock %}

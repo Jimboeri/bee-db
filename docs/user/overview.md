@@ -83,8 +83,8 @@ to help when you report a problem.
 3. [Managing apiaries](apiaries.md)
 4. [Managing colonies](colonies.md): adding, moving, splitting, combining, selling and recording dead colonies
 5. [Inspections](inspections.md): recording an inspection, the health score, photos and how often to inspect
-6. Varroa treatments (coming soon)
-7. Reminders (coming soon)
-8. Reports (coming soon)
-9. Other features: your profile, preferences and photos (coming soon)
-10. Asking for improvements (coming soon)
+6. [Varroa treatments](treatments.md): adding treatments, mite counts and recording their removal
+7. [Reminders](reminders.md): adding, completing and editing reminders, and reminder emails
+8. [Reports](reports.md): colony and apiary reports, purchases and sales
+9. [Other features](other.md): your profile, preferences, the weekly summary email and photos
+10. [Asking for improvements](feedback.md): reporting a problem or asking for a feature

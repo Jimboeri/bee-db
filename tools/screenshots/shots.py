@@ -211,12 +211,74 @@ SHOTS = [
     Shot("inspections/preferences", "/beedb/inspectPrefDetail/"),
     # Varroa treatments
     Shot("treatments/detail", "/beedb/treatment/{treatments[dueOut]}/"),
+    Shot("treatments/detail-done", "/beedb/treatment/{treatments[done]}/"),
+    Shot(
+        "treatments/colony",
+        "/beedb/colony/{colonies[kowhai]}/",
+        element="#col_diary",
+    ),
+    Shot(
+        "treatments/badge",
+        "/beedb/apiary/{apiaries[hill]}/",
+        element="#ap_colonies",
+    ),
+    Shot("treatments/add", "/beedb/treatment/add/{colonies[kahu]}/", fullPage=True),
+    Shot(
+        "treatments/edit",
+        "/beedb/treatment/modify/{treatments[dueOut]}/",
+        fullPage=True,
+    ),
+    Shot("treatments/remove", "/beedb/treatment/complete/{treatments[dueOut]}/"),
     # Reminders
     Shot("reminders/detail", "/beedb/diary/{diaries[overdue]}/"),
+    Shot("reminders/add", "/beedb/colony/adddiary/{colonies[kahu]}/"),
+    Shot(
+        "reminders/colony",
+        "/beedb/colony/{colonies[rata]}/",
+        element="#col_diary",
+    ),
+    Shot(
+        "reminders/badge",
+        "/beedb/apiary/{apiaries[home]}/",
+        element="#ap_colonies",
+    ),
+    Shot("reminders/edit", "/beedb/diary/modify/{diaries[upcoming]}/"),
+    Shot("reminders/complete", "/beedb/diary/complete/{diaries[overdue]}/"),
+    Shot(
+        "reminders/email",
+        ".emails/reminder.html",
+        local=True,
+        clip=(0, 0, 1280, 260),
+    ),
     # Reports
     Shot("reports/menu", "/beedb/reports/"),
+    Shot("reports/colony-choose", "/beedb/colReportChoose/", fullPage=True),
+    Shot("reports/colony", "/beedb/colReport/{colonies[kahu]}/3", fullPage=True),
+    Shot("reports/apiary-choose", "/beedb/apReportChoose/", fullPage=True),
+    Shot("reports/apiary", "/beedb/apReport/{apiaries[home]}/3", fullPage=True),
+    Shot("reports/purchases-sales", "/beedb/purch/", fullPage=True),
+    # Other features: profile, preferences, photos, weekly email
+    Shot("other/profile", "/beedb/profile/"),
+    Shot("other/profile-edit", "/beedb/profileMod/"),
+    Shot("other/inspect-prefs-edit", "/beedb/inspectPrefMod/"),
+    Shot("other/comms-prefs", "/beedb/commsPrefDetail/"),
+    Shot("other/comms-prefs-edit", "/beedb/commsPrefMod/"),
+    Shot(
+        "other/weekly-email", ".emails/weekly-summary.html", local=True, fullPage=True
+    ),
+    Shot("other/photo-add-apiary", "/beedb/apiary/photoAdd/{apiaries[home]}/"),
+    Shot("other/photo-add-colony", "/beedb/colony/photoAdd/{colonies[kahu]}"),
+    Shot(
+        "other/colony-photos",
+        "/beedb/colony/{colonies[kahu]}/",
+        element="#col_pictures",
+    ),
+    Shot("other/photo-edit", "/beedb/picture/edit/{pictures[colony]}/"),
+    Shot("other/photo-delete", "/beedb/picture/delete/{pictures[colony]}/"),
     # Feedback
     Shot("feedback/list", "/beedb/fbIndex/"),
+    Shot("feedback/add", "/beedb/fbAdd/"),
+    Shot("feedback/view", "/beedb/fbView/{feedback}"),
 ]
 
 

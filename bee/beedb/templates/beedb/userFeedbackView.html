@@ -17,12 +17,20 @@ Add Feedback
         <div class="col italics">{{ fb.detail }}</div>
       </div>
       <div class="row">
+        <div class="col-sm-2">Type :</div>
+        <div class="col italics">{{ fb.get_feedbackType_display }}</div>
+      </div>
+      <div class="row">
         <div class="col-sm-2">Submitted on :</div>
         <div class="col italics">{{ fb.createdDt }}</div>
       </div>
+      <div class="row">
+        <div class="col-sm-2">Status :</div>
+        <div class="col italics">{{ fb.get_status_display }}</div>
+      </div>
       {% if fb.devComment %}
         <div class="row">
-          <div class="col-sm-2">Updated from developer :</div>
+          <div class="col-sm-2">Reply from the developer :</div>
           <div class="col italics">{{ fb.devComment }} (Last updated {{ fb.lstCommentDt }})</div>
         </div> 
       {% endif %}

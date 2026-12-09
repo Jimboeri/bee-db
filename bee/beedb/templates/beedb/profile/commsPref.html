@@ -11,7 +11,7 @@ Profile
     <table class="table">
       <tr>
         <td>Send weekly summary email</td>
-        <td>{{ beek.profile.commsWeeklySummary }}</td>
+        <td>{{ beek.profile.commsWeeklySummary|yesno:"Yes,No" }}</td>
       </tr>
 
     </table>

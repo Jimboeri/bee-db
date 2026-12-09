@@ -16,7 +16,7 @@ Colony Update
             <tr><th>Apiary : </th><th>{{ apiary.apiaryID }}</th></tr>
             {{ form.as_table }}
           </table>
-        <input type="submit" value="Submit">
+        <input type="submit" value="Upload" class="btn btn-primary">
         <span id="ap_cancel_button" class="cancel_button">
           <a href="{% url 'beedb:apDetail' apiary.id %}" class="btn btn-link btn-outline-warning" role="button">Cancel</a>
         </span>

@@ -24,7 +24,7 @@ Inspection Delete check
               Deleting the inspection will delete {{ photoCount|pluralize:"it,them" }} too.
             </p>
           {% endif %}
-        <input type="submit" value="Confirm deletion">
+        <input type="submit" value="Confirm deletion" class="btn btn-danger">
         <span id="ins_cancel_button" class="cancel_button">
           <a href="{% url 'beedb:inspectDetail' ins.id %}" class="btn btn-link btn-outline-warning" role="button">Cancel</a>
         </span>
