@@ -48,8 +48,10 @@ Your feedback is read by the site's administrator, who also develops
 bee-db. They can reply and update the status; the reply shows under
 **Reply from the developer**.
 
-You aren't emailed when there's a reply, so check back on the **Feedback
-& Comments** page.
+When the administrator replies or changes the status, bee-db emails you
+with the latest status and reply, and a link to your feedback:
+
+![The email you get when your feedback has a reply](../img/feedback/reply-email.png)
 
 Only you and the site's administrators can see your feedback. To help
 with a bug report, an administrator may look at your records (see

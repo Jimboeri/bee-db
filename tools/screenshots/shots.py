@@ -279,6 +279,12 @@ SHOTS = [
     Shot("feedback/list", "/beedb/fbIndex/"),
     Shot("feedback/add", "/beedb/fbAdd/"),
     Shot("feedback/view", "/beedb/fbView/{feedback}"),
+    Shot(
+        "feedback/reply-email",
+        ".emails/feedback-reply.html",
+        local=True,
+        clip=(0, 0, 1280, 400),
+    ),
 ]
 
 

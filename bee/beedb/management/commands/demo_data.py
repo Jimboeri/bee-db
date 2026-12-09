@@ -221,11 +221,11 @@ class Command(BaseCommand):
         self.stdout.write(f"Emails written to {folder}.")
 
     def _reminderEmails(self, folder, beek):
-        """The reminder and weekly summary emails, rendered the way the
-        background process renders them (it is never asked to send them:
+        """The reminder, weekly summary and feedback reply emails, rendered
+        the way bee-db renders them (it is never asked to send them:
         the demo's overdue reminder is marked as already emailed, and the
         demo beekeeper has the weekly summary turned off)."""
-        from beedb import background  # sets up logging; only needed here
+        from beedb import background, emails  # background sets up logging
 
         base = "https://beedb.west.net.nz"
         with transaction.atomic():
@@ -249,6 +249,10 @@ class Command(BaseCommand):
             },
         )
         (Path(folder) / "weekly-summary.html").write_text(html)
+        fb = Feedback.objects.filter(beek=beek).exclude(devComment="").first()
+        if fb:
+            html = emails.feedbackReplyHtml(fb, base)
+            (Path(folder) / "feedback-reply.html").write_text(html)
 
     def _session(self, userId):
         user = User.objects.get(pk=userId)

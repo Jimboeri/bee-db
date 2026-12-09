@@ -42,7 +42,7 @@ from .forms import (
     # ColonyReportForm,
 )
 
-from . import forms  # noqa: F811
+from . import emails, forms  # noqa: F811
 
 from .utils import isAppAdmin, staff_required, usrCheck
 
@@ -1438,7 +1438,8 @@ def adminFeedbackMod(request, fb_ref):
     fb = get_object_or_404(Feedback, pk=fb_ref)
 
     if request.method == "POST":
-        # print("Post message received")
+        # What the beekeeper sees now; the form changes fb as it validates.
+        oldStatus, oldReply = fb.status, (fb.devComment or "").strip()
         nf = AdminFeedbackModelForm(request.POST, instance=fb)
         if nf.is_valid():
             if "devComment" in nf.changed_data:
@@ -1447,6 +1448,10 @@ def adminFeedbackMod(request, fb_ref):
                 fb.lstStatusDt = timezone.now()
             nf.save()
             fb.save()
+            # Tell the beekeeper about a new reply or status (card 777), but
+            # not about a save that changes nothing they can see.
+            if fb.status != oldStatus or (fb.devComment or "").strip() != oldReply:
+                emails.queueFeedbackReply(fb)
 
             return HttpResponseRedirect(reverse("beedb:userfbView", args=[fb.id]))  # type: ignore
     # if a GET (or any other method) we'll create a blank form
