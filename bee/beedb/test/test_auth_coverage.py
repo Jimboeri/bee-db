@@ -37,6 +37,9 @@ STAFF_ROUTES = {"adminMenu", "admBeekeepers", "adminfbMod"}
 # Pages that change data only on POST; a GET redirects (no change).
 POST_ONLY_ROUTES = {"colCombine2", "apReinstate"}
 
+# Old addresses kept so links still work: they redirect to the new page.
+REDIRECT_ROUTES = {"inspectPrefMod", "commsPrefMod"}
+
 # GET-only API endpoints answer other methods with 405 instead of redirecting.
 API_PREFIX = "api-"
 
@@ -159,7 +162,8 @@ class AuthCoverageTests(TestCase):
             with self.subTest(route=name):
                 url = self._url(name, params) + QUERY.get(name, "")
                 resp = self.client.get(url)
-                expected = 302 if name in POST_ONLY_ROUTES else 200
+                redirects = POST_ONLY_ROUTES | REDIRECT_ROUTES
+                expected = 302 if name in redirects else 200
                 self.assertEqual(resp.status_code, expected)
 
     def test_normal_user_turned_away_from_staff_pages(self):

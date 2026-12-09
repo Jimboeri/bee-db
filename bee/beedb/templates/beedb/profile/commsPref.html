@@ -1,23 +1,43 @@
 {% extends "beedb/profile/profileBase.html" %}
 
 {% block title %}
-Profile
+Communication preferences
 {% endblock %}
 
 {% block profile-body %}
-<div class="bd_bee_background">
-  <div id="profile">
-    Communication preferences for beekeeper {{ beek.first_name }} {{ beek.last_name }}
-    <table class="table">
-      <tr>
-        <td>Send weekly summary email</td>
-        <td>{{ beek.profile.commsWeeklySummary|yesno:"Yes,No" }}</td>
-      </tr>
+<div id="profile" style="max-width: 36rem;">
+  <h3>Communication preferences</h3>
 
-    </table>
-    <div id="profile_mod_button" class="action_button">
-      <a href="{% url 'beedb:commsPrefMod' %}" class="btn btn-info" role="button">Update details</a>
-    </div>
-  </div>
+  <h5>Weekly summary email</h5>
+  <p>
+    Sent every {{ weeklyDay }} from {{ weeklyHour }}:00. For each apiary with
+    current colonies it lists each colony's last inspection, whether an
+    inspection is overdue, and the reminders still to do.
+  </p>
+  <form action="{% url 'beedb:commsPrefDetail' %}" method="POST">
+    {% csrf_token %}
+    {{ form.non_field_errors }}
+    {% for field in form %}
+      <div class="form-check mb-2">
+        {{ field }}
+        <label class="form-check-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+        {{ field.errors }}
+      </div>
+    {% endfor %}
+    <p class="text-muted">
+      {% if beek.profile.commsLstWeeklyEmail %}
+        Last sent {{ beek.profile.commsLstWeeklyEmail|date:"D j M Y" }}.
+      {% else %}
+        Not sent to you yet.
+      {% endif %}
+    </p>
+    <input type="submit" value="Save changes" class="btn btn-primary">
+  </form>
+
+  <h5 class="mt-4">Reminder emails</h5>
+  <p>
+    These are always sent: bee-db emails you once when a reminder falls due.
+    See your reminders on each colony's and apiary's page.
+  </p>
 </div>
 {% endblock %}

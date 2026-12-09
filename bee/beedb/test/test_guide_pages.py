@@ -183,17 +183,10 @@ class ProfileAndPhotoPageTests(TestCase):
     def setUp(self):
         self.client.force_login(self.owner)
 
-    def test_comms_preference_says_no(self):
-        resp = self.client.get(reverse("beedb:commsPrefDetail"))
-        self.assertContains(resp, "<td>No</td>", html=False)
-        self.assertNotContains(resp, "False")
-
-    def test_preference_edit_pages_name_the_beekeeper(self):
-        for name in ("inspectPrefMod", "commsPrefMod", "profileMod"):
+    def test_preference_pages_are_forms(self):
+        for name in ("inspectPrefDetail", "commsPrefDetail", "profileMod"):
             resp = self.client.get(reverse(f"beedb:{name}"))
             self.assertContains(resp, 'value="Save changes"')
-        resp = self.client.get(reverse("beedb:commsPrefMod"))
-        self.assertContains(resp, "for beekeeper Pat Keeper")
 
     def test_photo_forms_say_photo_and_upload(self):
         for url in (

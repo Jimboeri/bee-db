@@ -498,6 +498,15 @@ class InspectPreferenceModelForm(forms.ModelForm):
             # "inspectManualIndex",
             # "inspectDiaryAdd",
         ]
+        widgets = {
+            f: forms.NumberInput(attrs={"class": "form-control"})
+            for f in (
+                "inspectPeriodSummer",
+                "inspectPeriodAutumn",
+                "inspectPeriodWinter",
+                "inspectPeriodSpring",
+            )
+        }
 
 
 class CommsPreferenceModelForm(forms.ModelForm):
@@ -507,6 +516,12 @@ class CommsPreferenceModelForm(forms.ModelForm):
             "commsWeeklySummary",
             # "commsInspectionReminder",
         ]
+        labels = {"commsWeeklySummary": "Send me the weekly summary email"}
+        widgets = {
+            "commsWeeklySummary": forms.CheckboxInput(
+                attrs={"class": "form-check-input"}
+            )
+        }
 
 
 class UserFeedbackModelForm(forms.ModelForm):

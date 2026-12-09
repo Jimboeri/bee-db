@@ -42,10 +42,11 @@ many days apart you want to inspect in each season:
 | Autumn | 14 days |
 | Winter | 60 days |
 
-Choose **Inspection preferences**, then **Update details**. Enter the
-number of days for each season and press **Save changes**.
+Choose **Inspection preferences**, enter the number of days for each
+season and press **Save changes**. Bee-db shows **Inspection preferences
+saved.**
 
-![Editing your inspection preferences](../img/other/inspect-prefs-edit.png)
+![Your inspection preferences](../img/other/inspect-prefs.png)
 
 ### How bee-db works out the season
 
@@ -81,10 +82,11 @@ The links open the apiary, colony, inspection or reminder in bee-db.
 ### Turning it on or off
 
 The weekly summary email is off unless you turn it on. Choose
-**Communication preferences**, then **Update details**. Tick **Do you want
-weekly summary emails?** and press **Save changes**.
+**Communication preferences**, tick **Send me the weekly summary email**
+and press **Save changes**. The page also says which day and time the
+summary is sent, and when you last got one.
 
-![Turning on the weekly summary email](../img/other/comms-prefs-edit.png)
+![Turning on the weekly summary email](../img/other/comms-prefs.png)
 
 [Reminder emails](reminders.md#reminder-emails) are separate: they are
 always sent when a reminder falls due.

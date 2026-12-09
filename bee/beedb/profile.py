@@ -1,5 +1,6 @@
 from django.shortcuts import render
 from django.http import HttpResponseRedirect
+from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 
 # from django.contrib.auth.forms import UserCreationForm
@@ -10,6 +11,7 @@ from django.urls import reverse
 # from django.utils.encoding import force_bytes, force_text
 
 
+from .models import Config
 from .forms import (
     ProfileForm,
     InspectPreferenceModelForm,
@@ -63,45 +65,70 @@ def profileMod(request):
 
 @login_required
 def inspectPrefDetail(request):
-    context = {"profileactive": "Y", "beek": request.user}
+    """Inspection preferences: shown and changed on one page (card 511)."""
+    if request.method == "POST":
+        nf = InspectPreferenceModelForm(request.POST, instance=request.user.profile)
+        if nf.is_valid():
+            nf.save()
+            messages.success(request, "Inspection preferences saved.")
+            return HttpResponseRedirect(reverse("beedb:inspectPrefDetail"))
+    else:
+        nf = InspectPreferenceModelForm(instance=request.user.profile)
+
+    context = {"form": nf, "beek": request.user}
     return render(request, "beedb/profile/inspectPref.html", context)
 
 
 @login_required
 def inspectPrefMod(request):
-    if request.method == "POST":
-        # print("Post message received")
-        nf = InspectPreferenceModelForm(request.POST, instance=request.user.profile)
-        if nf.is_valid():
-            request.user.profile.save()
+    """Old edit address: the preferences page is now the form itself."""
+    return HttpResponseRedirect(reverse("beedb:inspectPrefDetail"))
 
-            return HttpResponseRedirect(reverse("beedb:inspectPrefDetail"))
-        # if a GET (or any other method) we'll create a blank form
-    else:
-        nf = InspectPreferenceModelForm(instance=request.user.profile)
 
-    context = {"form": nf}
-    return render(request, "beedb/profile/inspectPrefMod.html", context)
+WEEKDAYS = [
+    "Monday",
+    "Tuesday",
+    "Wednesday",
+    "Thursday",
+    "Friday",
+    "Saturday",
+    "Sunday",
+]
+
+
+def _weeklySchedule():
+    """When the weekly summary goes out, from the background's Config rows
+    (see background.check_config): day name and hour, e.g. ("Friday", 8)."""
+    day = Config.objects.filter(key="commsWeeklyDay").first()
+    hour = Config.objects.filter(key="lstWeekly").first()
+    dayNo = int(day.configValue) if day and day.configValue is not None else 4
+    hourNo = int(hour.configValue) if hour and hour.configValue is not None else 8
+    return WEEKDAYS[dayNo % 7], hourNo
 
 
 @login_required
 def commsPrefDetail(request):
-    context = {"profileactive": "Y", "beek": request.user}
+    """Communication preferences: shown and changed on one page (card 511)."""
+    if request.method == "POST":
+        nf = CommsPreferenceModelForm(request.POST, instance=request.user.profile)
+        if nf.is_valid():
+            nf.save()
+            messages.success(request, "Communication preferences saved.")
+            return HttpResponseRedirect(reverse("beedb:commsPrefDetail"))
+    else:
+        nf = CommsPreferenceModelForm(instance=request.user.profile)
+
+    weeklyDay, weeklyHour = _weeklySchedule()
+    context = {
+        "form": nf,
+        "beek": request.user,
+        "weeklyDay": weeklyDay,
+        "weeklyHour": weeklyHour,
+    }
     return render(request, "beedb/profile/commsPref.html", context)
 
 
 @login_required
 def commsPrefMod(request):
-    if request.method == "POST":
-        # print("Post message received")
-        nf = CommsPreferenceModelForm(request.POST, instance=request.user.profile)
-        if nf.is_valid():
-            request.user.profile.save()
-
-            return HttpResponseRedirect(reverse("beedb:commsPrefDetail"))
-        # if a GET (or any other method) we'll create a blank form
-    else:
-        nf = CommsPreferenceModelForm(instance=request.user.profile)
-
-    context = {"form": nf}
-    return render(request, "beedb/profile/commsPrefMod.html", context)
+    """Old edit address: the preferences page is now the form itself."""
+    return HttpResponseRedirect(reverse("beedb:commsPrefDetail"))

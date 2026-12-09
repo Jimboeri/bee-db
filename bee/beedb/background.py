@@ -388,6 +388,9 @@ def procWeeklyReminders():
                     beek,
                     subject="Weekly summary from Bee-db",
                 )
+                # Shown on the communication preferences page.
+                beek.profile.commsLstWeeklyEmail = timezone.now()  # type: ignore
+                beek.profile.save(update_fields=["commsLstWeeklyEmail"])  # type: ignore
 
     # update the last run date
     logging.info("Finished processing weekly emails")
