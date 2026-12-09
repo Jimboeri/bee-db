@@ -546,7 +546,9 @@ class Command(BaseCommand):
         _picture(
             "Hives along the back fence", "home.jpg", amber, beek=beek, apiary=home
         )
-        _picture("Track to the top paddock", "hill.jpg", amber, beek=beek, apiary=hill)
+        _picture(
+            "Painted hives on the stand", "hill.jpg", amber, beek=beek, apiary=hill
+        )
         colPic = _picture(
             "Kahu brood frame", "kahu.jpg", amber, beek=beek, apiary=home, colony=kahu
         )

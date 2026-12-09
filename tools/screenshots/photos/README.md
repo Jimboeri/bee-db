@@ -6,7 +6,7 @@ here in place of its drawn honeycomb picture when the name matches:
 | File             | Shown as                                        |
 | ---------------- | ----------------------------------------------- |
 | `home.jpg`       | Home Orchard apiary: "Hives along the back fence" |
-| `hill.jpg`       | Hilltop Farm apiary: "Track to the top paddock" |
+| `hill.jpg`       | Hilltop Farm apiary: "Painted hives on the stand" |
 | `kahu.jpg`       | Kahu colony: "Kahu brood frame"                 |
 | `tui.jpg`        | Tui colony: "Tui new queen"                     |
 | `kahu-honey.jpg` | Kahu's latest inspection: "Capped honey"        |
