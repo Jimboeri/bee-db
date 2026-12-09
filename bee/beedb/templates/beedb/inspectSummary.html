@@ -38,7 +38,7 @@ Inspection summary
   <ul id="ins-summary-photos" class="list-group mb-3">
     {% for picture in insPics %}
     <li class="list-group-item d-flex align-items-center">
-      <a href="{{ picture.img.url }}" class="mr-3 flex-shrink-0"><img src="{{ picture.img.url }}" alt="{{ picture.title }}" style="width: 4.5rem; height: 4.5rem; object-fit: cover;" class="rounded"></a>
+      <a href="{{ picture.img.url }}" class="mr-3 flex-shrink-0"><img src="{{ picture.thumbnailUrl }}" alt="{{ picture.title }}" style="width: 4.5rem; height: 4.5rem; object-fit: cover;" class="rounded"></a>
       <div class="flex-grow-1" style="min-width: 0;">
         <div class="text-truncate">{{ picture.title }}</div>
         {% if usrInfo.isOwner %}

@@ -1,7 +1,10 @@
 import datetime
+import io
 import logging
+import posixpath
 
 from django.contrib.auth.models import User  # type: ignore
+from django.core.files.base import ContentFile  # type: ignore
 from django.core.exceptions import ValidationError  # type: ignore
 from django.db import models, transaction  # type: ignore
 from django.db.models.signals import post_delete, post_save  # type: ignore
@@ -640,6 +643,18 @@ def user_directory(instance, filename):
     return f"images/{filename}"
 
 
+def thumbnail_directory(instance, filename):
+    """Thumbnails sit next to their photo, in a thumbs/ folder (card 776)."""
+    return posixpath.join(posixpath.dirname(instance.img.name), "thumbs", filename)
+
+
+# Thumbnails (card 776): small JPEG copies used wherever a photo is shown
+# small. 600 px on the long side stays sharp in the 400 px photo cards on a
+# high-density phone screen, at a few tens of KB instead of several MB.
+THUMBNAIL_MAX = 600
+THUMBNAIL_QUALITY = 80
+
+
 # Upload limits for pictures (card 741, agreed with Jim 2026-12-05).
 PICTURE_MAX_BYTES = 10 * 1024 * 1024
 PICTURE_FORMATS = {"JPEG": "JPEG", "PNG": "PNG", "WEBP": "WebP", "GIF": "GIF"}
@@ -682,6 +697,10 @@ class Picture(models.Model):
         Inspection, on_delete=models.CASCADE, null=True, blank=True
     )
     uploadDt = models.DateTimeField(default=timezone.now)
+    # Made from img on save (card 776); empty if it couldn't be made.
+    thumbnail = models.ImageField(
+        upload_to=thumbnail_directory, blank=True, null=True, editable=False
+    )
 
     class Meta:
         # -id breaks ties between pictures uploaded at the same moment.
@@ -696,8 +715,71 @@ class Picture(models.Model):
             ),
         ]
 
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        # The stored image name as loaded, to spot a new or replaced image.
+        self._imgNameAtLoad = self.img.name if self.img else ""
+
     def __str__(self):
         return f"Title: {self.title}, uploaded {self.uploadDt}"
+
+    def save(self, *args, **kwargs):
+        imgChanged = bool(self.img) and self.img.name != self._imgNameAtLoad
+        super().save(*args, **kwargs)  # stores a new image file first
+        self._imgNameAtLoad = self.img.name if self.img else ""
+        if imgChanged:
+            self.makeThumbnail()
+
+    @property
+    def thumbnailUrl(self):
+        """The thumbnail's URL, or the full image's if there is no thumbnail."""
+        if self.thumbnail:
+            return self.thumbnail.url
+        return self.img.url
+
+    def makeThumbnail(self):
+        """(Re)make the thumbnail from img and store it; True if made.
+
+        The thumbnail is upright (EXIF orientation applied), at most
+        THUMBNAIL_MAX pixels on its long side, and a JPEG without metadata.
+        If the image can't be read the picture keeps no thumbnail, and pages
+        fall back to the full image. Saves only the thumbnail column, so it
+        is safe to call from save() and from the make_thumbnails command.
+        """
+        from PIL import Image, ImageOps  # type: ignore
+
+        oldName = self.thumbnail.name if self.thumbnail else ""
+        try:
+            with self.img.open("rb") as f, Image.open(f) as src:
+                im = ImageOps.exif_transpose(src)
+                im.thumbnail((THUMBNAIL_MAX, THUMBNAIL_MAX))
+                if im.mode in ("RGBA", "LA", "P"):
+                    # Transparent areas go white, not black, in a JPEG.
+                    im = im.convert("RGBA")
+                    bg = Image.new("RGB", im.size, (255, 255, 255))
+                    bg.paste(im, mask=im.getchannel("A"))
+                    im = bg
+                else:
+                    im = im.convert("RGB")
+                buf = io.BytesIO()
+                im.save(buf, format="JPEG", quality=THUMBNAIL_QUALITY)
+        except Exception:
+            logging.warning(
+                f"Could not make a thumbnail for picture {self.pk}", exc_info=True
+            )
+            if oldName:
+                # An old thumbnail would show the replaced image: drop it.
+                self.thumbnail = None
+                Picture.objects.filter(pk=self.pk).update(thumbnail=None)
+                self.thumbnail.storage.delete(oldName)
+            return False
+
+        stem = posixpath.splitext(posixpath.basename(self.img.name))[0]
+        self.thumbnail.save(f"{stem}.jpg", ContentFile(buf.getvalue()), save=False)
+        Picture.objects.filter(pk=self.pk).update(thumbnail=self.thumbnail.name)
+        if oldName and oldName != self.thumbnail.name:
+            self.thumbnail.storage.delete(oldName)
+        return True
 
     def clean(self):
         """Pictures link at every level, so the links must agree with each other.
@@ -728,15 +810,16 @@ def deletePictureFile(sender, instance, **kwargs):
     Runs for every delete path: the photo delete view, Django admin, and
     cascades from a deleted apiary/colony/inspection. A missing file is ignored.
     """
-    name = instance.img.name
-    if not name:
-        return
     storage = instance.img.storage
+    names = [n for n in (instance.img.name, instance.thumbnail.name) if n]
+    if not names:
+        return
 
     def _remove():
-        try:
-            storage.delete(name)
-        except Exception:
-            logging.warning(f"Could not delete picture file {name}", exc_info=True)
+        for name in names:
+            try:
+                storage.delete(name)
+            except Exception:
+                logging.warning(f"Could not delete picture file {name}", exc_info=True)
 
     transaction.on_commit(_remove)
