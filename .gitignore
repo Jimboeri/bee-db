@@ -16,3 +16,5 @@ bee/static/**/*.gz
 # demo session for screenshot runs (card 749)
 tools/screenshots/.demo.json
 tools/screenshots/.emails/
+# full-size originals of the demo photos (may hold GPS); only the prepared copies are committed
+tools/screenshots/photos/.originals/

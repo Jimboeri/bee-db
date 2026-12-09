@@ -26,16 +26,16 @@ Apiary report
               {{ colony.colonyID }}
             </a>
           </td>
-          <td>{{ colony.descr }}</td>
-          <td>{{ colony.notes }}</td>
+          <td>{{ colony.descr|default_if_none:"" }}</td>
+          <td>{{ colony.notes|default_if_none:"" }}</td>
           <td>{{ colony.statusDisplay }}</td>
         </tr>
         {% endfor %}
       </tbody>
     </table>  
 
-  <div>
-    <h4>Dead or absconded apiaries</h4>
+  {% if otherCol %}
+    <h4>Dead or absconded colonies</h4>
     <table class="table">
       <thead>
         <tr>
@@ -53,17 +53,42 @@ Apiary report
               {{ colony.colonyID }}
             </a>
           </td>
-          <td>{{ colony.descr }}</td>
-          <td>{{ colony.notes }}</td>
+          <td>{{ colony.descr|default_if_none:"" }}</td>
+          <td>{{ colony.notes|default_if_none:"" }}</td>
           <td>{{ colony.statusDisplay }}</td>
         </tr>
         {% endfor %}
       </tbody>
-    </table>  
+    </table>
+  {% endif %}
 
-
-  </div>
-
+  {% if soldCol %}
+    <h4>Sold or given away</h4>
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Description</th>
+          <th>Notes</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for colony in soldCol %}
+        <tr>
+          <td>
+            <a class="text-warning" href="{% url 'beedb:colReport' colony.id duration %}{{usrInfo.getParams}}">
+              {{ colony.colonyID }}
+            </a>
+          </td>
+          <td>{{ colony.descr|default_if_none:"" }}</td>
+          <td>{{ colony.notes|default_if_none:"" }}</td>
+          <td>{{ colony.statusDisplay }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% endif %}
 
 </div>
 {% endblock %}

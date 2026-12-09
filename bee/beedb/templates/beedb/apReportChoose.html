@@ -6,7 +6,7 @@ Apiary report choice
 
 {% block web-body %}
 <div class="beedb_background">
-  <h2>Select a time frame for the report and then a apiary to report on</h2>
+  <h2>Select a time frame for the report and then an apiary to report on</h2>
   <form action="{% url 'beedb:apReportChoose' %}{{usrInfo.getParams}}" method="POST" name="selectApForm">
     {% csrf_token %}
     {{ form.non_field_errors}}

@@ -19,14 +19,14 @@ Purchases & Sales
               </div>
 
               <div class="row">
-                <div class="col-sm-2 font-italic">Beekeepers name</div>
-                <div class="col-sm-3">{{p.beek_name}}</div>
+                <div class="col-sm-2 font-italic">Beekeeper's name</div>
+                <div class="col-sm-3">{{p.beek_name|default_if_none:""}}</div>
                 <div class="col-sm-2 font-italic">Registration ID</div>
-                <div class="col-sm-3">{{p.beek_registration}}</div> 
+                <div class="col-sm-3">{{p.beek_registration|default_if_none:""}}</div> 
               </div>
 
               <div class="row">
-                <div class="col-sm-2 font-italic">Trans dt</div>
+                <div class="col-sm-2 font-italic">Date</div>
                 <div class="col-sm-3">{{p.dt|date:"D d M Y"}}</div>
                 <div class="col-sm-2 font-italic">Value</div>
                 <div class="col-sm-3">${{p.cost}}</div>
@@ -34,16 +34,16 @@ Purchases & Sales
 
               <div class="row">
                 <div class="col-sm-2 font-italic">Email</div>
-                <div class="col-sm-3">{{p.beek_email}}</div>
+                <div class="col-sm-3">{{p.beek_email|default_if_none:""}}</div>
                 <div class="col-sm-2 font-italic">Phone</div>
-                <div class="col-sm-3">{{p.beek_phone}}</div>
+                <div class="col-sm-3">{{p.beek_phone|default_if_none:""}}</div>
               </div>
 
               <div class="row">
-                <div class="col-sm-2 font-italic">Beekeepers address</div>
-                <div class="col-sm-3">{{p.beek_address}}</div>
+                <div class="col-sm-2 font-italic">Beekeeper's address</div>
+                <div class="col-sm-3">{{p.beek_address|default_if_none:""}}</div>
                 <div class="col-sm-2 font-italic">Notes</div>
-                <div class="col-sm-3">{{p.notes}}</div>
+                <div class="col-sm-3">{{p.notes|default_if_none:""}}</div>
               </div>
 
               <br>
@@ -60,14 +60,14 @@ Purchases & Sales
               </div>
 
               <div class="row">
-                <div class="col-sm-2 font-italic">Beekeepers name</div>
-                <div class="col-sm-3">{{s.beek_name}}</div>
+                <div class="col-sm-2 font-italic">Beekeeper's name</div>
+                <div class="col-sm-3">{{s.beek_name|default_if_none:""}}</div>
                 <div class="col-sm-2 font-italic">Registration ID</div>
-                <div class="col-sm-3">{{s.beek_registration}}</div> 
+                <div class="col-sm-3">{{s.beek_registration|default_if_none:""}}</div> 
               </div>
 
               <div class="row">
-                <div class="col-sm-2 font-italic">Trans dt</div>
+                <div class="col-sm-2 font-italic">Date</div>
                 <div class="col-sm-3">{{s.dt|date:"D d M Y"}}</div>
                 <div class="col-sm-2 font-italic">Value</div>
                 <div class="col-sm-3">${{s.cost}}</div>
@@ -75,16 +75,16 @@ Purchases & Sales
 
               <div class="row">
                 <div class="col-sm-2 font-italic">Email</div>
-                <div class="col-sm-3">{{s.beek_email}}</div>
+                <div class="col-sm-3">{{s.beek_email|default_if_none:""}}</div>
                 <div class="col-sm-2 font-italic">Phone</div>
-                <div class="col-sm-3">{{s.beek_phone}}</div>
+                <div class="col-sm-3">{{s.beek_phone|default_if_none:""}}</div>
               </div>
 
               <div class="row">
-                <div class="col-sm-2 font-italic">Beekeepers address</div>
-                <div class="col-sm-3">{{s.beek_address}}</div>
+                <div class="col-sm-2 font-italic">Beekeeper's address</div>
+                <div class="col-sm-3">{{s.beek_address|default_if_none:""}}</div>
                 <div class="col-sm-2 font-italic">Notes</div>
-                <div class="col-sm-3">{{s.notes}}</div>
+                <div class="col-sm-3">{{s.notes|default_if_none:""}}</div>
               </div>
 
               <br>

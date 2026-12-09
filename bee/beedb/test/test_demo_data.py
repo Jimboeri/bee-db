@@ -1,9 +1,11 @@
 """Card 749: the demo beekeeper used for documentation screenshots."""
 
+import io
 import json
 import shutil
 import tempfile
 from pathlib import Path
+from unittest import mock
 
 from django.contrib.auth.models import User  # type: ignore
 from django.contrib.sessions.models import Session  # type: ignore
@@ -11,8 +13,10 @@ from django.core.management import call_command  # type: ignore
 from django.test import TestCase, override_settings  # type: ignore
 from django.urls import reverse  # type: ignore
 from django.utils import timezone  # type: ignore
+from PIL import Image  # type: ignore
 
 from beedb import models
+from beedb.management.commands import demo_data
 from beedb.management.commands.demo_data import DEMO_USERNAME
 
 TEMP_MEDIA = tempfile.mkdtemp()
@@ -206,6 +210,22 @@ class DemoEmailsAndLinksTests(TestCase):
         self.assertIn("Reset your password", html)
         self.assertIn("https://beedb.west.net.nz" + self.ids["resetPath"], html)
 
+    def test_reminder_email_is_written_and_nothing_is_marked(self):
+        html = (self.tmp / "emails" / "reminder.html").read_text()
+        self.assertIn("Check for chalkbrood", html)
+        self.assertNotIn("Beek:", html)  # the raw Diary text is gone
+        # Rendering pretended the reminder was new, but left it as emailed,
+        # so the background process still has nothing to send.
+        overdue = models.Diary.objects.get(pk=self.ids["diaries"]["overdue"])
+        self.assertIsNotNone(overdue.notifyDt)
+
+    def test_weekly_summary_email_is_written(self):
+        html = (self.tmp / "emails" / "weekly-summary.html").read_text()
+        self.assertIn("Home Orchard", html)
+        self.assertIn("You are overdue for an inspection", html)
+        self.assertIn("Add a second super", html)
+        self.assertEqual(html.count("<div"), html.count("</div>"))
+
     def test_activation_link_changes_nothing(self):
         resp = self.client.get(self.ids["activatePath"], follow=True)
         self.assertContains(resp, "Account activated")
@@ -216,3 +236,24 @@ class DemoEmailsAndLinksTests(TestCase):
         resp = self.client.get(self.ids["resetPath"], follow=True)
         self.assertContains(resp, "Enter your new password")
         self.assertFalse(_demo().has_usable_password())
+
+
+class DemoRealPhotoTests(TestCase):
+    """A real photo in tools/screenshots/photos/ replaces the drawn one."""
+
+    def test_real_photo_is_upright_shrunk_and_has_no_exif(self):
+        with tempfile.TemporaryDirectory() as folder:
+            exif = Image.Exif()
+            exif[0x0112] = 6  # orientation: rotate 90° to show upright
+            exif[0x010F] = "Camera maker"
+            Image.new("RGB", (4000, 3000), (0, 128, 0)).save(
+                Path(folder) / "kahu.jpg", exif=exif
+            )
+            with mock.patch.object(demo_data, "PHOTO_DIR", Path(folder)):
+                real = demo_data._photo("kahu.jpg", (240, 190, 60))
+                drawn = demo_data._photo("tui.jpg", (240, 190, 60))
+
+        img = Image.open(io.BytesIO(real.read()))
+        self.assertEqual(img.size, (1200, 1600))  # upright, longest side 1600
+        self.assertEqual(len(img.getexif()), 0)
+        self.assertEqual(Image.open(io.BytesIO(drawn.read())).size, (800, 600))

@@ -148,6 +148,6 @@ offers **Update colony** and the report:
 
 ![A dead colony's page](../img/colonies/dead-actions.png)
 
-To find it again, use **Reports**, then **Colony report**: colonies
+To find it again, use **Reports**, then [**Colony report**](reports.md#colony-report): colonies
 that are no longer current are listed there, with their status, for six
 months after the last change.

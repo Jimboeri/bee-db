@@ -34,7 +34,7 @@ Treatment Details
       <tr><td>Treatment date : </td><td class = "wrap_cell">{{ treat.insertDt|date:"D d M Y" }}</td></tr>
       {% if treat.treatmentType.requireRemoval %}
         <tr><td>Date to remove : </td><td class = "wrap_cell">{{ treat.removeDt|date:"D d M Y" }}</td></tr>
-        <tr><td>Treatment removed : </td><td class = "wrap_cell">{{ treat.completed }}</td></tr>
+        <tr><td>Treatment removed : </td><td class = "wrap_cell">{{ treat.completed|yesno:"Yes,No" }}</td></tr>
       {% endif %}
       <tr><td>Varroa count before : </td><td class = "wrap_cell">{{ treat.get_preVarroa_display }}</td></tr>
       <tr><td>Varroa count after : </td><td class = "wrap_cell">{{ treat.get_postVarroa_display }}</td></tr>

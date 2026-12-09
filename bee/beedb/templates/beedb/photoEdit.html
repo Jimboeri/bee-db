@@ -20,7 +20,7 @@ Edit Photo
             {% if pic.inspection %}<tr><th>Inspection : </th><th>{{ pic.inspection.dt }}</th></tr>{% endif %}
             {{ form.as_table }}
           </table>
-        <input type="submit" value="Save">
+        <input type="submit" value="Save" class="btn btn-primary">
         <span id="photo_cancel_button" class="cancel_button">
           <a href="{{ next }}" class="btn btn-link btn-outline-warning" role="button">Cancel</a>
         </span>

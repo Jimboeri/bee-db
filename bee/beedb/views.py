@@ -1148,10 +1148,8 @@ def purchSales(request):
         for c in a.colony_set.all():
             for t in c.transfer_set.filter(transaction__lte=2):
                 if t.transaction == 1:
-                    print("Sale")
                     sList.append(t)
                 else:
-                    print("Purchase")
                     pList.append(t)
     disp = False
     if pList or sList:
@@ -1398,7 +1396,7 @@ def feedbackIndex(request):
         feedbackList = Feedback.objects.all()
     else:
         feedbackList = Feedback.objects.filter(beek=request.user)
-    # print(f"Number of feedbacks is/are {len(feedbackList)}")
+    feedbackList = feedbackList.order_by("-createdDt")
     context = {"fbList": feedbackList, "feedbackactive": "Y"}
     return render(request, "beedb/indexFeedback.html", context)
 
@@ -1443,8 +1441,6 @@ def adminFeedbackMod(request, fb_ref):
         # print("Post message received")
         nf = AdminFeedbackModelForm(request.POST, instance=fb)
         if nf.is_valid():
-            print(nf.changed_data)
-            print("Feedback mod ")
             if "devComment" in nf.changed_data:
                 fb.lstCommentDt = timezone.now()
             if "status" in nf.changed_data:

@@ -305,6 +305,56 @@ def procHourlyDiary():
 
 
 # ******************************************************************
+def weeklySummary(beek):
+    """The apiaries, current colonies, last inspections and open reminders
+    for a beekeeper's weekly summary email. Only apiaries with current
+    colonies are included. Also used by demo_data to show the email."""
+    apiaryDets = []
+    apiaries = Apiary.objects.filter(beek=beek)
+    for ap in apiaries:
+        logging.info(f"Processing apiary: {ap.apiaryID}")
+        apDet = {"apID": ap.apiaryID, "element": ap}
+        colonies = Colony.objects.filter(apiary=ap)
+        liveApiary = False
+        colonyDets = []
+        for colony in colonies:
+            logging.info(f"Processing colony: {colony.colonyID}")
+            if colony.status == "C":  # only send details on current colonies
+                liveApiary = True
+                colDet = {"element": colony}
+                # get last inspection
+                # i1 = colony.lastInspection()
+                insp = colony.inspection_set.order_by("-dt")[:1]  # type: ignore
+                if len(insp) > 0:
+                    logging.info(
+                        f"Colony: {colony.colonyID}, last inspection dt : {insp[0].dt}"
+                    )
+                    colDet["lstInspection"] = insp[0]
+                    if (timezone.now() - insp[0].dt) / datetime.timedelta(
+                        days=1
+                    ) > currentInspectionCycle(beek):
+                        logging.info("Inspection is late")
+                        colDet["lateInspectionWarning"] = "True"  # type: ignore
+                else:
+                    colDet["inspectionWarning"] = (  # type: ignore
+                        "This colony has no recorded inspections"  # type: ignore
+                    )
+
+                reminders = colony.diary_set.order_by("dueDt").filter(  # type: ignore
+                    completed=False
+                )
+                logging.info(f"{len(reminders)} reminders found")
+                colDet["reminders"] = reminders
+
+                colonyDets.append(colDet)
+
+        apDet["colonies"] = colonyDets
+        if liveApiary:  # Onle send info if there are live colonies
+            apiaryDets.append(apDet)
+    return apiaryDets
+
+
+# ******************************************************************
 def procWeeklyReminders():
     """Sends weekly summary emails"""
     beeks = User.objects.all()
@@ -312,48 +362,7 @@ def procWeeklyReminders():
     for beek in beeks:
         if beek.profile.commsWeeklySummary:  # type: ignore
             logging.info(f"Processing weekly summary for {beek.username}")
-            apiaryDets = []
-            apiaries = Apiary.objects.filter(beek=beek)
-            for ap in apiaries:
-                logging.info(f"Processing apiary: {ap.apiaryID}")
-                apDet = {"apID": ap.apiaryID, "element": ap}
-                colonies = Colony.objects.filter(apiary=ap)
-                liveApiary = False
-                colonyDets = []
-                for colony in colonies:
-                    logging.info(f"Processing colony: {colony.colonyID}")
-                    if colony.status == "C":  # only send details on current colonies
-                        liveApiary = True
-                        colDet = {"element": colony}
-                        # get last inspection
-                        # i1 = colony.lastInspection()
-                        insp = colony.inspection_set.order_by("-dt")[:1]  # type: ignore
-                        if len(insp) > 0:
-                            logging.info(
-                                f"Colony: {colony.colonyID}, last inspection dt : {insp[0].dt}"
-                            )
-                            colDet["lstInspection"] = insp[0]
-                            if (timezone.now() - insp[0].dt) / datetime.timedelta(
-                                days=1
-                            ) > currentInspectionCycle(beek):
-                                logging.info("Inspection is late")
-                                colDet["lateInspectionWarning"] = "True"  # type: ignore
-                        else:
-                            colDet["inspectionWarning"] = (  # type: ignore
-                                "This colony has no recorded inspections"  # type: ignore
-                            )
-
-                        reminders = colony.diary_set.order_by("dueDt").filter(  # type: ignore
-                            completed=False
-                        )
-                        logging.info(f"{len(reminders)} reminders found")
-                        colDet["reminders"] = reminders
-
-                        colonyDets.append(colDet)
-
-                apDet["colonies"] = colonyDets
-                if liveApiary:  # Onle send info if there are live colonies
-                    apiaryDets.append(apDet)
+            apiaryDets = weeklySummary(beek)
             logging.info(apiaryDets)
             if len(apiaryDets) > 0:
                 context = {

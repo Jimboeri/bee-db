@@ -39,7 +39,7 @@ from django.urls import reverse  # type: ignore
 from django.utils.encoding import force_bytes  # type: ignore
 from django.utils.http import urlsafe_base64_encode  # type: ignore
 from django.utils import timezone  # type: ignore
-from PIL import Image, ImageDraw  # type: ignore
+from PIL import Image, ImageDraw, ImageOps  # type: ignore
 
 from beedb.models import (
     Apiary,
@@ -62,8 +62,32 @@ def _ago(days):
     return timezone.now() - datetime.timedelta(days=days)
 
 
+# Real photos for the demo, by file name (e.g. kahu.jpg); see
+# docs/dev/screenshots.md. A missing one is drawn instead.
+PHOTO_DIR = Path(__file__).resolve().parents[4] / "tools" / "screenshots" / "photos"
+PHOTO_MAX = 1600  # longest side, in pixels
+
+
+def _realPhoto(name):
+    """The photo PHOTO_DIR/name, upright, shrunk and with no EXIF data
+    (which can hold where it was taken), as a JPEG upload; or None."""
+    path = PHOTO_DIR / name
+    if not path.is_file():
+        return None
+    with Image.open(path) as src:
+        img = ImageOps.exif_transpose(src).convert("RGB")
+    img.thumbnail((PHOTO_MAX, PHOTO_MAX))
+    buf = io.BytesIO()
+    img.save(buf, format="JPEG", quality=85)
+    return ContentFile(buf.getvalue(), name=name)
+
+
 def _photo(name, colour):
-    """A made-up 'photo': an amber honeycomb pattern, as a JPEG upload."""
+    """A photo from PHOTO_DIR if there is one, otherwise a made-up one:
+    an amber honeycomb pattern, as a JPEG upload."""
+    real = _realPhoto(name)
+    if real:
+        return real
     img = Image.new("RGB", (800, 600), colour)
     draw = ImageDraw.Draw(img)
     r = 40
@@ -193,7 +217,38 @@ class Command(BaseCommand):
             "accounts/email/password_reset_email.html", {**context, "user": beek}
         )
         (Path(folder) / "password-reset.html").write_text(html)
+        self._reminderEmails(folder, beek)
         self.stdout.write(f"Emails written to {folder}.")
+
+    def _reminderEmails(self, folder, beek):
+        """The reminder and weekly summary emails, rendered the way the
+        background process renders them (it is never asked to send them:
+        the demo's overdue reminder is marked as already emailed, and the
+        demo beekeeper has the weekly summary turned off)."""
+        from beedb import background  # sets up logging; only needed here
+
+        base = "https://beedb.west.net.nz"
+        with transaction.atomic():
+            # The reminder email shows reminders not yet emailed. Pretend the
+            # overdue one hasn't been, just while rendering.
+            Diary.objects.filter(
+                beek=beek, completed=False, dueDt__lt=timezone.now()
+            ).update(notifyDt=None)
+            html = render_to_string(
+                "beedb/email/reminderSummary.html",
+                {"beek": beek, "web_base_url": base},
+            )
+            transaction.set_rollback(True)
+        (Path(folder) / "reminder.html").write_text(html)
+        html = render_to_string(
+            "beedb/email/weekly_summary.html",
+            {
+                "apList": background.weeklySummary(beek),
+                "beek": beek,
+                "web_base_url": base,
+            },
+        )
+        (Path(folder) / "weekly-summary.html").write_text(html)
 
     def _session(self, userId):
         user = User.objects.get(pk=userId)
@@ -488,7 +543,9 @@ class Command(BaseCommand):
 
         # --- Pictures ---------------------------------------------------
         amber = (240, 190, 60)
-        _picture("Hives behind the hedge", "home.jpg", amber, beek=beek, apiary=home)
+        _picture(
+            "Hives along the back fence", "home.jpg", amber, beek=beek, apiary=home
+        )
         _picture("Track to the top paddock", "hill.jpg", amber, beek=beek, apiary=hill)
         colPic = _picture(
             "Kahu brood frame", "kahu.jpg", amber, beek=beek, apiary=home, colony=kahu

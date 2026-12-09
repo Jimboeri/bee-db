@@ -87,6 +87,7 @@ class PhotoForm(forms.ModelForm):
 class PhotoForm2(forms.Form):
     title = forms.CharField(max_length=100)
     img = forms.ImageField(
+        label="Photo",
         validators=[models.validate_picture_file],
         help_text="JPEG, PNG, WebP or GIF, up to 10 MB.",
     )
@@ -337,6 +338,12 @@ class DiaryModelForm(forms.ModelForm):
     class Meta:
         model = models.Diary
         fields = ["subject", "details", "dueDt", "completed"]
+        labels = {
+            "subject": "Subject",
+            "details": "Description",
+            "dueDt": "Due",
+            "completed": "Completed",
+        }
         widgets = {
             "details": forms.Textarea(attrs={"rows": 3}),
             "dueDt": FengyuanChenDatePickerInput(attrs={"input_formats": ["%Y-%m-%d"]}),
@@ -350,7 +357,10 @@ class DiaryForm(forms.Form):
     )
     details.widget.attrs.update(rows=3)
     dueDt = forms.DateField(
-        initial=timezone.now() + datetime.timedelta(weeks=1), label="Due:"
+        # A callable, so it is a week from today, not from when the server
+        # started (card 755).
+        initial=lambda: timezone.localdate() + datetime.timedelta(weeks=1),
+        label="Due:",
     )
 
     widgets = {
@@ -507,6 +517,7 @@ class UserFeedbackModelForm(forms.ModelForm):
             "subject",
             "detail",
         ]
+        labels = {"feedbackType": "Type", "detail": "Details"}
 
 
 class AdminFeedbackModelForm(forms.ModelForm):

@@ -16,7 +16,7 @@ Colony Add Photo
             <tr><th>Colony : </th><th>{{ colony.colonyID }}</th></tr>
             {{ form.as_table }}
           </table>
-        <input type="submit" value="Submit">
+        <input type="submit" value="Upload" class="btn btn-primary">
         <span id="col_cancel_button" class="cancel_button">
           <a href="{% url 'beedb:colDetail' colony.id %}" class="btn btn-link btn-outline-warning" role="button">Cancel</a>
         </span>

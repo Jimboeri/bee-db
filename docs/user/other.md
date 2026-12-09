@@ -1,0 +1,134 @@
+# Other features
+
+This section covers your profile and preferences, the weekly summary
+email, and photos.
+
+## Your profile
+
+Click your name at the top right of any page to open your profile. The
+links down the left take you to each part of it.
+
+![Your profile](../img/other/profile.png)
+
+| Link | What it's for |
+|---|---|
+| **Personal details** | Your name, phone number, beekeeper registration number, address and email |
+| **Reset password** | Change your password (see [Changing your password](register.md#changing-your-password)) |
+| **Inspection preferences** | How often you want to inspect, by season |
+| **Communication preferences** | Whether you get the weekly summary email |
+
+### Personal details
+
+Press **Update details** to change them, then **Save changes**.
+
+![Editing your personal details](../img/other/profile-edit.png)
+
+Your **registration number** is your beekeeper or apiarist registration
+number, if you have one: it is up to 10 characters.
+
+!!! note
+    Changing your email address here changes where bee-db sends your
+    emails. You still sign in with the email address you registered with.
+
+## Inspection preferences
+
+Bee-db can warn you when a colony is due for an inspection. You choose how
+many days apart you want to inspect in each season:
+
+| Season | Starts as |
+|---|---|
+| Spring | 7 days |
+| Summer | 14 days |
+| Autumn | 14 days |
+| Winter | 60 days |
+
+Choose **Inspection preferences**, then **Update details**. Enter the
+number of days for each season and press **Save changes**.
+
+![Editing your inspection preferences](../img/other/inspect-prefs-edit.png)
+
+### How bee-db works out the season
+
+The season depends on the date and on which hemisphere your apiaries are
+in. Bee-db uses your first current apiary, in alphabetical order (a retired
+apiary is only used if you have no current ones). An apiary south of the
+equator has summer from December to March; one north of it, from June to
+September.
+
+The seasons change at the solstices and equinoxes, around the 21st of
+March, June, September and December, not on the 1st of the month. So in
+New Zealand, early December is still spring.
+
+A colony is overdue when its last inspection is more than the current
+season's number of days ago. Overdue colonies are flagged in the weekly
+summary email.
+
+## The weekly summary email
+
+The weekly summary email lists each apiary with current colonies, and for
+each colony:
+
+- its last inspection, with the date and your notes
+- **You are overdue for an inspection** if it is overdue (or a note that
+  it has no inspections)
+- its reminders that aren't done yet
+
+![The weekly summary email](../img/other/weekly-email.png)
+
+The links open the apiary, colony, inspection or reminder in bee-db.
+
+### Turning it on or off
+
+The weekly summary email is off unless you turn it on. Choose
+**Communication preferences**, then **Update details**. Tick **Do you want
+weekly summary emails?** and press **Save changes**.
+
+![Turning on the weekly summary email](../img/other/comms-prefs-edit.png)
+
+[Reminder emails](reminders.md#reminder-emails) are separate: they are
+always sent when a reminder falls due.
+
+## Photos
+
+You can add photos to an apiary, a colony or an inspection.
+
+| To add a photo to | Do this |
+|---|---|
+| An apiary | On the apiary's page, choose **Actions → Add photo** |
+| A colony | On the colony's page, choose **Other actions → Add photo** |
+| An inspection | See [Adding photos](inspections.md#adding-photos) (you can add several at once) |
+
+For an apiary or a colony, give the photo a **Title**, then press
+**Choose File** and pick the photo. On a phone you can take one with the
+camera. Press **Upload**.
+
+![Adding a photo to a colony](../img/other/photo-add-colony.png)
+
+Photos can be JPEG, PNG, WebP or GIF, up to 10 MB each. Large photos are
+shrunk on your phone or computer before they are sent, so uploading is
+quicker and uses less data.
+
+### Where photos show
+
+The photos appear at the bottom of the apiary's or colony's page, each with
+**Edit** and **Delete** buttons.
+
+![A colony's photos](../img/other/colony-photos.png)
+
+A colony's newest photo, including photos from its inspections, also
+shows as a small picture next to it on the apiary's page.
+
+### Editing a photo
+
+Press **Edit** under the photo. You can change its title, or choose a new
+image to replace it. Leave **Replace image** empty to keep the current one.
+Press **Save**.
+
+![Editing a photo](../img/other/photo-edit.png)
+
+### Deleting a photo
+
+Press **Delete** under the photo. Bee-db shows the photo and asks you to
+check. Press **Confirm deletion** to delete it for good, or **Cancel**.
+
+![Deleting a photo](../img/other/photo-delete.png)
