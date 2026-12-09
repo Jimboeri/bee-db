@@ -8,6 +8,7 @@ from django.contrib.auth.decorators import login_required
 # from django.contrib import auth, messages
 # from django.views import generic
 from django.urls import reverse
+from rest_framework.authtoken.models import Token
 # from django.utils.encoding import force_bytes, force_text
 
 
@@ -132,3 +133,28 @@ def commsPrefDetail(request):
 def commsPrefMod(request):
     """Old edit address: the preferences page is now the form itself."""
     return HttpResponseRedirect(reverse("beedb:commsPrefDetail"))
+
+
+@login_required
+def apiAccess(request):
+    """Card 141: create, replace or remove the beekeeper's API key.
+
+    POST action=create (also replaces an existing key) or action=remove.
+    A replaced or removed key stops working at once."""
+    if request.method == "POST":
+        action = request.POST.get("action")
+        if action == "create":
+            Token.objects.filter(user=request.user).delete()
+            Token.objects.create(user=request.user)
+            messages.success(request, "New API key made. Any old key no longer works.")
+        elif action == "remove":
+            Token.objects.filter(user=request.user).delete()
+            messages.success(request, "API key removed.")
+        return HttpResponseRedirect(reverse("beedb:apiAccess"))
+
+    context = {
+        "beek": request.user,
+        "token": Token.objects.filter(user=request.user).first(),
+        "apiUrl": request.build_absolute_uri(reverse("beedb:api-summary")),
+    }
+    return render(request, "beedb/profile/apiAccess.html", context)

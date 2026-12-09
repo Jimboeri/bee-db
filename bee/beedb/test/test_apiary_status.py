@@ -8,7 +8,7 @@ from django.test import TestCase  # type: ignore
 from django.urls import reverse  # type: ignore
 from django.utils import timezone  # type: ignore
 
-from beedb import background, models
+from beedb import background, models, seasons
 
 
 class ApiaryStatusModelTests(TestCase):
@@ -170,7 +170,7 @@ class InspectionSeasonTests(TestCase):
             apiaryID="AAA north", beek=beek, latitude=51, status="R"
         )
         models.Apiary.objects.create(apiaryID="ZZZ south", beek=beek, latitude=-37)
-        with mock.patch.object(background, "seasonCheck", return_value=1) as check:
+        with mock.patch.object(seasons, "seasonCheck", return_value=1) as check:
             background.currentInspectionCycle(beek)
         self.assertEqual(check.call_args.args[0], -37)
 

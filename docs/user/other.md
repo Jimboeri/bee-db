@@ -1,7 +1,7 @@
 # Other features
 
 This section covers your profile and preferences, the weekly summary
-email, and photos.
+email, photos, and connecting other systems to bee-db.
 
 ## Your profile
 
@@ -16,6 +16,7 @@ links down the left take you to each part of it.
 | **Reset password** | Change your password (see [Changing your password](register.md#changing-your-password)) |
 | **Inspection preferences** | How often you want to inspect, by season |
 | **Communication preferences** | Whether you get the weekly summary email |
+| **API access** | A key so other systems can read your records (see [Connecting other systems](#connecting-other-systems)) |
 
 ### Personal details
 
@@ -141,3 +142,22 @@ Press **Delete** under the photo. Bee-db shows the photo and asks you to
 check. Press **Confirm deletion** to delete it for good, or **Cancel**.
 
 ![Deleting a photo](../img/other/photo-delete.png)
+
+## Connecting other systems
+
+Other systems, such as Home Assistant, Node-RED or a spreadsheet, can read
+your apiaries, colonies, inspections, treatments and reminders from
+bee-db, for example to show which colonies are due for an inspection. They
+can only read; they can't change anything.
+
+They need an API key. Click your name at the top right of any page, choose
+**API access**, then **Make an API key**.
+
+![The API access page](../img/other/api-access.png)
+
+Treat the key like a password. If someone else may have seen it, press
+**Replace key**: the old key stops working straight away. **Remove key**
+turns API access off.
+
+The page shows a command to try the key. The
+[API guide](../dev/api-guide.md) lists everything the API returns.

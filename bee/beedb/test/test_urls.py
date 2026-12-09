@@ -76,6 +76,7 @@ ROUTES = {
     "inspectPrefMod": ([], "/beedb/inspectPrefMod/", profile.inspectPrefMod),
     "commsPrefDetail": ([], "/beedb/commsPrefDetail/", profile.commsPrefDetail),
     "commsPrefMod": ([], "/beedb/commsPrefMod/", profile.commsPrefMod),
+    "apiAccess": ([], "/beedb/apiAccess/", profile.apiAccess),
     # Reports
     "reports": ([], "/beedb/reports/", views.reports),
     "purchSales": ([], "/beedb/purch/", views.purchSales),
@@ -117,6 +118,11 @@ ROUTES = {
         auth_views.PasswordResetCompleteView,
     ),
     # API
+    "api-summary": ([], "/beedb/api/me/", apiViews.apiSummary),
+    "api-apiary-list": ([], "/beedb/api/apiaries/", apiViews.apiApiaryList),
+    "api-apiary-detail": ([1], "/beedb/api/apiaries/1/", apiViews.apiApiaryDetail),
+    "api-colony-list": ([], "/beedb/api/colonies/", apiViews.apiColonyList),
+    "api-colony-detail": ([2], "/beedb/api/colonies/2/", apiViews.apiColonyDetail),
     "api-treatementType-list": (
         [],
         "/beedb/api/treatmentType/",

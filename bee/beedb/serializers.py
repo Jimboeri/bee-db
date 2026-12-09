@@ -1,5 +1,11 @@
+import datetime
+
+from django.urls import reverse
+from django.utils import timezone
 from rest_framework import serializers
-from .models import TreatmentType
+
+from . import seasons
+from .models import APIARY_STATUS_CHOICES, STATUS_CHOICES, Colony, TreatmentType
 
 
 class TreatmentTypeView(serializers.ModelSerializer):
@@ -22,3 +28,219 @@ class TreatmentTypeDetail(serializers.ModelSerializer):
             "description",
             "instructions",
         ]
+
+
+# ----------------------------------------------------------------------
+# Card 141: read-only API for a beekeeper's own apiaries and colonies.
+# Plain functions building dicts (DRF renders them as JSON). Verbose on
+# purpose: codes come with their display text, dates are ISO 8601, and
+# every object carries links to its web page and API address.
+# ----------------------------------------------------------------------
+
+
+def _iso(dt):
+    """ISO 8601 in local time (settings.TIME_ZONE), with the UTC offset."""
+    return timezone.localtime(dt).isoformat() if dt else None
+
+
+def _link(request, name, *args):
+    return request.build_absolute_uri(reverse(f"beedb:{name}", args=args))
+
+
+def _text(choices, code):
+    return dict(choices).get(code)
+
+
+def _health(ins):
+    """Health score 0-100 (Inspection.healthScore), or None when none of the
+    scored items was recorded: healthScore gives 0 then, which would read
+    as a very sick colony."""
+    scored = (ins.numbers, ins.eggs, ins.varroa, ins.weight, ins.disease, ins.temper)
+    if not any(v and v > 0 for v in scored):
+        return None
+    return round(ins.healthScore(), 1)
+
+
+def pictureData(request, pic):
+    return {
+        "id": pic.id,
+        "title": pic.title,
+        "uploaded": _iso(pic.uploadDt),
+        "imageUrl": request.build_absolute_uri(pic.img.url) if pic.img else None,
+        "thumbnailUrl": request.build_absolute_uri(pic.thumbnailUrl)
+        if pic.img
+        else None,
+    }
+
+
+def reminderData(request, d):
+    now = timezone.now()
+    return {
+        "id": d.id,
+        "subject": d.subject,
+        "details": d.details,
+        "due": _iso(d.dueDt),
+        "overdue": bool(d.dueDt and d.dueDt < now and not d.completed),
+        "completed": d.completed,
+        "created": _iso(d.createdDt),
+        "emailed": _iso(d.notifyDt),
+        "apiaryId": d.apiary_id,
+        "colonyId": d.colony_id,
+        "colonyName": d.colony.colonyID if d.colony else None,
+        "url": _link(request, "diaryDetail", d.id),
+    }
+
+
+def treatmentData(request, t):
+    now = timezone.now()
+    return {
+        "id": t.id,
+        "treatmentType": t.treatmentType.name,
+        "treatmentTypeId": t.treatmentType_id,
+        "organic": t.treatmentType.organic,
+        "requiresRemoval": t.treatmentType.requireRemoval,
+        "inserted": _iso(t.insertDt),
+        "removeBy": _iso(t.removeDt),
+        "removalOverdue": bool(t.removeDt and t.removeDt < now and not t.completed),
+        "completed": t.completed,
+        "notes": t.trNotes,
+        "varroaBefore": t.preVarroa,
+        "varroaBeforeText": t.preVarroaChoiceDisplay(),
+        "varroaAfter": t.postVarroa,
+        "varroaAfterText": t.postVarroaChoiceDisplay(),
+        "url": _link(request, "treatDetail", t.id),
+    }
+
+
+def inspectionData(request, ins):
+    return {
+        "id": ins.id,
+        "date": _iso(ins.dt),
+        "notes": ins.notes,
+        "healthScore": _health(ins),
+        "numbers": ins.numbers,
+        "numbersText": ins.numChoiceDisplay().strip() or None,
+        "weight": ins.weight,
+        "weightText": ins.weightChoiceDisplay().strip() or None,
+        "eggs": ins.eggs,
+        "eggsText": ins.eggChoiceDisplay(),
+        "varroa": ins.varroa,
+        "varroaText": ins.varroaChoiceDisplay(),
+        "disease": ins.disease,
+        "diseaseText": ins.diseaseChoiceDisplay(),
+        "temper": ins.temper,
+        "temperText": ins.temperChoiceDisplay(),
+        "broodFrames": ins.broodFrames,
+        "queenSeen": ins.queen_seen,
+        "size": ins.size,
+        "sizeText": _text(Colony.SIZE_CHOICES, ins.size),
+        "url": _link(request, "inspectDetail", ins.id),
+    }
+
+
+def colonyData(request, col, cycleDays, detail=False):
+    """A colony; detail=True adds history, reminders, treatments and photos."""
+    now = timezone.now()
+    last = col.inspection_set.order_by("-dt").first()
+    daysSince = (now - last.dt).days if last and last.dt else None
+    current = col.status == "C"
+    data = {
+        "id": col.id,
+        "name": col.colonyID,
+        "description": col.descr,
+        "status": col.status,
+        "statusText": _text(STATUS_CHOICES, col.status),
+        "statusDate": _iso(col.status_dt),
+        "size": col.size,
+        "sizeText": _text(Colony.SIZE_CHOICES, col.size),
+        "queenRight": col.queenRight,
+        "apiaryId": col.apiary_id,
+        "apiaryName": col.apiary.apiaryID,
+        "lastInspectionDate": _iso(last.dt) if last else None,
+        "daysSinceInspection": daysSince,
+        "inspectionCycleDays": cycleDays,
+        # Same rule as the weekly summary email; only for current colonies.
+        "inspectionOverdue": current and (daysSince is None or daysSince > cycleDays),
+        "healthScore": _health(last) if last else None,
+        "openReminderCount": col.diary_set.filter(completed=False).count(),
+        "url": _link(request, "colDetail", col.id),
+        "apiUrl": _link(request, "api-colony-detail", col.id),
+    }
+    if detail:
+        yearAgo = now - datetime.timedelta(weeks=52)
+        data.update(
+            {
+                "notes": col.notes,
+                "lastAction": _iso(col.lastAction),
+                "lastInspection": inspectionData(request, last) if last else None,
+                "inspectionsLastYear": [
+                    {
+                        "id": i.id,
+                        "date": _iso(i.dt),
+                        "healthScore": _health(i),
+                        "notes": i.notes,
+                        "url": _link(request, "inspectDetail", i.id),
+                    }
+                    for i in col.inspection_set.filter(dt__gte=yearAgo).order_by("-dt")
+                ],
+                "reminders": [
+                    reminderData(request, d)
+                    for d in col.diary_set.filter(completed=False).order_by("dueDt")
+                ],
+                "treatmentsInPlace": [
+                    treatmentData(request, t)
+                    for t in col.treatment_set.filter(completed=False).order_by(
+                        "removeDt"
+                    )
+                ],
+                "photos": [
+                    pictureData(request, p)
+                    for p in col.picture_set.filter(inspection__isnull=True)
+                ],
+            }
+        )
+    return data
+
+
+def apiaryData(request, ap, cycleDays, detail=False):
+    """An apiary with its current colonies; detail=True adds past colonies,
+    open reminders and photos."""
+    current = ap.colony_set.filter(status="C").order_by("colonyID")
+    data = {
+        "id": ap.id,
+        "name": ap.apiaryID,
+        "description": ap.descr,
+        "status": ap.status,
+        "statusText": _text(APIARY_STATUS_CHOICES, ap.status),
+        "statusDate": _iso(ap.status_dt),
+        "latitude": float(ap.latitude),
+        "longitude": float(ap.longitude),
+        "season": seasons.SEASON_NAMES[
+            seasons.seasonCheck(ap.latitude, timezone.now())
+        ],
+        "ownerResident": ap.ownerResident,
+        "residentPhone": ap.residentPhone,
+        "address": ap.address,
+        "location": ap.location,
+        "hazards": ap.hazards,
+        "currentColonyCount": current.count(),
+        "openReminderCount": ap.openReminders().count(),
+        "url": _link(request, "apDetail", ap.id),
+        "apiUrl": _link(request, "api-apiary-detail", ap.id),
+        "colonies": [colonyData(request, c, cycleDays) for c in current],
+    }
+    if detail:
+        data.update(
+            {
+                "pastColonies": [
+                    colonyData(request, c, cycleDays)
+                    for c in ap.colony_set.exclude(status="C").order_by("-status_dt")
+                ],
+                "reminders": [reminderData(request, d) for d in ap.openReminders()],
+                "photos": [
+                    pictureData(request, p)
+                    for p in ap.picture_set.filter(colony__isnull=True)
+                ],
+            }
+        )
+    return data
