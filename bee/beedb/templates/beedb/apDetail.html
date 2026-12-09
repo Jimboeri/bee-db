@@ -34,6 +34,9 @@ Apiary Details
           {% else %}
             <a class="dropdown-item" href="{% url 'beedb:colAdd' ap.id  0 %}">Add colony</a>
           {% endif %}
+          {% if not ap.isRetired %}
+            <a class="dropdown-item" href="{% url 'beedb:apDiaryAdd' ap.id %}">Add reminder</a>
+          {% endif %}
           <a class="dropdown-item" href="{% url 'beedb:apPhotoAdd' ap.id %}">Add photo</a>
           {% if ap.canRetire %}{# only once it has no current colonies #}
             <a class="dropdown-item" href="{% url 'beedb:apRetire' ap.id %}">Retire apiary</a>
@@ -73,6 +76,24 @@ Apiary Details
       {% endfor %}
     </table>      
 </div>
+
+{% if reminders %}
+<div id="ap_reminders" class="bd_content_block">
+  <H4>Reminders</H4>
+  <table class="table table-borderless">
+    {% for d in reminders %}
+      <tr class="d-flex">
+        <td><a href="{% url 'beedb:diaryDetail' d.id %}{{usrInfo.getParams}}" class="text-warning">{{ d.dueDt|date:"D d/m/Y" }}</a></td>
+        <td>{% if d.colony %}{{ d.colony.colonyID }}{% else %}<em>Apiary</em>{% endif %}</td>
+        <td>{{ d.subject }}</td>
+        {% if d.dueDt < today %}
+          <td><span class="badge badge-warning">Overdue</span></td>
+        {% endif %}
+      </tr>
+    {% endfor %}
+  </table>
+</div>
+{% endif %}
 
 <a href="{% url 'beedb:index' %}{{usrInfo.getParams}}" class="btn btn-warning" role="button">Return to Apiaries</a>
 

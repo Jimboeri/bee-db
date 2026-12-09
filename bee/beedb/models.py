@@ -122,6 +122,40 @@ class Apiary(models.Model):
         """An apiary can only be retired once it has no current colonies."""
         return not self.isRetired and not self.currentColonies().exists()
 
+    def openReminders(self):
+        """Open reminders for the apiary itself and for its current colonies,
+        soonest first. Colony reminders are found through the colony, so a
+        moved colony's reminders follow it to its new apiary."""
+        return (
+            Diary.objects.filter(completed=False)
+            .filter(
+                models.Q(colony__isnull=True, apiary=self)
+                | models.Q(colony__apiary=self, colony__status="C")
+            )
+            .select_related("colony")
+            .order_by("dueDt")
+        )
+
+    def apiaryReminders(self):
+        """Reminders for the apiary itself (not linked to a colony)."""
+        return self.diary_set.filter(colony__isnull=True)  # type: ignore
+
+    def diaryDue(self):
+        """Apiary reminders that are due and have already been emailed."""
+        return (
+            self.apiaryReminders()
+            .order_by("dueDt")
+            .filter(dueDt__lt=timezone.now(), completed=False, notifyDt__isnull=False)
+        )
+
+    def diaryDueNew(self):
+        """Apiary reminders that are due and have not been emailed yet."""
+        return (
+            self.apiaryReminders()
+            .order_by("dueDt")
+            .filter(dueDt__lt=timezone.now(), completed=False, notifyDt__isnull=True)
+        )
+
 
 class Profile(models.Model):
     """

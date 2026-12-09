@@ -13,6 +13,7 @@ urlpatterns = [
     path("apiary/modify/<int:ap_ref>/", views.apMod, name="apMod"),
     path("apiary/photoAdd/<int:ap_ref>/", views.apPhotoAdd, name="apPhotoAdd"),
     path("apiary/photos/<int:ap_ref>/", views.apPhotos, name="apPhotos"),
+    path("apiary/adddiary/<int:ap_ref>/", views.apDiaryAdd, name="apDiaryAdd"),
     path("apiary/retire/<int:ap_ref>/", views.apRetire, name="apRetire"),
     path("apiary/reinstate/<int:ap_ref>/", views.apReinstate, name="apReinstate"),
     # Colony views

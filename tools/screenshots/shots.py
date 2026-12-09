@@ -233,6 +233,12 @@ SHOTS = [
     Shot("reminders/detail", "/beedb/diary/{diaries[overdue]}/"),
     Shot("reminders/add", "/beedb/colony/adddiary/{colonies[kahu]}/"),
     Shot(
+        "reminders/apiary",
+        "/beedb/apiary/{apiaries[home]}/",
+        element="#ap_reminders",
+    ),
+    Shot("reminders/add-apiary", "/beedb/apiary/adddiary/{apiaries[home]}/"),
+    Shot(
         "reminders/colony",
         "/beedb/colony/{colonies[rata]}/",
         element="#col_diary",

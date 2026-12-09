@@ -499,6 +499,15 @@ class Command(BaseCommand):
             details="Take a spare super and a queen excluder.",
             dueDt=_ago(-5),
         )
+        # A reminder for the whole apiary, not one colony.
+        Diary.objects.create(
+            beek=beek,
+            apiary=home,
+            colony=None,
+            subject="Cut back the long grass",
+            details="Clear around the hive stands before summer.",
+            dueDt=_ago(-9),
+        )
         Diary.objects.create(
             beek=beek,
             apiary=home,

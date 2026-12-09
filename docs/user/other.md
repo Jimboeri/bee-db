@@ -65,8 +65,9 @@ summary email.
 
 ## The weekly summary email
 
-The weekly summary email lists each apiary with current colonies, and for
-each colony:
+The weekly summary email lists each apiary with current colonies (or with
+reminders of its own), with the apiary's own reminders that aren't done
+yet under **Apiary reminders**. Then, for each colony:
 
 - its last inspection, with the date and your notes
 - **You are overdue for an inspection** if it is overdue (or a note that

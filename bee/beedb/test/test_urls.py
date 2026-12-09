@@ -24,6 +24,7 @@ ROUTES = {
     "apMod": ([1], "/beedb/apiary/modify/1/", views.apMod),
     "apPhotoAdd": ([1], "/beedb/apiary/photoAdd/1/", views.apPhotoAdd),
     "apPhotos": ([1], "/beedb/apiary/photos/1/", views.apPhotos),
+    "apDiaryAdd": ([1], "/beedb/apiary/adddiary/1/", views.apDiaryAdd),
     "apRetire": ([1], "/beedb/apiary/retire/1/", views.apRetire),
     "apReinstate": ([1], "/beedb/apiary/reinstate/1/", views.apReinstate),
     # Colonies
