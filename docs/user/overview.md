@@ -86,5 +86,5 @@ to help when you report a problem.
 6. [Varroa treatments](treatments.md): adding treatments, mite counts and recording their removal
 7. [Reminders](reminders.md): adding, completing and editing reminders, and reminder emails
 8. [Reports](reports.md): colony and apiary reports, purchases and sales
-9. [Other features](other.md): your profile, preferences, the weekly summary email and photos
+9. [Other features](other.md): your profile, preferences, the weekly summary email, photos and connecting other systems
 10. [Asking for improvements](feedback.md): reporting a problem or asking for a feature

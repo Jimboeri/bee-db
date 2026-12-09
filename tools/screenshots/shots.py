@@ -268,6 +268,7 @@ SHOTS = [
     Shot("other/profile-edit", "/beedb/profileMod/"),
     Shot("other/inspect-prefs", "/beedb/inspectPrefDetail/"),
     Shot("other/comms-prefs", "/beedb/commsPrefDetail/"),
+    Shot("other/api-access", "/beedb/apiAccess/"),
     Shot(
         "other/weekly-email", ".emails/weekly-summary.html", local=True, fullPage=True
     ),

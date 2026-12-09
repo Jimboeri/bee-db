@@ -134,14 +134,19 @@ class AuthCoverageTests(TestCase):
         for name, params in _beedbRoutes():
             if name in PUBLIC_ROUTES:
                 continue
+            # The card 141 API answers 401 (JSON) instead of redirecting.
+            allowed = (302, 401, 403) if name.startswith(API_PREFIX) else (302, 403)
             with self.subTest(route=name):
-                self._assertSentToLogin(self.client.get(self._url(name, params)))
+                resp = self.client.get(self._url(name, params))
+                self._assertSentToLogin(resp, allowed)
 
     def test_anonymous_post_is_sent_to_login_everywhere_private(self):
         for name, params in _beedbRoutes():
             if name in PUBLIC_ROUTES:
                 continue
-            allowed = (302, 403, 405) if name.startswith(API_PREFIX) else (302, 403)
+            allowed = (
+                (302, 401, 403, 405) if name.startswith(API_PREFIX) else (302, 403)
+            )
             with self.subTest(route=name):
                 resp = self.client.post(self._url(name, params), {})
                 self._assertSentToLogin(resp, allowed)

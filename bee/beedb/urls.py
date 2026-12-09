@@ -86,6 +86,7 @@ urlpatterns = [
     path("inspectPrefMod/", profile.inspectPrefMod, name="inspectPrefMod"),
     path("commsPrefDetail/", profile.commsPrefDetail, name="commsPrefDetail"),
     path("commsPrefMod/", profile.commsPrefMod, name="commsPrefMod"),
+    path("apiAccess/", profile.apiAccess, name="apiAccess"),
     # Displays reports
     path("reports/", views.reports, name="reports"),
     path("purch/", views.purchSales, name="purchSales"),
@@ -144,6 +145,20 @@ urlpatterns = [
         name="password_reset_complete",
     ),
     # API URL's
+    # Card 141: read-only API for the beekeeper's own data.
+    path("api/me/", apiViews.apiSummary, name="api-summary"),
+    path("api/apiaries/", apiViews.apiApiaryList, name="api-apiary-list"),
+    path(
+        "api/apiaries/<int:ap_ref>/",
+        apiViews.apiApiaryDetail,
+        name="api-apiary-detail",
+    ),
+    path("api/colonies/", apiViews.apiColonyList, name="api-colony-list"),
+    path(
+        "api/colonies/<int:col_ref>/",
+        apiViews.apiColonyDetail,
+        name="api-colony-detail",
+    ),
     path(
         "api/treatmentType/",
         apiViews.treatmentType_list,

@@ -87,7 +87,7 @@ Key cross-cutting tables:
 
 ### Hemisphere-aware seasons
 
-`background.seasonCheck(latitude, dt)` returns spring/summer/autumn/winter based on date **and** the apiary's latitude (default project `TIME_ZONE = Pacific/Auckland`). `currentInspectionCycle(beek)` uses the user's *first* current apiary's latitude (retired apiaries are only used if there is no current one) to pick which `Profile.inspectPeriod{Spring,Summer,Autumn,Winter}` value drives "inspection overdue" warnings in weekly emails. Code that reasons about seasons must not hardcode northern-hemisphere months.
+`seasons.seasonCheck(latitude, dt)` (in `beedb/seasons.py`, also importable as `background.seasonCheck`) returns spring/summer/autumn/winter based on date **and** the apiary's latitude (default project `TIME_ZONE = Pacific/Auckland`). `currentInspectionCycle(beek)` uses the user's *first* current apiary's latitude (retired apiaries are only used if there is no current one) to pick which `Profile.inspectPeriod{Spring,Summer,Autumn,Winter}` value drives "inspection overdue" warnings in weekly emails and the API. The web app must import these from `seasons`, never from `background` (importing `background` sets up logging and email sending). Code that reasons about seasons must not hardcode northern-hemisphere months.
 
 ### URL & view layout
 
@@ -95,7 +95,7 @@ Key cross-cutting tables:
 - `views.py` — main CRUD for apiary/colony/inspection/diary/treatment, plus auth pages.
 - `profile.py` — user profile + inspection/comms prefs.
 - `adminViews.py` — `/beedb/adminIndex/` admin pages.
-- `apiViews.py` + `serializers.py` — DRF endpoints under `/beedb/api/` (currently `treatmentType`).
+- `apiViews.py` + `serializers.py` — DRF endpoints under `/beedb/api/`: `treatmentType` lookups for the treatment forms, and the read-only beekeeper API (`me/`, `apiaries/`, `colonies/`; token or session auth, own data only). Keys are made on the profile's API access page (`profile.apiAccess`). Reference: `docs/dev/api-guide.md`.
 - `forms.py` — all ModelForm definitions.
 - `management/commands/demo_data.py` — builds the demo beekeeper `demo@example.com` used only for documentation screenshots (see `docs/dev/screenshots.md`). User-guide screenshots must come from it, never from real users' data.
 - `context_processors.global_settings` injects globals (e.g. `MATOMO_SITE_ID`) into every template.

@@ -1,14 +1,24 @@
-from rest_framework import status
-from rest_framework.decorators import api_view
-from rest_framework.response import Response
 from django.http import HttpResponseRedirect
+from django.shortcuts import get_object_or_404
 from django.urls import reverse
+from django.utils import timezone
+from rest_framework import status
+from rest_framework.authentication import SessionAuthentication, TokenAuthentication
+from rest_framework.decorators import (
+    api_view,
+    authentication_classes,
+    permission_classes,
+)
+from rest_framework.permissions import IsAuthenticated
+from rest_framework.response import Response
 
-from .models import TreatmentType
-
+from . import seasons
+from .models import Apiary, Colony, Diary, TreatmentType
 from .serializers import (
-    TreatmentTypeView,
     TreatmentTypeDetail,
+    TreatmentTypeView,
+    apiaryData,
+    colonyData,
 )
 
 
@@ -39,7 +49,11 @@ def treatmentType_view(request, treatType_ref):
                 # It exists
                 return Response(serializer.data)
             else:
-                return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+                # (serializer.errors here raised an error: a server error.)
+                return Response(
+                    {"detail": "No treatment type with that id."},
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
 
     return HttpResponseRedirect(reverse("beedb:login"))
 
@@ -68,3 +82,98 @@ def treatmentType_byName(request):
             #    return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
     return HttpResponseRedirect(reverse("beedb:login"))
+
+
+# ----------------------------------------------------------------------
+# Card 141: read-only API for the signed-in beekeeper's own data.
+#
+# Sign in with an API key ("Authorization: Token <key>", made on the
+# profile's API access page) or a browser session. Only GET is allowed,
+# and only the caller's own records are ever returned: anyone else's id
+# answers 404, the same as an id that doesn't exist.
+# ----------------------------------------------------------------------
+
+_API_AUTH = [TokenAuthentication, SessionAuthentication]
+
+
+def _ownApiaries(user):
+    return Apiary.objects.filter(beek=user).order_by("status", "apiaryID")
+
+
+def _ownColonies(user):
+    return Colony.objects.filter(apiary__beek=user).select_related("apiary")
+
+
+@api_view(["GET"])
+@authentication_classes(_API_AUTH)
+@permission_classes([IsAuthenticated])
+def apiSummary(request):
+    """Who the key belongs to, today's season and inspection cycle, and
+    counts, with links to the other endpoints."""
+    user = request.user
+    first = _ownApiaries(user).first()
+    season = seasons.seasonCheck(first.latitude if first else -1, timezone.now())
+    colonies = _ownColonies(user).filter(status="C")
+    return Response(
+        {
+            "username": user.username,
+            "firstName": user.first_name,
+            "lastName": user.last_name,
+            "email": user.email,
+            "season": seasons.SEASON_NAMES[season],
+            "inspectionCycleDays": seasons.currentInspectionCycle(user),
+            "weeklySummaryEmail": user.profile.commsWeeklySummary,
+            "currentApiaryCount": _ownApiaries(user).filter(status="C").count(),
+            "currentColonyCount": colonies.count(),
+            "openReminderCount": Diary.objects.filter(
+                beek=user, completed=False
+            ).count(),
+            "apiariesUrl": request.build_absolute_uri(reverse("beedb:api-apiary-list")),
+            "coloniesUrl": request.build_absolute_uri(reverse("beedb:api-colony-list")),
+            "generated": timezone.now().isoformat(),
+        }
+    )
+
+
+@api_view(["GET"])
+@authentication_classes(_API_AUTH)
+@permission_classes([IsAuthenticated])
+def apiApiaryList(request):
+    """All the beekeeper's apiaries, current first, with current colonies."""
+    cycle = seasons.currentInspectionCycle(request.user)
+    return Response(
+        [apiaryData(request, ap, cycle) for ap in _ownApiaries(request.user)]
+    )
+
+
+@api_view(["GET"])
+@authentication_classes(_API_AUTH)
+@permission_classes([IsAuthenticated])
+def apiApiaryDetail(request, ap_ref):
+    """One apiary with past colonies, open reminders and photos."""
+    ap = get_object_or_404(_ownApiaries(request.user), pk=ap_ref)
+    cycle = seasons.currentInspectionCycle(request.user)
+    return Response(apiaryData(request, ap, cycle, detail=True))
+
+
+@api_view(["GET"])
+@authentication_classes(_API_AUTH)
+@permission_classes([IsAuthenticated])
+def apiColonyList(request):
+    """Current colonies; ?status=all includes dead, sold and combined ones."""
+    cols = _ownColonies(request.user).order_by("apiary__apiaryID", "colonyID")
+    if request.GET.get("status") != "all":
+        cols = cols.filter(status="C")
+    cycle = seasons.currentInspectionCycle(request.user)
+    return Response([colonyData(request, c, cycle) for c in cols])
+
+
+@api_view(["GET"])
+@authentication_classes(_API_AUTH)
+@permission_classes([IsAuthenticated])
+def apiColonyDetail(request, col_ref):
+    """One colony with its last inspection, a year of inspections, open
+    reminders, treatments in place and photos."""
+    col = get_object_or_404(_ownColonies(request.user), pk=col_ref)
+    cycle = seasons.currentInspectionCycle(request.user)
+    return Response(colonyData(request, col, cycle, detail=True))

@@ -1,0 +1,42 @@
+{% extends "beedb/profile/profileBase.html" %}
+
+{% block title %}
+API access
+{% endblock %}
+
+{% block profile-body %}
+<div id="profile" style="max-width: 40rem;">
+  <h3>API access</h3>
+  <p>
+    Other systems, such as Home Assistant or a spreadsheet, can read your
+    apiaries, colonies, inspections and reminders from bee-db. They can't
+    change anything. They need an API key, which works like a password:
+    keep it private.
+  </p>
+
+  {% if token %}
+    <p><strong>Your API key:</strong></p>
+    <pre id="api_key" class="p-2 bg-light border rounded">{{ token.key }}</pre>
+    <p class="text-muted">Made {{ token.created|date:"D j M Y" }}.</p>
+    <p>Try it:</p>
+    <pre class="p-2 bg-light border rounded" style="white-space: pre-wrap;">curl -H "Authorization: Token {{ token.key }}" {{ apiUrl }}</pre>
+    <form action="{% url 'beedb:apiAccess' %}" method="POST" class="d-inline">
+      {% csrf_token %}
+      <button type="submit" name="action" value="create" class="btn btn-warning">Replace key</button>
+    </form>
+    <form action="{% url 'beedb:apiAccess' %}" method="POST" class="d-inline">
+      {% csrf_token %}
+      <button type="submit" name="action" value="remove" class="btn btn-outline-danger">Remove key</button>
+    </form>
+    <p class="text-muted mt-2">
+      Replacing or removing the key stops the old one working straight away.
+    </p>
+  {% else %}
+    <p>You don't have an API key yet.</p>
+    <form action="{% url 'beedb:apiAccess' %}" method="POST">
+      {% csrf_token %}
+      <button type="submit" name="action" value="create" class="btn btn-primary">Make an API key</button>
+    </form>
+  {% endif %}
+</div>
+{% endblock %}
