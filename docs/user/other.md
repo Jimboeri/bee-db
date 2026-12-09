@@ -102,8 +102,9 @@ You can add photos to an apiary, a colony or an inspection.
 | An inspection | See [Adding photos](inspections.md#adding-photos) (you can add several at once) |
 
 For an apiary or a colony, give the photo a **Title**, then press
-**Choose File** and pick the photo. On a phone you can take one with the
-camera. Press **Upload**.
+**Choose File** and pick the photo, or drag the photo from your computer
+onto the dashed box. On a phone you can take one with the camera. Press
+**Upload**.
 
 ![Adding a photo to a colony](../img/other/photo-add-colony.png)
 

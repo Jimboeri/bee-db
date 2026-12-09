@@ -1,8 +1,10 @@
-"""Card 775: photos are shrunk in the browser before upload.
+"""Card 775: photos are shrunk in the browser before upload; card 360:
+photos can be dragged onto the same forms.
 
-The shrinking is JavaScript (static/beedb/photoShrink.js) and was checked
-in Chromium by hand. These tests make sure every photo upload form is
-marked for it and that the script is on the page.
+The shrinking (static/beedb/photoShrink.js) and drag and drop
+(static/beedb/photoDrop.js) are JavaScript and were checked in Chromium.
+These tests make sure every photo upload form is marked for them and that
+the scripts are on the page.
 """
 
 from django.contrib.auth.models import User  # type: ignore
@@ -30,6 +32,8 @@ class PhotoShrinkTests(TestCase):
 
     def test_script_exists(self):
         self.assertTrue(finders.find("beedb/photoShrink.js"))
+        # Card 360: drag and drop onto the same forms.
+        self.assertTrue(finders.find("beedb/photoDrop.js"))
 
     def test_every_photo_form_is_marked_and_loads_the_script(self):
         self.client.force_login(self.owner)
@@ -45,3 +49,4 @@ class PhotoShrinkTests(TestCase):
                 self.assertEqual(resp.status_code, 200)
                 self.assertContains(resp, "data-shrink-photos", count=1)
                 self.assertContains(resp, "beedb/photoShrink.js")
+                self.assertContains(resp, "beedb/photoDrop.js")
