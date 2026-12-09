@@ -226,6 +226,14 @@ class DemoEmailsAndLinksTests(TestCase):
         self.assertIn("Add a second super", html)
         self.assertEqual(html.count("<div"), html.count("</div>"))
 
+    def test_feedback_reply_email_is_written(self):
+        html = (self.tmp / "emails" / "feedback-reply.html").read_text()
+        self.assertIn("Show the queen", html)
+        self.assertIn("Issue raised", html)
+        self.assertIn("https://beedb.west.net.nz/beedb/fbView/", html)
+        # Rendering doesn't queue a real email to the demo beekeeper.
+        self.assertFalse(models.Message.objects.filter(beek=_demo()).exists())
+
     def test_activation_link_changes_nothing(self):
         resp = self.client.get(self.ids["activatePath"], follow=True)
         self.assertContains(resp, "Account activated")

@@ -1,0 +1,25 @@
+{% extends "beedb/email/email-html-base.html" %}
+
+{% block title %}
+Reply to your feedback
+{% endblock %}
+
+{% block email-body %}
+<p>Hi {{ fb.beek.first_name|default:"there"|capfirst }}</p>
+
+<p>There's an update on the feedback you sent to the Bee database system.</p>
+
+<div class="indent">
+  <p><strong>{{ fb.subject }}</strong><br>
+  <span class="descr">{{ fb.get_feedbackType_display }}, sent {{ fb.createdDt|date:"D d M Y" }}</span></p>
+
+  <p><strong>Status:</strong> {{ fb.get_status_display }}</p>
+
+  {% if fb.devComment %}
+    <p><strong>Reply from the developer:</strong></p>
+    <div class="indent2">{{ fb.devComment|linebreaksbr }}</div>
+  {% endif %}
+</div>
+
+<p><a href="{{ web_base_url }}/beedb/fbView/{{ fb.id }}">See your feedback in bee-db</a></p>
+{% endblock %}
