@@ -47,12 +47,34 @@
   }
   
   .bd_heading_text {
-    font-size: 2vw;
+    /* Grows with the window, but stays readable on a phone (card 783). */
+    font-size: clamp(1.25rem, 2vw, 2rem);
     font-weight: bold;
   }
-  
-  #logged_in {
-    float: right;
+
+  /* card 783: account menu at the right of the menu bar */
+  .account-toggle {
+    display: flex;
+    align-items: center;
+  }
+  .account-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2rem;
+    height: 2rem;
+    border-radius: 50%;
+    background-color: #f0be3c;
+    color: #343a40;
+    font-weight: 700;
+    font-size: 0.85rem;
+    margin-right: 0.4rem;
+  }
+  .account-dropdown {
+    min-width: 16rem;
+  }
+  .account-dropdown .dropdown-header {
+    white-space: normal;
   }
   
   /* card 360: drop zone around photo file boxes (photoDrop.js) */

@@ -68,7 +68,7 @@ ACTIONS = "button.dropdown-toggle"
 
 SHOTS = [
     # Introduction
-    Shot("intro/header", "/beedb/", clip=(0, 0, 1280, 90)),
+    Shot("intro/header", "/beedb/", clip=(0, 0, 1280, 100)),
     Shot("intro/phone-colony", "/beedb/colony/{colonies[kahu]}/", phone=True),
     Shot(
         "intro/phone-menu",
@@ -114,6 +114,12 @@ SHOTS = [
         anonymous=True,
     ),
     Shot("account/profile", "/beedb/profile/"),
+    Shot(
+        "other/account-menu",
+        "/beedb/reports/",
+        click="#account_toggle",
+        clip=(760, 30, 520, 360),
+    ),
     Shot("account/change-password", "/beedb/passwordMod/"),
     # Apiaries
     Shot("apiaries/list", "/beedb/", fullPage=True, jpeg=True),

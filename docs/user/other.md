@@ -5,15 +5,19 @@ email, photos, and connecting other systems to bee-db.
 
 ## Your profile
 
-Click your name at the top right of any page to open your profile. The
-links down the left take you to each part of it.
+Your account menu is the round badge with your initials at the right of
+the menu bar. Click it to open any part of your profile, or to sign out.
+
+![The account menu](../img/other/account-menu.png)
+
+Each part of your profile also has links down the left to the others.
 
 ![Your profile](../img/other/profile.png)
 
 | Link | What it's for |
 |---|---|
 | **Personal details** | Your name, phone number, beekeeper registration number, address and email |
-| **Reset password** | Change your password (see [Changing your password](register.md#changing-your-password)) |
+| **Change password** | Change your password (see [Changing your password](register.md#changing-your-password)) |
 | **Inspection preferences** | How often you want to inspect, by season |
 | **Communication preferences** | Whether you get the weekly summary email |
 | **API access** | A key so other systems can read your records (see [Connecting other systems](#connecting-other-systems)) |
@@ -151,8 +155,8 @@ extractions from bee-db, for example to show which colonies are due for an
 inspection or how much honey you have taken this season. They
 can only read; they can't change anything.
 
-They need an API key. Click your name at the top right of any page, choose
-**API access**, then **Make an API key**.
+They need an API key. Open the account menu (your initials at the right
+of the menu bar), choose **API access**, then **Make an API key**.
 
 ![The API access page](../img/other/api-access.png)
 

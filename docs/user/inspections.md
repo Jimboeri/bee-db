@@ -180,8 +180,8 @@ start as:
 | Autumn | 14 |
 | Winter | 60 |
 
-To change them, click your name at the top right of any page, choose
-**Inspection preferences** (see
+To change them, open the account menu (your initials at the right of the
+menu bar) and choose **Inspection preferences** (see
 [Inspection preferences](other.md#inspection-preferences)).
 
 ![Inspection preferences](../img/inspections/preferences.png)

@@ -1,4 +1,4 @@
-{% load static %}
+{% load static beedb_extras %}
 <!doctype html>
 <html>
   <head>
@@ -59,14 +59,6 @@
       <div class="container-fluid">
     {% endblock %}
     
-      <div id="logged_in">
-        {% if user.is_authenticated %}
-          Hi <a href="{% url 'beedb:profileDetail' %}">{{ user.username|capfirst }}</a> <a href="{% url 'beedb:logout' %}">Logout</a>
-        {% else %}
-          <a href="{% url 'beedb:signup' %}">Sign Up</a>
-          <a href="{% url 'beedb:login' %}">Login</a>
-        {% endif %}
-      </div>
       <div id="pg_header">
         <span class="bd_heading_text">Bee hive database 
           {% if ENV_MSG %}
@@ -85,7 +77,8 @@
       
         <!-- Navbar links -->
         <div class="collapse navbar-collapse" id="collapsibleNavbar">
-          <ul class="navbar-nav">
+          {% if user.is_authenticated %}
+          <ul class="navbar-nav mr-auto">
             {% if apiaryactive %}
               <li class="nav-item active">
             {% else %}
@@ -113,6 +106,34 @@
               </li>
             {% endif %}
           </ul>
+          {# Account menu (card 783): the usual place, the right of the menu bar. #}
+          <ul class="navbar-nav" id="account_menu">
+            <li class="nav-item dropdown">
+              <a class="nav-link dropdown-toggle account-toggle" href="#" id="account_toggle" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" title="Your account: profile, preferences and sign out">
+                <span class="account-badge" aria-hidden="true">{{ user|initials }}</span>{{ user|shortName }}
+              </a>
+              <div class="dropdown-menu dropdown-menu-right account-dropdown" aria-labelledby="account_toggle">
+                <div class="dropdown-header">
+                  <strong class="text-dark">{% firstof user.get_full_name user.username %}</strong><br>
+                  <span class="small">{{ user.email|default:user.username }}</span>
+                </div>
+                <div class="dropdown-divider"></div>
+                <a class="dropdown-item" href="{% url 'beedb:profileDetail' %}">Personal details</a>
+                <a class="dropdown-item" href="{% url 'beedb:inspectPrefDetail' %}">Inspection preferences</a>
+                <a class="dropdown-item" href="{% url 'beedb:commsPrefDetail' %}">Communication preferences</a>
+                <a class="dropdown-item" href="{% url 'beedb:apiAccess' %}">API access</a>
+                <a class="dropdown-item" href="{% url 'beedb:change_password' %}">Change password</a>
+                <div class="dropdown-divider"></div>
+                <a class="dropdown-item" href="{% url 'beedb:logout' %}" id="account_signout">Sign out</a>
+              </div>
+            </li>
+          </ul>
+          {% else %}
+          <div class="navbar-nav ml-auto" id="account_menu">
+            <a class="btn btn-outline-light btn-sm mr-2 my-1" href="{% url 'beedb:signup' %}">Sign up</a>
+            <a class="btn btn-warning btn-sm my-1" href="{% url 'beedb:login' %}">Sign in</a>
+          </div>
+          {% endif %}
         </div>
       </nav>
       {% endblock %}

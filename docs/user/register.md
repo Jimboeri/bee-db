@@ -6,7 +6,7 @@ your password.
 ## Creating an account
 
 1. Go to the [sign-up page](https://beedb.west.net.nz/beedb/signup/), or
-   click **Sign Up** at the top right of any bee-db page.
+   click **Sign up** at the right of the menu bar on any bee-db page.
 2. Enter your email address, then choose a password and type it again to
    confirm it. It must follow the
    [password rules](#changing-your-password). Store the password somewhere
@@ -38,7 +38,7 @@ sign-in page:
 
 ## Signing in
 
-1. Click **Login** at the top right, or go to the
+1. Click **Sign in** at the right of the menu bar, or go to the
    [sign-in page](https://beedb.west.net.nz/beedb/login/).
 2. In **Username**, enter your email address.
 3. Enter your password and click **Submit**.
@@ -58,7 +58,8 @@ If you have forgotten your password, see
 
 ## Signing out
 
-Click **Logout** at the top right of any page.
+Click the round badge with your initials at the right of the menu bar,
+then **Sign out**.
 
 ![Signed out](../img/account/logout.png)
 
@@ -69,10 +70,11 @@ computer.
 
 When you are signed in:
 
-1. Click your email address at the top right. This opens your profile.
-2. In the menu on the left, click **Reset password**.
+1. Click the round badge with your initials at the right of the menu bar,
+   then **Change password**. (On your profile, **Change password** is also
+   in the menu on the left.)
 
-    ![Your profile, with Reset password in the menu](../img/account/profile.png)
+    ![Your profile, with Change password in the menu](../img/account/profile.png)
 
 3. Enter your current password, then the new one twice.
 4. Click **Submit**. You go back to your apiary list.
