@@ -396,8 +396,9 @@ class Inspection(models.Model):
             nScore = nScore + 6 - self.eggs
 
         if self.varroa > 0:
+            # No varroa seen (1) earns all 10 points, then 2 fewer a step.
             nPoss = nPoss + 10
-            nScore = nScore + 11 - self.varroa * 2
+            nScore = nScore + 12 - self.varroa * 2
         else:
             nPoss = nPoss + 1
 
@@ -416,6 +417,22 @@ class Inspection(models.Model):
         # logging.debug(
         #    f"Health score, Poss: {nPoss}, Score {nScore}, result {(nScore / nPoss) * 100}%")
         return (nScore / nPoss) * 100
+
+    def scoredHealth(self):
+        """Health score 0-100 rounded to a whole number, or None when none of
+        the scored items was recorded. healthScore() gives 0 then, which
+        would read as a very sick colony."""
+        scored = (
+            self.numbers,
+            self.eggs,
+            self.varroa,
+            self.weight,
+            self.disease,
+            self.temper,
+        )
+        if not any(v and v > 0 for v in scored):
+            return None
+        return round(self.healthScore())
 
     def __str__(self):
         return f"Date: {self.dt}, Colony: {self.colony.colonyID}, health: {self.healthScore():.1f}"

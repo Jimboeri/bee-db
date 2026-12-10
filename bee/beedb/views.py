@@ -1333,7 +1333,27 @@ def colReport(request, col_ref, duration):
 
     events.sort(reverse=True, key=sortFunc)
 
-    context = {"col": col, "reportactive": "Y", "usrInfo": usrInfo, "events": events}
+    # Scored inspections, oldest first, for the health chart.
+    healthPoints = []
+    for ins in sorted(pastInspections, key=lambda i: i.dt):
+        score = ins.scoredHealth()
+        if score is not None:
+            dt = timezone.localtime(ins.dt)
+            healthPoints.append(
+                {
+                    "t": int(dt.timestamp() * 1000),
+                    "date": dt.strftime("%a %d/%m/%y"),
+                    "score": score,
+                }
+            )
+
+    context = {
+        "col": col,
+        "reportactive": "Y",
+        "usrInfo": usrInfo,
+        "events": events,
+        "healthPoints": healthPoints,
+    }
     return render(request, "beedb/colReport.html", context)
 
 

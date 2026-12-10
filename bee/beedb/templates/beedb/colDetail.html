@@ -69,6 +69,12 @@ Colony Details
             <td class="col wrap_cell">{{ col.descr }}</td>
           </tr>
           {% if lst_inspect %}
+            <tr class="d-flex" id="col_health">
+              <td class="col">Health at last inspection : </td>
+              <td class="col">{% with h=lst_inspect.scoredHealth %}{% if h is not None %}{{ h }}%{% else %}Not scored{% endif %}{% endwith %}
+                <a class="text-warning small ml-2" href="{% url 'beedb:colReport' col.id 3 %}{{usrInfo.getParams}}#health_chart">Health over the year</a>
+              </td>
+            </tr>
             <tr class="d-flex">
               <td class="col">Last inspection comment : </td>
               <td class="col wrap_cell">{{ lst_inspect.notes }}</td>
@@ -116,6 +122,7 @@ Colony Details
         {% for ins in pastInspections %}
           <tr class="d-flex">
             <td><a href="{% url 'beedb:inspectDetail' ins.id %}{{usrInfo.getParams}}" class="text-warning">{{ins.dt|date:"D d/m/Y"}}</a></td>
+            <td class="text-nowrap" title="Health score">{% with h=ins.scoredHealth %}{% if h is not None %}{{ h }}%{% endif %}{% endwith %}</td>
             <td>{{ ins.notes }}</td>
             <td class="col-thumb-cell text-right ml-auto">
               {% if ins.thumb %}

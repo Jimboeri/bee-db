@@ -177,3 +177,10 @@
       text-decoration: none !important; 
     }
   
+/* Colony report: health chart */
+.health-chart-box {
+  position: relative;
+  height: 260px;
+  max-width: 900px;
+  background-color: #ffffe0;
+}

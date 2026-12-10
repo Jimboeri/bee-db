@@ -1,19 +1,44 @@
 {% extends "beedb/webbase.html" %}
+{% load static %}
 <!-- This template uses W3.CSS, boot strap depeciated here -->
 {% block title %}
 Colony report
+{% endblock %}
+
+{% block javascript %}
+  {% if healthPoints|length > 1 %}
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" integrity="sha384-vsrfeLOOY6KuIYKDlmVH5UiBmgIdB1oEf7p01YgWHuqmOHfZr374+odEv96n9tNC" crossorigin="anonymous"></script>
+    <script src="{% static 'beedb/healthChart.js' %}" defer></script>
+  {% endif %}
 {% endblock %}
 
 {% block web-body %}
 <div class="bd_bee_background">
   <h3>Colony report</h3>
   {{ col.colonyID }}
+  <div id="health_chart" class="w3-margin">
+    <h4>Colony health</h4>
+    {% if healthPoints|length > 1 %}
+      {{ healthPoints|json_script:"health-data" }}
+      <div class="health-chart-box">
+        <canvas id="health_canvas" role="img" aria-label="Colony health score at each of {{ healthPoints|length }} inspections; the scores are listed with each inspection below"></canvas>
+      </div>
+      <p class="small text-muted">Health score (0-100%) worked out from bee numbers, eggs, varroa, weight, disease and temper at each inspection. Each inspection's score is also listed below.</p>
+    {% elif healthPoints %}
+      <p>Only one scored inspection in this period: health {{ healthPoints.0.score }}% on {{ healthPoints.0.date }}. The chart needs at least two.</p>
+    {% else %}
+      <p>No scored inspections in this period.</p>
+    {% endif %}
+  </div>
   {% for event in events %}
     <div class="w3-row-padding w3-margin">
       <div class="w3-col l1 m2 s3" >{{ event.dt|date:"D d/m/y" }}</div>
       {% if event.type == "I" %}
         <div class="w3-col l1 m2 s3"><a href="{% url 'beedb:inspectDetail' event.obj.id %}{{usrInfo.getParams}}" class="text-warning">Inspection</a></div>
-        <div class="w3-col l5 m4 s4">{{ event.obj.notes }}</div>
+        <div class="w3-col l5 m4 s4">
+          {% with h=event.obj.scoredHealth %}{% if h is not None %}<span class="text-nowrap">Health: {{ h }}%</span><br>{% endif %}{% endwith %}
+          {{ event.obj.notes }}
+        </div>
         {% if event.obj.numbers or event.obj.eggs or event.obj.varroa or event.obj.weight or event.obj.disease or event.obj.temper %}
           <div class="w3-rest w3-hide-small w3-hide-medium">
             <div class="w3-row">

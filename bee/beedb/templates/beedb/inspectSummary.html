@@ -27,7 +27,7 @@ Inspection summary
     <li class="list-group-item d-flex justify-content-between"><span>Temper</span><span>{{ ins.get_temper_display }}</span></li>
     <li class="list-group-item d-flex justify-content-between"><span>Brood frames</span><span>{{ ins.broodFrames|default_if_none:"-" }}</span></li>
     <li class="list-group-item d-flex justify-content-between"><span>Queen seen</span><span>{{ ins.queen_seen|yesno:"Yes,No" }}</span></li>
-    <li class="list-group-item d-flex justify-content-between"><span>Colony health</span><span>{{ ins.healthScore|floatformat:"0" }}%</span></li>
+    <li class="list-group-item d-flex justify-content-between"><span>Colony health</span><span>{% with h=ins.scoredHealth %}{% if h is not None %}{{ h }}%{% else %}Not scored{% endif %}{% endwith %}</span></li>
     {% if ins.notes %}
     <li class="list-group-item"><div>Notes</div><div class="text-muted">{{ ins.notes|linebreaksbr }}</div></li>
     {% endif %}
