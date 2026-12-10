@@ -1,4 +1,5 @@
 from django import forms  # type: ignore
+from django.db import transaction  # type: ignore
 from django.utils import timezone  # type: ignore
 from django.contrib.auth import password_validation  # type: ignore
 from django.contrib.auth.forms import PasswordResetForm  # type: ignore
@@ -16,6 +17,7 @@ from .widgets import FengyuanChenDatePickerInput
 from . import models
 import os
 import datetime
+import decimal
 import logging
 
 # define some re-used choice options
@@ -643,3 +645,97 @@ class ApiaryReportForm(forms.Form):
 
     duration = forms.ChoiceField(choices=DURATION_CHOICES, initial=3)
     apID = forms.IntegerField(widget=forms.HiddenInput(), required=False)
+
+
+class ExtractionForm(forms.ModelForm):
+    """Record or change a honey extraction (card 337).
+
+    colonies: the colonies to offer, each with a tick box and a kg box.
+    single: True when recording from a colony's page. The one colony is
+    always in and is always weighed separately, so only its kg is asked for.
+
+    Either a total for mixed honey or a kg for every ticked colony, never
+    both. After is_valid(), chosen holds (colony, kg or None) pairs.
+    """
+
+    totalKg = forms.DecimalField(
+        label="Total honey (kg)",
+        max_digits=7,
+        decimal_places=1,
+        min_value=decimal.Decimal("0.1"),
+        required=False,
+    )
+    perColony = forms.BooleanField(label="Weigh each colony separately", required=False)
+
+    class Meta:
+        model = models.Extraction
+        fields = ["dt", "honeyType", "totalKg", "notes"]
+        widgets = {
+            "dt": FengyuanChenDatePickerInput(),
+            "notes": forms.Textarea(attrs={"rows": 3}),
+        }
+
+    def __init__(self, *args, colonies, single=False, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.colonies = list(colonies)
+        self.single = single
+        self.chosen = []
+        lines = {}
+        if self.instance.pk:
+            lines = {line.colony_id: line for line in self.instance.lines.all()}
+            self.fields["perColony"].initial = not self.instance.isMixed()
+        else:
+            self.fields["perColony"].initial = single
+        self.colonyRows = []
+        for col in self.colonies:
+            tick = f"col_{col.id}"
+            kg = f"kg_{col.id}"
+            self.fields[tick] = forms.BooleanField(
+                label=col.colonyID,
+                required=False,
+                initial=(col.id in lines) if lines else True,
+            )
+            self.fields[kg] = forms.DecimalField(
+                label="Honey (kg)" if single else f"{col.colonyID} (kg)",
+                max_digits=7,
+                decimal_places=1,
+                min_value=decimal.Decimal("0.1"),
+                required=False,
+                initial=lines[col.id].kg if col.id in lines else None,
+            )
+            self.colonyRows.append({"colony": col, "tick": self[tick], "kg": self[kg]})
+
+    def clean(self):
+        data = super().clean()
+        perColony = self.single or data.get("perColony")
+        ticked = [c for c in self.colonies if self.single or data.get(f"col_{c.id}")]
+        if not ticked:
+            raise forms.ValidationError("Tick at least one colony.")
+        if perColony:
+            for col in ticked:
+                if data.get(f"kg_{col.id}") is None and not self.errors.get(
+                    f"kg_{col.id}"
+                ):
+                    self.add_error(f"kg_{col.id}", "Enter the honey from this colony.")
+            data["totalKg"] = None
+            self.chosen = [(c, data.get(f"kg_{c.id}")) for c in ticked]
+        else:
+            if data.get("totalKg") is None and not self.errors.get("totalKg"):
+                self.add_error(
+                    "totalKg",
+                    "Enter the total honey, or choose to weigh each colony separately.",
+                )
+            self.chosen = [(c, None) for c in ticked]
+        return data
+
+    def save(self, commit=True):
+        """Saves the extraction and its colonies. The view sets apiary."""
+        with transaction.atomic():
+            ex = super().save(commit=True)
+            keep = [c.id for c, _ in self.chosen]
+            ex.lines.exclude(colony_id__in=keep).delete()  # type: ignore
+            for col, kg in self.chosen:
+                models.ExtractionColony.objects.update_or_create(
+                    extraction=ex, colony=col, defaults={"kg": kg}
+                )
+        return ex

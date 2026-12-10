@@ -42,7 +42,7 @@ from .forms import (
     # ColonyReportForm,
 )
 
-from . import emails, forms  # noqa: F811
+from . import emails, forms, honey  # noqa: F811
 
 from .utils import isAppAdmin, staff_required, usrCheck
 
@@ -161,6 +161,8 @@ def apDetail(request, ap_ref):
     context["apPicsCount"] = apPics.count()
     # Open reminders for the apiary and its current colonies (card 338).
     context["reminders"] = ap.openReminders()
+    # Honey extracted this season (card 337).
+    context["honey"] = honey.apiarySeason(ap)
     context["today"] = timezone.now()
     context["usrInfo"] = usrInfo  # type: ignore
     return render(request, "beedb/apDetail.html", context)
@@ -433,6 +435,8 @@ def colDetail(request, col_ref):
     colPics = col.picture_set.filter(inspection__isnull=True)  # type: ignore
     context["colPics"] = colPics[:GALLERY_SIZE]
     context["colPicsCount"] = colPics.count()
+    # Honey extracted this season (card 337).
+    context["honey"] = honey.colonySeason(col)
 
     return render(request, "beedb/colDetail.html", context)
 

@@ -1,0 +1,108 @@
+{% extends "beedb/webbase.html" %}
+
+{% comment %}
+Record or change a honey extraction (card 337). Used from the apiary page
+(tick the colonies; one total or a kg for each), from the colony page
+(form.single: just that colony's kg) and to change one. Laid out like the
+treatment forms, labels above the fields.
+{% endcomment %}
+
+{% block title %}
+{{ heading }}
+{% endblock %}
+
+{% block web-body %}
+<style>
+  .extraction-form textarea, .extraction-form input[type=text], .extraction-form input[type=number] { width: 100%; }
+  .extraction-form .ex-colony input[type=number] { width: 7rem; }
+</style>
+<div class="extraction-form" style="max-width: 32rem;">
+  <h3 class="mb-1">{{ heading }}</h3>
+  <p class="text-muted">
+    <a href="{% url 'beedb:apDetail' ap.id %}" class="text-info">{{ ap.apiaryID }}</a>
+    {% if col %}&middot; <a href="{% url 'beedb:colDetail' col.id %}" class="text-info">{{ col.colonyID }}</a>{% endif %}
+  </p>
+
+  {% if noColonies %}
+    <p>This apiary has no current colonies to extract honey from.</p>
+    <a href="{{ returnUrl }}" class="btn btn-warning" role="button">Back</a>
+  {% else %}
+  <form action="{{ actionUrl }}" method="POST" id="ex_form">
+    {% csrf_token %}
+    {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors|join:" " }}</div>{% endif %}
+
+    <div class="form-group">
+      <label for="id_dt">Date extracted</label>
+      {{ form.dt }} {{ form.dt.errors }}
+    </div>
+    <div class="form-group">
+      <label for="id_honeyType">Honey type</label>
+      {{ form.honeyType }} {{ form.honeyType.errors }}
+      <small class="form-text text-muted">Optional, e.g. Manuka, clover, bush</small>
+    </div>
+
+    {% if form.single %}
+      {% with row=form.colonyRows.0 %}
+        <div class="form-group">
+          <label for="{{ row.kg.id_for_label }}">Honey (kg)</label>
+          {{ row.kg }} {{ row.kg.errors }}
+        </div>
+      {% endwith %}
+    {% else %}
+      <div class="form-group form-check">
+        {{ form.perColony }}
+        <label class="form-check-label" for="id_perColony">Weigh each colony separately</label>
+        <small class="form-text text-muted">Leave this off when the colonies' honey was mixed and weighed together.</small>
+      </div>
+      <div class="form-group" id="ex_total">
+        <label for="id_totalKg">Total honey (kg)</label>
+        {{ form.totalKg }} {{ form.totalKg.errors }}
+      </div>
+      <fieldset class="form-group" id="ex_colonies">
+        <legend class="col-form-label pt-0">Colonies extracted from</legend>
+        {% for row in form.colonyRows %}
+          <div class="ex-colony d-flex align-items-center mb-1">
+            <div class="form-check mr-3" style="min-width: 10rem;">
+              {{ row.tick }}
+              <label class="form-check-label" for="{{ row.tick.id_for_label }}">{{ row.colony.colonyID }}{% if row.colony.status != "C" %} <span class="badge badge-secondary">{{ row.colony.get_status_display }}</span>{% endif %}</label>
+            </div>
+            <div class="ex-kg">
+              {{ row.kg }} <span class="text-muted">kg</span>
+            </div>
+          </div>
+          {{ row.kg.errors }}
+        {% endfor %}
+      </fieldset>
+    {% endif %}
+
+    <div class="form-group">
+      <label for="id_notes">Notes</label>
+      {{ form.notes }} {{ form.notes.errors }}
+    </div>
+
+    <input type="submit" value="Save" class="btn btn-primary btn-lg btn-block">
+    <a href="{{ returnUrl }}" class="btn btn-link btn-outline-warning btn-block" role="button">Cancel</a>
+  </form>
+
+  {% if not form.single %}
+  <script>
+    // Show the total box or the per-colony kg boxes, to match the switch.
+    // Without JavaScript both show, and the server ignores the unused ones.
+    (function () {
+      var perColony = document.getElementById("id_perColony");
+      var total = document.getElementById("ex_total");
+      var kgs = document.querySelectorAll("#ex_colonies .ex-kg");
+      function sync() {
+        total.style.display = perColony.checked ? "none" : "";
+        kgs.forEach(function (el) {
+          el.style.display = perColony.checked ? "" : "none";
+        });
+      }
+      perColony.addEventListener("change", sync);
+      sync();
+    })();
+  </script>
+  {% endif %}
+  {% endif %}
+</div>
+{% endblock %}

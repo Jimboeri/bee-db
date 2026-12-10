@@ -36,6 +36,7 @@ Apiary Details
           {% endif %}
           {% if not ap.isRetired %}
             <a class="dropdown-item" href="{% url 'beedb:apDiaryAdd' ap.id %}">Add reminder</a>
+            <a class="dropdown-item" href="{% url 'beedb:exAdd' ap.id %}">Record honey extraction</a>
           {% endif %}
           <a class="dropdown-item" href="{% url 'beedb:apPhotoAdd' ap.id %}">Add photo</a>
           {% if ap.canRetire %}{# only once it has no current colonies #}
@@ -92,6 +93,27 @@ Apiary Details
       </tr>
     {% endfor %}
   </table>
+</div>
+{% endif %}
+
+{% if honey.extractions or not ap.isRetired %}
+<div id="ap_honey" class="bd_content_block">
+  <H4>Honey this season ({{ honey.label }})</H4>
+  {% if honey.extractions %}
+    <p id="ap_honey_total"><strong>{{ honey.kg }} kg</strong> from {{ honey.extractions|length }} extraction{{ honey.extractions|length|pluralize }}</p>
+    <table class="table table-borderless">
+      {% for ex in honey.extractions %}
+        <tr class="d-flex">
+          <td><a href="{% url 'beedb:exDetail' ex.id %}{{usrInfo.getParams}}" class="text-warning">{{ ex.dt|date:"D d/m/Y" }}</a></td>
+          <td class="text-nowrap">{{ ex.kg }} kg</td>
+          <td>{{ ex.honeyType }}</td>
+          <td class="text-muted">{% for col in ex.colonies %}{{ col.colonyID }}{% if not forloop.last %}, {% endif %}{% endfor %}</td>
+        </tr>
+      {% endfor %}
+    </table>
+  {% else %}
+    <p class="text-muted">No honey extracted yet this season.{% if usrInfo.isOwner %} <a href="{% url 'beedb:exAdd' ap.id %}" class="text-warning">Record an extraction</a>{% endif %}</p>
+  {% endif %}
 </div>
 {% endif %}
 

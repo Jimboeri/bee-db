@@ -88,6 +88,10 @@ class AuthCoverageTests(TestCase):
         cls.treatment = models.Treatment.objects.create(
             treatmentType=cls.treatType, colony=cls.colony
         )
+        cls.extraction = models.Extraction.objects.create(apiary=cls.apiary, totalKg=10)
+        models.ExtractionColony.objects.create(
+            extraction=cls.extraction, colony=cls.colony
+        )
         cls.feedback = models.Feedback.objects.create(
             beek=cls.owner, subject="Hi", detail="D"
         )
@@ -107,6 +111,7 @@ class AuthCoverageTests(TestCase):
             "diary_ref": cls.diary.id,
             "treat_ref": cls.treatment.id,
             "fb_ref": cls.feedback.id,
+            "ex_ref": cls.extraction.id,
             "treatType_ref": cls.treatType.id,
             "duration": 2,
             "uidb64": "x",

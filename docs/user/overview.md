@@ -84,7 +84,8 @@ to help when you report a problem.
 4. [Managing colonies](colonies.md): adding, moving, splitting, combining, selling and recording dead colonies
 5. [Inspections](inspections.md): recording an inspection, the health score, photos and how often to inspect
 6. [Varroa treatments](treatments.md): adding treatments, mite counts and recording their removal
-7. [Reminders](reminders.md): adding, completing and editing reminders, and reminder emails
-8. [Reports](reports.md): colony and apiary reports, purchases and sales
-9. [Other features](other.md): your profile, preferences, the weekly summary email, photos and connecting other systems
-10. [Asking for improvements](feedback.md): reporting a problem or asking for a feature
+7. [Honey extraction](honey.md): recording the honey you extract from an apiary or a colony
+8. [Reminders](reminders.md): adding, completing and editing reminders, and reminder emails
+9. [Reports](reports.md): colony and apiary reports, purchases and sales
+10. [Other features](other.md): your profile, preferences, the weekly summary email, photos and connecting other systems
+11. [Asking for improvements](feedback.md): reporting a problem or asking for a feature

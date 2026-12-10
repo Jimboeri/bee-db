@@ -53,8 +53,8 @@ nav:
   - Home: index.md
   # User guide sections follow card 585's order:
   #   1 Introduction, 2 Registering & signing in, 3 Apiaries, 4 Colonies,
-  #   5 Inspections, 6 Varroa treatments, 7 Reminders, 8 Reports,
-  #   9 Other features, 10 Asking for improvements.
+  #   5 Inspections, 6 Varroa treatments, 7 Honey extraction, 8 Reminders,
+  #   9 Reports, 10 Other features, 11 Asking for improvements.
   # Add each new page in its place (and link it in user/overview.md).
   - User guide:
       - Introduction: user/overview.md
@@ -63,6 +63,7 @@ nav:
       - Managing colonies: user/colonies.md
       - Inspections: user/inspections.md
       - Varroa treatments: user/treatments.md
+      - Honey extraction: user/honey.md
       - Reminders: user/reminders.md
       - Reports: user/reports.md
       - Other features: user/other.md

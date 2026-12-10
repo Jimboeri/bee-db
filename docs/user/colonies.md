@@ -23,6 +23,8 @@ The colony page shows:
   score and a small photo when the inspection has one. Click a date to
   open the inspection
 - **Treatments in the last year**
+- **Honey this season**, when the colony has been part of an
+  [extraction](honey.md#honey-this-season)
 - the colony's three newest photos, with a **Show all photos** link when
   there are more (photos added to an inspection show with the inspection
   instead)
@@ -36,6 +38,7 @@ The **Inspect** button starts a new inspection. Everything else is in the
 |---|---|
 | Add reminder | Add a reminder for this colony |
 | Add treatment | Record a varroa treatment |
+| Record honey extraction | Record [honey extracted](honey.md#recording-honey-from-one-colony) from this colony |
 | Edit colony details | Change the name, description and size |
 | Add photo | Add a photo of the colony |
 | Move colony | Move it to another of your apiaries |
