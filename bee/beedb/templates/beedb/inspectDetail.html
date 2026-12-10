@@ -36,7 +36,7 @@ Inspection Details
           <tr><td>Temper : </td><td>{{ ins.get_temper_display }}</td></tr>
           <tr><td>Brood frames : </td><td>{{ ins.broodFrames }}</td></tr>
           <tr><td>Queen seen : </td><td>{{ ins.queen_seen|yesno:"Yes,No" }}</td></tr>
-          <tr><td>Colony health : </td><td>{{ ins.healthScore|floatformat:"0" }}%</td></tr>
+          <tr><td>Colony health : </td><td>{% with h=ins.scoredHealth %}{% if h is not None %}{{ h }}%{% else %}Not scored{% endif %}{% endwith %}</td></tr>
           <tr><td>Notes : </td><td>{{ ins.notes }}</td></tr>
         </table>
       </div>

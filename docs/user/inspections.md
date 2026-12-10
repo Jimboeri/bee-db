@@ -82,8 +82,11 @@ can do several in turn before pressing **Done**.
 ## The health score
 
 Each inspection gets a **colony health** score, from 0% to 100%. It is
-shown on the summary and on the inspection's page, so you can compare a
-colony from one inspection to the next.
+shown on the summary, on the inspection's page, against each inspection
+on the colony page, and as a chart in the
+[colony report](reports.md#colony-report), so you can compare a colony
+from one inspection to the next. An inspection where none of the scored
+items was recorded shows **Not scored**.
 
 Each item you record earns points; the best choice earns all of them,
 and each step down the list earns fewer:
@@ -100,6 +103,8 @@ and each step down the list earns fewer:
 The score is the points earned as a percentage of the points possible.
 
 - Varroa is worth double: it is the biggest threat to a colony's health.
+  *No varroa seen* earns all 10 points, and each step down the list
+  earns 2 fewer.
 - Items left as **Not recorded** are left out, so they don't lower the
   score. The exception is varroa: an inspection without a varroa reading
   scores a little lower, as a nudge to check for mites.
@@ -108,8 +113,8 @@ The score is the points earned as a percentage of the points possible.
 
 !!! example
     Kahu's inspection above records the best choice for everything except
-    varroa (*1 - 2 varroa / 300 bees*, the second choice). That earns 28 of
-    the 31 possible points: 90%.
+    varroa (*1 - 2 varroa / 300 bees*, the second choice). That earns 29 of
+    the 31 possible points: 94%.
 
 Brood frames, queen seen and notes don't affect the score.
 

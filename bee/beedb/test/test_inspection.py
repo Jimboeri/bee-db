@@ -216,25 +216,31 @@ class InspectionCharacterisationTests(TestCase):
         self.assertAlmostEqual(insp.healthScore(), 0.0)
 
     def test_healthScore_varroa_only(self):
-        # varroa=1: nPoss=10, nScore=11-2=9 → 90.0
+        # varroa=1: nPoss=10, nScore=12-2=10 → 100.0
         insp = models.Inspection.objects.create(colony=self.colony, varroa=1)
-        self.assertAlmostEqual(insp.healthScore(), 90.0)
+        self.assertAlmostEqual(insp.healthScore(), 100.0)
+
+    def test_healthScore_varroa_steps(self):
+        # Each step down the varroa list loses 2 of the 10 points.
+        for varroa, expected in ((2, 80.0), (3, 60.0), (4, 40.0), (5, 20.0)):
+            insp = models.Inspection.objects.create(colony=self.colony, varroa=varroa)
+            self.assertAlmostEqual(insp.healthScore(), expected, msg=f"varroa={varroa}")
 
     def test_healthScore_eggs_and_varroa(self):
         # eggs=1: nPoss+=5, nScore+=5
-        # varroa=1: nPoss+=10, nScore+=9
-        # total: nPoss=15, nScore=14 → 93.333...
+        # varroa=1: nPoss+=10, nScore+=10
+        # total: nPoss=15, nScore=15 → 100.0
         insp = models.Inspection.objects.create(colony=self.colony, eggs=1, varroa=1)
-        self.assertAlmostEqual(insp.healthScore(), 14 / 15 * 100)
+        self.assertAlmostEqual(insp.healthScore(), 100.0)
 
     def test_healthScore_worst_values(self):
         # numbers=5: nPoss+=5, nScore+=1
         # eggs=5: nPoss+=5, nScore+=1
-        # varroa=5: nPoss+=10, nScore+=1
+        # varroa=5: nPoss+=10, nScore+=2
         # weight=5: nPoss+=5, nScore+=1
         # disease=5: nPoss+=3, nScore+=-1
         # temper=5: nPoss+=3, nScore+=-1
-        # total: nPoss=31, nScore=2 → 2/31*100
+        # total: nPoss=31, nScore=3 → 3/31*100
         insp = models.Inspection.objects.create(
             colony=self.colony,
             numbers=5,
@@ -244,7 +250,7 @@ class InspectionCharacterisationTests(TestCase):
             disease=5,
             temper=5,
         )
-        self.assertAlmostEqual(insp.healthScore(), 2 / 31 * 100)
+        self.assertAlmostEqual(insp.healthScore(), 3 / 31 * 100)
 
     # ----- field metadata --------------------------------------------------
 

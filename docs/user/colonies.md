@@ -13,12 +13,15 @@ Open a colony by clicking its name on the apiary page.
 
 The colony page shows:
 
-- the apiary, the colony's name and description, and the comment from its
-  last inspection
+- the apiary, the colony's name and description, and the
+  [health score](inspections.md#the-health-score) and comment from its last
+  inspection. **Health over the year** opens the colony report with a
+  chart of the score
 - **Reminders** that are still open, and **Treatments still in the
   colony**, each with a badge when it is overdue
-- **Inspections in the last year**, newest first, with a small photo when
-  the inspection has one. Click a date to open the inspection
+- **Inspections in the last year**, newest first, with each one's health
+  score and a small photo when the inspection has one. Click a date to
+  open the inspection
 - **Treatments in the last year**
 - the colony's three newest photos, with a **Show all photos** link when
   there are more (photos added to an inspection show with the inspection

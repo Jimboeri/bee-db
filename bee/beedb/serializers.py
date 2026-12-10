@@ -52,11 +52,9 @@ def _text(choices, code):
 
 
 def _health(ins):
-    """Health score 0-100 (Inspection.healthScore), or None when none of the
-    scored items was recorded: healthScore gives 0 then, which would read
-    as a very sick colony."""
-    scored = (ins.numbers, ins.eggs, ins.varroa, ins.weight, ins.disease, ins.temper)
-    if not any(v and v > 0 for v in scored):
+    """Health score 0-100 to one decimal (Inspection.healthScore), or None
+    when nothing scored was recorded (see Inspection.scoredHealth)."""
+    if ins.scoredHealth() is None:
         return None
     return round(ins.healthScore(), 1)
 

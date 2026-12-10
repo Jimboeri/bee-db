@@ -30,7 +30,13 @@ a colony that is no longer current.
 
 ![A colony report](../img/reports/colony.png)
 
-Each inspection shows its notes and what you recorded. Each treatment shows
+The **Colony health** chart at the top plots the
+[health score](inspections.md#the-health-score) of each inspection in the
+period, oldest on the left. Point at a dot to see its date and score.
+Inspections with nothing scored are left out, and the chart needs at
+least two scored inspections.
+
+Each inspection shows its health score, its notes and what you recorded. Each treatment shows
 whether it has been removed and the mite counts before and after. Click
 **Inspection** or **Treatment** to open it.
 
