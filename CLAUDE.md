@@ -95,7 +95,7 @@ Key cross-cutting tables:
 `bee.urls` mounts everything under `/beedb/` from `beedb/urls.py`. Views are split across:
 - `views.py` — main CRUD for apiary/colony/inspection/diary/treatment, plus auth pages.
 - `profile.py` — user profile + inspection/comms prefs.
-- `honeyViews.py` — honey extraction pages (record from an apiary or a colony, view, change, delete); `honey.py` works out "this season" totals using `seasons.honeySeason()` (1 July start in the south, calendar year in the north).
+- `honeyViews.py` — honey extraction pages (record from an apiary or a colony, view, change, delete) and the 5-season honey report; `honey.py` works out the totals (this season, a report period, the honey report) using `seasons.honeySeason()` (1 July start in the south, calendar year in the north). The honey report splits every apiary by the beekeeper's first apiary's season (`seasons.homeLatitude`).
 - `adminViews.py` — `/beedb/adminIndex/` admin pages.
 - `apiViews.py` + `serializers.py` — DRF endpoints under `/beedb/api/`: `treatmentType` lookups for the treatment forms, and the read-only beekeeper API (`me/`, `apiaries/`, `colonies/`; token or session auth, own data only). Keys are made on the profile's API access page (`profile.apiAccess`). Reference: `docs/dev/api-guide.md`.
 - `forms.py` — all ModelForm definitions.

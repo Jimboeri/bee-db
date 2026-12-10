@@ -65,6 +65,12 @@ ROUTES = {
     "exDetail": ([8], "/beedb/extraction/8/", honeyViews.exDetail),
     "exMod": ([8], "/beedb/extraction/modify/8/", honeyViews.exMod),
     "exDel": ([8], "/beedb/extraction/del/8/", honeyViews.exDel),
+    "honeyReport": ([], "/beedb/honeyReport/", honeyViews.honeyReport),
+    "honeyApSeason": (
+        [1, 2025],
+        "/beedb/honeyReport/1/2025/",
+        honeyViews.honeyApSeason,
+    ),
     "treatDetail": ([7], "/beedb/treatment/7/", views.treatDetail),
     "treatmentAdd": ([2], "/beedb/treatment/add/2/", views.treatmentAdd),
     "treatMod": ([7], "/beedb/treatment/modify/7/", views.treatMod),

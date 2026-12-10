@@ -1334,6 +1334,19 @@ def colReport(request, col_ref, duration):
         events.append({"type": "A", "dt": aud.dt, "obj": aud})
     for aud in otherAudits:
         events.append({"type": "A", "dt": aud.dt, "obj": aud})
+    # Honey extractions (card 337b). They have a date, not a time: put them
+    # at midday so they sort among the day's other events.
+    honeyInfo = honey.colonyPeriod(col, timezone.localtime(startDt).date())
+    for line in honeyInfo["lines"]:
+        noon = datetime.datetime.combine(line.extraction.dt, datetime.time(12))
+        events.append(
+            {
+                "type": "H",
+                "dt": timezone.make_aware(noon),
+                "obj": line.extraction,
+                "line": line,
+            }
+        )
 
     events.sort(reverse=True, key=sortFunc)
 
@@ -1357,6 +1370,7 @@ def colReport(request, col_ref, duration):
         "usrInfo": usrInfo,
         "events": events,
         "healthPoints": healthPoints,
+        "honey": honeyInfo,
     }
     return render(request, "beedb/colReport.html", context)
 
@@ -1432,6 +1446,8 @@ def apReport(request, ap_ref, duration=4):
         "currCol": currCol,
         "otherCol": otherCol,
         "soldCol": soldCol,
+        # Honey extracted in the report's period (card 337b).
+        "honey": honey.apiaryPeriod(ap, timezone.localtime(startDt).date()),
     }
 
     return render(request, "beedb/apReport.html", context)

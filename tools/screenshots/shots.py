@@ -277,6 +277,12 @@ SHOTS = [
     Shot("reports/apiary-choose", "/beedb/apReportChoose/", fullPage=True),
     Shot("reports/apiary", "/beedb/apReport/{apiaries[home]}/3", fullPage=True),
     Shot("reports/purchases-sales", "/beedb/purch/", fullPage=True),
+    Shot("reports/honey", "/beedb/honeyReport/", fullPage=True),
+    Shot(
+        "reports/honey-season",
+        "/beedb/honeyReport/{apiaries[home]}/{season}/",
+        fullPage=True,
+    ),
     # Other features: profile, preferences, photos, weekly email
     Shot("other/profile", "/beedb/profile/"),
     Shot("other/profile-edit", "/beedb/profileMod/"),

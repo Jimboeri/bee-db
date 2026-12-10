@@ -73,6 +73,12 @@ urlpatterns = [
     path("extraction/<int:ex_ref>/", honeyViews.exDetail, name="exDetail"),
     path("extraction/modify/<int:ex_ref>/", honeyViews.exMod, name="exMod"),
     path("extraction/del/<int:ex_ref>/", honeyViews.exDel, name="exDel"),
+    path("honeyReport/", honeyViews.honeyReport, name="honeyReport"),
+    path(
+        "honeyReport/<int:ap_ref>/<int:year>/",
+        honeyViews.honeyApSeason,
+        name="honeyApSeason",
+    ),
     path("treatment/<int:treat_ref>/", views.treatDetail, name="treatDetail"),
     path("treatment/add/<int:col_ref>/", views.treatmentAdd, name="treatmentAdd"),
     path("treatment/modify/<int:treat_ref>/", views.treatMod, name="treatMod"),

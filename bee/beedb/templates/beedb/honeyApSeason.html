@@ -1,0 +1,36 @@
+{% extends "beedb/webbase.html" %}
+
+{% block title %}
+Honey {{ season.label }} - {{ ap.apiaryID }}
+{% endblock %}
+
+{% block web-body %}
+<div class="bd_bee_background">
+  <h3>Honey {{ season.label }}: {{ ap.apiaryID }}</h3>
+  {% if not usrInfo.isOwner %}<p>Beekeeper: {{ usrInfo.procBeek.username }}</p>{% endif %}
+  <p class="text-muted">{{ season.start|date:"j M Y" }} to {{ season.last|date:"j M Y" }}</p>
+
+  {% if season.extractions %}
+    <p id="season_total"><strong>{{ season.kg }} kg</strong> from {{ season.extractions|length }} extraction{{ season.extractions|length|pluralize }}</p>
+    {% include "beedb/_honeyByType.html" with byType=season.byType %}
+    <table class="table table-sm">
+      <thead><tr><th>Date</th><th class="text-right">kg</th><th>Honey type</th><th>Colonies</th><th>Notes</th></tr></thead>
+      <tbody>
+        {% for ex in season.extractions %}
+          <tr>
+            <td><a class="text-warning" href="{% url 'beedb:exDetail' ex.id %}{{usrInfo.getParams}}">{{ ex.dt|date:"D d/m/y" }}</a></td>
+            <td class="text-right">{{ ex.kg }}</td>
+            <td>{{ ex.honeyType }}</td>
+            <td>{% for line in ex.lines.all %}{{ line.colony.colonyID }}{% if line.kg is not None %} ({{ line.kg }}){% endif %}{% if not forloop.last %}, {% endif %}{% endfor %}{% if ex.isMixed %} <span class="text-muted">mixed</span>{% endif %}</td>
+            <td>{{ ex.notes }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <p>No honey extracted from this apiary in {{ season.label }}.</p>
+  {% endif %}
+
+  <a href="{% url 'beedb:honeyReport' %}{{usrInfo.getParams}}" class="btn btn-warning" role="button">Back to the honey report</a>
+</div>
+{% endblock %}

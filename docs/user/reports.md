@@ -1,15 +1,17 @@
 # Reports
 
-Reports bring together a colony's or an apiary's history, and list the
-colonies you have bought and sold. Choose **Reports** in the menu bar.
+Reports bring together a colony's or an apiary's history, add up the
+honey you have extracted, and list the colonies you have bought and sold.
+Choose **Reports** in the menu bar.
 
 ![The reports menu](../img/reports/menu.png)
 
 ## Colony report
 
 A colony report lists everything recorded for one colony over a period,
-newest first: inspections, varroa treatments, and events such as being
-split, moved or combined.
+newest first: inspections, varroa treatments,
+[honey extractions](honey.md), and events such as being split, moved or
+combined.
 
 Choose **Colony report**. Pick a **Duration** first, then click the colony.
 
@@ -30,23 +32,32 @@ a colony that is no longer current.
 
 ![A colony report](../img/reports/colony.png)
 
-The **Colony health** chart at the top plots the
+**Honey extracted** at the top gives the honey weighed from this colony
+in the period. Honey that was mixed with other colonies' honey can't be
+split between them, so those extractions are counted separately and shown
+in the list with the total for the whole extraction, marked **Shared**.
+
+The **Colony health** chart below it plots the
 [health score](inspections.md#the-health-score) of each inspection in the
 period, oldest on the left. Point at a dot to see its date and score.
 Inspections with nothing scored are left out, and the chart needs at
 least two scored inspections.
 
 Each inspection shows its health score, its notes and what you recorded. Each treatment shows
-whether it has been removed and the mite counts before and after. Click
-**Inspection** or **Treatment** to open it.
+whether it has been removed and the mite counts before and after. Each
+honey extraction shows its weight and honey type. Click **Inspection**,
+**Treatment** or **Honey** to open it.
 
 !!! tip
     A colony's own page has a shortcut: **Other actions → 6 month report**.
 
 ## Apiary report
 
-An apiary report lists the colonies in one apiary: those there now, and
-those that died, absconded, or were sold or given away during the period.
+An apiary report starts with the **Honey extracted** from the apiary
+during the period: the total, the total for each honey type when there is
+more than one, and each extraction with its colonies. Below that it lists
+the colonies in the apiary: those there now, and those that died,
+absconded, or were sold or given away during the period.
 
 Choose **Apiary report**. Pick a **Duration** (the same choices as the
 colony report), then click the apiary.
@@ -63,6 +74,29 @@ Both reports offer all your current apiaries. A
 [retired apiary](apiaries.md#retiring-an-apiary) stays in the list, marked
 with the date it was retired, for 12 months after it was retired. After
 that it no longer appears.
+
+## Honey report
+
+The **Honey report** adds up the honey from all your apiaries over the
+last 5 honey seasons, including apiaries you have since retired.
+
+![The honey report](../img/reports/honey.png)
+
+- The chart shows the total for each season. Point at a bar to see its
+  weight.
+- **By apiary** gives each apiary's honey in each season, with totals.
+  Click a number to see that apiary's extractions for the season.
+- **By honey type** gives the same split by the honey type you entered.
+  Types are matched however you typed them, so *Manuka* and *manuka*
+  count as one. Extractions without a type are under **Not given**.
+
+![An apiary's honey for one season](../img/reports/honey-season.png)
+
+!!! note "Seasons"
+    The report uses the honey season of your first apiary: from 1 July to
+    30 June in the southern hemisphere (shown like **2026/27**), the
+    calendar year in the northern hemisphere. See
+    [what counts as a season](honey.md#honey-this-season).
 
 ## Purchases and sales
 

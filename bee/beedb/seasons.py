@@ -50,14 +50,22 @@ def seasonCheck(latitude, inDt):
         return 2
 
 
+def homeLatitude(beek):
+    """Latitude of the beekeeper's first apiary, or None if they have none.
+
+    Prefers a current apiary; a retired one may be somewhere else entirely.
+    """
+    ap = beek.apiary_set.order_by("status", "apiaryID").first()
+    return ap.latitude if ap else None
+
+
 def currentInspectionCycle(beek):
     """
     Checks for first apiary in N or S hemisphere, then reviews profile
     """
-    # Prefer a current apiary; a retired one may be somewhere else entirely.
-    apList = beek.apiary_set.order_by("status", "apiaryID")
-    if len(apList) > 0:
-        season = seasonCheck(apList[0].latitude, timezone.now())
+    latitude = homeLatitude(beek)
+    if latitude is not None:
+        season = seasonCheck(latitude, timezone.now())
     else:
         season = 1  # Make spring the default
     if season == 1:  # Spring
@@ -78,19 +86,39 @@ def honeySeason(latitude, day=None):
     In the northern hemisphere it is the calendar year, labelled "2026".
     Latitude 0 counts as southern, as in seasonCheck.
 
-    Returns a dict: start (first day), end (first day of the next season),
-    and label.
+    Returns a dict: year (the year it starts), start (first day), last
+    (last day), end (first day of the next season), and label.
     """
     day = day or timezone.localdate()
-    if latitude is None or latitude <= 0:
+    if _south(latitude):
         year = day.year if day.month >= 7 else day.year - 1
-        return {
-            "start": datetime.date(year, 7, 1),
-            "end": datetime.date(year + 1, 7, 1),
-            "label": f"{year}/{str(year + 1)[-2:]}",
-        }
+        start = datetime.date(year, 7, 1)
+        end = datetime.date(year + 1, 7, 1)
+        label = f"{year}/{str(year + 1)[-2:]}"
+    else:
+        year = day.year
+        start = datetime.date(year, 1, 1)
+        end = datetime.date(year + 1, 1, 1)
+        label = str(year)
     return {
-        "start": datetime.date(day.year, 1, 1),
-        "end": datetime.date(day.year + 1, 1, 1),
-        "label": str(day.year),
+        "year": year,
+        "start": start,
+        "last": end - datetime.timedelta(days=1),
+        "end": end,
+        "label": label,
     }
+
+
+def _south(latitude):
+    return latitude is None or latitude <= 0
+
+
+def honeySeasonFor(latitude, year):
+    """The honey season that starts in year (see honeySeason)."""
+    return honeySeason(latitude, datetime.date(year, 7 if _south(latitude) else 1, 1))
+
+
+def recentHoneySeasons(latitude, count=5, day=None):
+    """The current honey season and the ones before it, oldest first."""
+    year = honeySeason(latitude, day)["year"]
+    return [honeySeasonFor(latitude, y) for y in range(year - count + 1, year + 1)]
