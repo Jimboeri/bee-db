@@ -81,6 +81,7 @@ Key cross-cutting tables:
 - `SizeChoice` — DB-driven choice text for Inspection.numbers/weight, keyed by `(size, type, value)`. Reloaded from `sizeChoice.json` on every background restart.
 - `Config` — KV store for scheduling state used by `background.py`.
 - `Audit` / `Transfer` — colony lifecycle events (split, combine, transfer, dead, etc.); see the docstring on `Audit` for transaction codes.
+- `Extraction` / `ExtractionColony` — honey harvests from an apiary and the colonies they came from: either `Extraction.totalKg` (honey mixed) or each `ExtractionColony.kg` (weighed separately), never both.
 - `Picture` — uploads routed by `user_directory()` into per-user/apiary/colony/inspection paths under `MEDIA_ROOT`.
 
 `Inspection.healthScore()` is the canonical hive-health computation (weighted average across eggs/varroa/weight/disease/temper); reuse it rather than recomputing.
@@ -94,6 +95,7 @@ Key cross-cutting tables:
 `bee.urls` mounts everything under `/beedb/` from `beedb/urls.py`. Views are split across:
 - `views.py` — main CRUD for apiary/colony/inspection/diary/treatment, plus auth pages.
 - `profile.py` — user profile + inspection/comms prefs.
+- `honeyViews.py` — honey extraction pages (record from an apiary or a colony, view, change, delete); `honey.py` works out "this season" totals using `seasons.honeySeason()` (1 July start in the south, calendar year in the north).
 - `adminViews.py` — `/beedb/adminIndex/` admin pages.
 - `apiViews.py` + `serializers.py` — DRF endpoints under `/beedb/api/`: `treatmentType` lookups for the treatment forms, and the read-only beekeeper API (`me/`, `apiaries/`, `colonies/`; token or session auth, own data only). Keys are made on the profile's API access page (`profile.apiAccess`). Reference: `docs/dev/api-guide.md`.
 - `forms.py` — all ModelForm definitions.
@@ -102,7 +104,7 @@ Key cross-cutting tables:
 
 ### Testing
 
-`TEST_RUNNER = "beedb.test.runner.FixtureOnceRunner"` — a custom `DiscoverRunner` subclass that **pre-loads `fixture3.json` once per test DB** (rather than per-class via `fixtures = [...]`). Tests assume the fixture's users (e.g. `rod@west.net.nz`) exist; new test classes can set `serialized_rollback = True` and reference fixture data via `setUpTestData`. See `bee/beedb/test/test_models.py` for the pattern.
+`TEST_RUNNER = "beedb.test.runner.FixtureOnceRunner"` — a custom `DiscoverRunner` subclass that **pre-loads `fixture3.json` once per test DB** (rather than per-class via `fixtures = [...]`). The fixture has fixed content-type ids, so the runner clears content types first and recreates any for models added since. Tests assume the fixture's users (e.g. `rod@west.net.nz`) exist; new test classes can set `serialized_rollback = True` and reference fixture data via `setUpTestData`. See `bee/beedb/test/test_models.py` for the pattern.
 
 The CI workflow `.github/workflows/run-tests.yml` spins up a Postgres 16 service and runs `manage.py migrate` + `manage.py test` — there is no SQLite path.
 

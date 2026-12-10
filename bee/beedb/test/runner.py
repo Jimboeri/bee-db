@@ -1,17 +1,34 @@
-# core/tests/runner.py  (any module on your PYTHONPATH is fine)
+from django.apps import apps
+from django.contrib.auth.management import create_permissions
+from django.contrib.auth.models import Permission
+from django.contrib.contenttypes.management import create_contenttypes
+from django.contrib.contenttypes.models import ContentType
 from django.core.management import call_command
-from django.test.runner import DiscoverRunner
 from django.db import connections
+from django.test.runner import DiscoverRunner
 
 
 class FixtureOnceRunner(DiscoverRunner):
-    # names without path if they’re in app fixtures or FIXTURE_DIRS
+    """Loads fixture3.json once into each test database."""
+
+    # names without path if they're in app fixtures or FIXTURE_DIRS
     preload_fixtures = ("fixture3.json",)
 
     def setup_databases(self, **kwargs):
         db_cfg = super().setup_databases(**kwargs)
         # Load into each test DB (important if you use multiple DBs or parallel tests)
         for alias in connections:
+            # The fixture carries its own content types and permissions, with
+            # fixed ids. Models added since it was made get content types from
+            # migrate first and take some of those ids, so clear them, load
+            # the fixture, then add back any the fixture doesn't have.
+            Permission.objects.using(alias).all().delete()
+            ContentType.objects.using(alias).all().delete()
+            ContentType.objects.clear_cache()
             for fx in self.preload_fixtures:
                 call_command("loaddata", fx, database=alias, verbosity=0)
+            ContentType.objects.clear_cache()
+            for app_config in apps.get_app_configs():
+                create_contenttypes(app_config, verbosity=0, using=alias)
+                create_permissions(app_config, verbosity=0, using=alias)
         return db_cfg

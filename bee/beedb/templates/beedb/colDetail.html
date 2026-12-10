@@ -25,6 +25,7 @@ Colony Details
                   <div class="dropdown-menu">
                     <a class="dropdown-item" href="{% url 'beedb:colDiaryAdd' col.id %}">Add reminder</a>
                     <a class="dropdown-item" href="{% url 'beedb:treatmentAdd' col.id %}">Add treatment</a>
+                    <a class="dropdown-item" href="{% url 'beedb:colExAdd' col.id %}">Record honey extraction</a>
                     <a class="dropdown-item" href="{% url 'beedb:colMod' col.id %}">Edit colony details</a>
                     <a class="dropdown-item" href="{% url 'beedb:colPhotoAdd' col.id %}">Add photo</a>
                     <a class="dropdown-item" href="{% url 'beedb:colMoveChoose' col.id %}">Move colony</a>
@@ -135,6 +136,23 @@ Colony Details
         {% endfor %}
       </table>
     </div>
+
+    {% if honey.extractions %}
+    <div id="col_honey" class="bd_content_block">
+      <H3>Honey this season ({{ honey.label }})</H3>
+      {% if honey.weighed %}<p id="col_honey_total"><strong>{{ honey.kg }} kg</strong> weighed from this colony</p>{% endif %}
+      {% if honey.shared %}<p id="col_honey_shared">Also part of {{ honey.shared|length }} mixed extraction{{ honey.shared|length|pluralize }}</p>{% endif %}
+      <table class="table table-borderless">
+        {% for ex in honey.extractions %}
+          <tr class="d-flex">
+            <td><a href="{% url 'beedb:exDetail' ex.id %}{{usrInfo.getParams}}" class="text-warning">{{ ex.dt|date:"D d/m/Y" }}</a></td>
+            <td>{% if ex.isMixed %}Shared: {{ ex.kg }} kg from {{ ex.apiary.apiaryID }}, {{ ex.colonies|length }} colon{{ ex.colonies|length|pluralize:"y,ies" }}{% else %}{% for line in ex.lines.all %}{% if line.colony_id == col.id %}{{ line.kg }} kg{% endif %}{% endfor %}{% endif %}</td>
+            <td>{{ ex.honeyType }}</td>
+          </tr>
+        {% endfor %}
+      </table>
+    </div>
+    {% endif %}
 
     <a href="{% url 'beedb:apDetail' col.apiary.id %}{{usrInfo.getParams}}" class="btn btn-warning" role="button">Return to Apiary</a>
 

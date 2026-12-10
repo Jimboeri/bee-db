@@ -33,6 +33,7 @@ OBJECT_PARAMS = {
     "diary_ref",
     "treat_ref",
     "fb_ref",
+    "ex_ref",
 }
 
 # Feedback is shared with staff, so the staff/superuser checks leave it out.
@@ -48,6 +49,7 @@ ADMIN_READ_ROUTES = {
     "inspectSummary",
     "diaryDetail",
     "treatDetail",
+    "exDetail",
     "colReport",
     "apReport",
 }
@@ -72,6 +74,8 @@ WATCHED_MODELS = [
     models.Picture,
     models.Audit,
     models.Transfer,
+    models.Extraction,
+    models.ExtractionColony,
 ]
 
 
@@ -127,6 +131,10 @@ class CrossUserTests(TestCase):
         pic.img = _png()  # type: ignore
         pic.save()
         cls.pic = pic
+        cls.extraction = models.Extraction.objects.create(apiary=cls.apiary, totalKg=40)
+        models.ExtractionColony.objects.create(
+            extraction=cls.extraction, colony=cls.colony
+        )
 
         # The intruder has data of their own, e.g. an apiary to move into.
         cls.intruderAp = models.Apiary.objects.create(
@@ -147,6 +155,7 @@ class CrossUserTests(TestCase):
             "diary_ref": cls.diary.id,
             "treat_ref": cls.treatment.id,
             "fb_ref": cls.feedback.id,
+            "ex_ref": cls.extraction.id,
             "duration": 2,
         }
 
@@ -201,6 +210,17 @@ class CrossUserTests(TestCase):
             "colDiaryAdd": {"subject": "Hacked", "dueDt": "2030-01-01 10:00"},
             "apDiaryAdd": {"subject": "Hacked", "dueDt": "2030-01-01 10:00"},
             "userfbView": {"subject": "Hacked"},
+            "exAdd": {
+                "dt": "2026-01-10",
+                "totalKg": "5",
+                f"col_{self.colony.id}": "on",
+            },
+            "colExAdd": {"dt": "2026-01-10", f"kg_{self.colony.id}": "5"},
+            "exMod": {
+                "dt": "2026-01-10",
+                "totalKg": "1",
+                f"col_{self.colony.id}": "on",
+            },
         }
         routes = dict(_idRoutes())
         for name, data in posts.items():

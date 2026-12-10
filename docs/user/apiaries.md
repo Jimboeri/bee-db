@@ -33,7 +33,8 @@ Click **Submit** to save. You are taken to the new apiary's page.
 The apiary page shows the apiary's name and description, its current
 colonies (with badges for overdue reminders or treatments that need
 removing, and the colony's newest photo), the [reminders](reminders.md)
-still to do for the apiary and its colonies, the apiary's three newest
+still to do for the apiary and its colonies, the
+[honey extracted this season](honey.md#honey-this-season), the apiary's three newest
 photos (with a **Show all photos** link when there are more) and a map.
 
 ![An apiary page](../img/apiaries/detail.jpg)
@@ -49,6 +50,7 @@ The **Actions** button lets you:
 | Update apiary details | Change the name, location and other details (the same form as adding an apiary) |
 | Add colony | Add a colony: a swarm, a purchase, or a new colony |
 | Add reminder | Add a [reminder](reminders.md) for the whole apiary, not one colony. Not shown for a retired apiary |
+| Record honey extraction | Record [honey extracted](honey.md) from the apiary's colonies. Not shown for a retired apiary |
 | Add photo | Add a photo of the apiary |
 | Retire apiary | Hide an apiary you no longer use (see below). Only shown once the apiary has no current colonies |
 

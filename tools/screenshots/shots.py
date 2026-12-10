@@ -230,6 +230,20 @@ SHOTS = [
     ),
     Shot("treatments/remove", "/beedb/treatment/complete/{treatments[dueOut]}/"),
     # Reminders
+    # Honey extraction (card 337)
+    Shot(
+        "honey/apiary-add", "/beedb/apiary/extraction/{apiaries[home]}/", fullPage=True
+    ),
+    Shot(
+        "honey/apiary-add-weighed",
+        "/beedb/apiary/extraction/{apiaries[hill]}/",
+        click="#id_perColony",
+        fullPage=True,
+    ),
+    Shot("honey/colony-add", "/beedb/colony/extraction/{colonies[kahu]}/"),
+    Shot("honey/detail", "/beedb/extraction/{extractions[hill]}/"),
+    Shot("honey/apiary", "/beedb/apiary/{apiaries[home]}/", element="#ap_honey"),
+    Shot("honey/colony", "/beedb/colony/{colonies[kahu]}/", element="#col_honey"),
     Shot("reminders/detail", "/beedb/diary/{diaries[overdue]}/"),
     Shot("reminders/add", "/beedb/colony/adddiary/{colonies[kahu]}/"),
     Shot(

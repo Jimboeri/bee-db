@@ -5,6 +5,8 @@ change at the solstices and equinoxes (about the 21st) and are flipped for
 the southern hemisphere; see CLAUDE.md.
 """
 
+import datetime
+
 from django.utils import timezone  # type: ignore
 
 SEASON_NAMES = {1: "spring", 2: "summer", 3: "autumn", 4: "winter"}
@@ -66,3 +68,29 @@ def currentInspectionCycle(beek):
         return beek.profile.inspectPeriodAutumn
     else:
         return beek.profile.inspectPeriodWinter
+
+
+def honeySeason(latitude, day=None):
+    """The honey season that contains a date, for an apiary at latitude.
+
+    A season runs from spring to autumn, so in the southern hemisphere it
+    crosses New Year: it starts on 1 July and is labelled like "2025/26".
+    In the northern hemisphere it is the calendar year, labelled "2026".
+    Latitude 0 counts as southern, as in seasonCheck.
+
+    Returns a dict: start (first day), end (first day of the next season),
+    and label.
+    """
+    day = day or timezone.localdate()
+    if latitude is None or latitude <= 0:
+        year = day.year if day.month >= 7 else day.year - 1
+        return {
+            "start": datetime.date(year, 7, 1),
+            "end": datetime.date(year + 1, 7, 1),
+            "label": f"{year}/{str(year + 1)[-2:]}",
+        }
+    return {
+        "start": datetime.date(day.year, 1, 1),
+        "end": datetime.date(day.year + 1, 1, 1),
+        "label": str(day.year),
+    }

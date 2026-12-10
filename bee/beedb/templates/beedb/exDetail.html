@@ -1,0 +1,41 @@
+{% extends "beedb/webbase.html" %}
+
+{% block title %}
+Honey extraction
+{% endblock %}
+
+{% block web-body %}
+<div id="ex-header"><h2>Honey extraction</h2></div>
+
+<div id="ex_detail" class="bd_content_block">
+  <table>
+    {% if usrInfo.isOwner %}
+      <div class="text-right">
+        <div class="btn-group">
+          <a class="btn btn-info" href="{% url 'beedb:exMod' ex.id %}">Change</a>
+          <a class="btn btn-outline-danger" href="{% url 'beedb:exDel' ex.id %}">Delete</a>
+        </div>
+      </div>
+    {% else %}
+      <tr><th>Beekeeper: </th><th>{{ usrInfo.procBeek.username }}</th></tr>
+    {% endif %}
+    <tr><th>Apiary : </th><th><a href="{% url 'beedb:apDetail' ex.apiary.id %}{{usrInfo.getParams}}" class="text-info">{{ ex.apiary.apiaryID }}</a></th></tr>
+    <tr><td>Date extracted : </td><td>{{ ex.dt|date:"D d M Y" }}</td></tr>
+    {% if ex.honeyType %}<tr><td>Honey type : </td><td class="wrap_cell">{{ ex.honeyType }}</td></tr>{% endif %}
+    <tr><td>Total honey : </td><td id="ex_total"><strong>{{ ex.kg }} kg</strong>{% if ex.isMixed %} <span class="text-muted">(colonies mixed, weighed together)</span>{% endif %}</td></tr>
+    {% if ex.notes %}<tr><td>Notes : </td><td class="wrap_cell">{{ ex.notes|linebreaksbr }}</td></tr>{% endif %}
+  </table>
+
+  <h4 class="mt-3">Colonies</h4>
+  <table class="table table-borderless" id="ex_colonies">
+    {% for line in lines %}
+      <tr class="d-flex">
+        <td class="col-6"><a href="{% url 'beedb:colDetail' line.colony.id %}{{usrInfo.getParams}}" class="text-warning">{{ line.colony.colonyID }}</a></td>
+        <td class="col-6">{% if line.kg is not None %}{{ line.kg }} kg{% else %}<span class="text-muted">mixed</span>{% endif %}</td>
+      </tr>
+    {% endfor %}
+  </table>
+</div>
+
+<a href="{% url 'beedb:apDetail' ex.apiary.id %}{{usrInfo.getParams}}" class="btn btn-warning" role="button">Back to apiary</a>
+{% endblock %}

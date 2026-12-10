@@ -1,4 +1,5 @@
 import datetime
+import decimal
 import io
 import logging
 import posixpath
@@ -663,6 +664,71 @@ class Treatment(models.Model):
 
     def __str__(self):
         return f"{self.treatmentType.name} in {self.colony.colonyID}"
+
+
+class Extraction(models.Model):
+    """One honey harvest from an apiary (card 337).
+
+    Either the honey from the colonies was mixed and weighed together
+    (totalKg set, each ExtractionColony.kg empty), or each colony was
+    weighed separately (totalKg empty, every ExtractionColony.kg set).
+    One made from a colony's page has a single colony, weighed separately.
+    """
+
+    apiary = models.ForeignKey(Apiary, on_delete=models.CASCADE)
+    dt = models.DateField("Date extracted", default=datetime.date.today)
+    honeyType = models.CharField(
+        "Honey type",
+        max_length=100,
+        blank=True,
+        help_text="e.g. Manuka, clover, bush",
+    )
+    totalKg = models.DecimalField(
+        "Total honey (kg)", max_digits=7, decimal_places=1, null=True, blank=True
+    )
+    notes = models.TextField(blank=True)
+    insertDt = models.DateTimeField(default=timezone.now)
+
+    class Meta:
+        ordering = ["-dt", "-id"]
+
+    def isMixed(self):
+        """True when the colonies' honey was weighed together."""
+        return self.totalKg is not None
+
+    def kg(self):
+        """Total honey in kg: totalKg, or the colonies' weights added up."""
+        if self.totalKg is not None:
+            return self.totalKg
+        return sum((c.kg or 0 for c in self.lines.all()), decimal.Decimal("0"))  # type: ignore
+
+    def colonies(self):
+        return [line.colony for line in self.lines.select_related("colony")]  # type: ignore
+
+    def __str__(self):
+        return f"{self.dt}: {self.kg()} kg from {self.apiary.apiaryID}"
+
+
+class ExtractionColony(models.Model):
+    """A colony that honey in an Extraction came from, with its weight when
+    it was weighed separately."""
+
+    extraction = models.ForeignKey(
+        Extraction, on_delete=models.CASCADE, related_name="lines"
+    )
+    colony = models.ForeignKey(Colony, on_delete=models.CASCADE)
+    kg = models.DecimalField(max_digits=7, decimal_places=1, null=True, blank=True)
+
+    class Meta:
+        ordering = ["colony__colonyID"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["extraction", "colony"], name="unique_extraction_colony"
+            )
+        ]
+
+    def __str__(self):
+        return f"{self.colony.colonyID} in {self.extraction}"
 
 
 class SizeChoice(models.Model):

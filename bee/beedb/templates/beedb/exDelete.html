@@ -1,0 +1,22 @@
+{% extends "beedb/webbase.html" %}
+
+{% block title %}
+Delete honey extraction
+{% endblock %}
+
+{% block web-body %}
+<div id="ex-header"><h3>Delete this honey extraction?</h3></div>
+<div class="bd_content_block">
+  <form action="{% url 'beedb:exDel' ex.id %}" method="POST">
+    {% csrf_token %}
+    <table>
+      <tr><th>Apiary : </th><th>{{ ex.apiary.apiaryID }}</th></tr>
+      <tr><td>Date extracted : </td><td>{{ ex.dt|date:"D d M Y" }}</td></tr>
+      <tr><td>Total honey : </td><td>{{ ex.kg }} kg</td></tr>
+      <tr><td>Colonies : </td><td>{% for col in ex.colonies %}{{ col.colonyID }}{% if not forloop.last %}, {% endif %}{% endfor %}</td></tr>
+    </table>
+    <input type="submit" value="Confirm deletion" class="btn btn-danger mt-2">
+    <a href="{% url 'beedb:exDetail' ex.id %}" class="btn btn-link btn-outline-warning mt-2" role="button">Cancel</a>
+  </form>
+</div>
+{% endblock %}

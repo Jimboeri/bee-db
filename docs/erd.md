@@ -17,6 +17,9 @@ erDiagram
     APIARY ||--o{ AUDIT : "apiary"
     APIARY ||--o{ DIARY : "apiary"
     APIARY ||--o{ PICTURE : "apiary"
+    APIARY ||--o{ EXTRACTION : "apiary"
+    EXTRACTION ||--o{ EXTRACTIONCOLONY : "extraction"
+    COLONY ||--o{ EXTRACTIONCOLONY : "colony"
     PROFILE }o--|| APIARY : "lastApiary"
     COLONY ||--o{ INSPECTION : "colony"
     COLONY ||--o{ TRANSFER : "colony"
@@ -39,3 +42,8 @@ Not shown, because they link to nothing:
 
 A picture must be linked to at least one of user, apiary, colony or
 inspection. Deleting an apiary, colony or inspection deletes its pictures.
+
+An `Extraction` is one honey harvest from an apiary, with an
+`ExtractionColony` row for each colony the honey came from. Either the
+honey was mixed (`Extraction.totalKg` set, each colony's `kg` empty) or
+each colony was weighed (`totalKg` empty, every colony's `kg` set).

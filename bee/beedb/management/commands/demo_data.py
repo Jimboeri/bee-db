@@ -46,6 +46,8 @@ from beedb.models import (
     Audit,
     Colony,
     Diary,
+    Extraction,
+    ExtractionColony,
     Feedback,
     Inspection,
     Picture,
@@ -576,6 +578,47 @@ class Command(BaseCommand):
             inspection=inspections[kahu],
         )
 
+        # --- Honey extractions (card 337) ---------------------------------
+        def extraction(ap, days, honeyType, totalKg=None, colonies=(), notes=""):
+            ex = Extraction.objects.create(
+                apiary=ap,
+                dt=timezone.localdate() - datetime.timedelta(days=days),
+                honeyType=honeyType,
+                totalKg=totalKg,
+                notes=notes,
+            )
+            for col, kg in colonies:
+                ExtractionColony.objects.create(extraction=ex, colony=col, kg=kg)
+            return ex
+
+        # This season: mixed honey from the home apiary, Kowhai and
+        # Pohutukawa weighed separately on the hill, and Kahu on its own.
+        homeEx = extraction(
+            home,
+            20,
+            "Clover",
+            totalKg=38,
+            colonies=[(kahu, None), (tui, None), (rata, None)],
+            notes="Spun 3 supers in the shed. Light, mild honey.",
+        )
+        hillEx = extraction(
+            hill,
+            6,
+            "Manuka",
+            colonies=[(kowhai, 14.5), (pohutukawa, 9)],
+            notes="Sent a sample for testing.",
+        )
+        extraction(home, 3, "Clover", colonies=[(kahu, 6.5)])
+        # Last season, for the reports.
+        extraction(
+            home,
+            300,
+            "Bush",
+            totalKg=55,
+            colonies=[(kahu, None), (tui, None), (miro, None)],
+        )
+        extraction(hill, 290, "Manuka", colonies=[(kowhai, 21), (pohutukawa, 12)])
+
         # --- Feedback ---------------------------------------------------
         fb = Feedback.objects.create(
             beek=beek,
@@ -604,6 +647,7 @@ class Command(BaseCommand):
             "inspections": {c.colonyID.lower(): i.pk for c, i in inspections.items()},
             "diaries": {"overdue": overdue.pk, "upcoming": upcoming.pk},
             "treatments": {"dueOut": dueOut.pk, "done": done.pk},
+            "extractions": {"home": homeEx.pk, "hill": hillEx.pk},
             "pictures": {"colony": colPic.pk, "inspection": insPic.pk},
             "feedback": fb.pk,
         }
