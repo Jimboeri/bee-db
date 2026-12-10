@@ -16,6 +16,15 @@ Colony report
 <div class="bd_bee_background">
   <h3>Colony report</h3>
   {{ col.colonyID }}
+  <div id="report_honey" class="w3-margin">
+    <h4>Honey extracted</h4>
+    {% if honey.extractions %}
+      {% if honey.weighed %}<p><strong>{{ honey.kg }} kg</strong> weighed from this colony in {{ honey.weighed }} extraction{{ honey.weighed|pluralize }}</p>{% endif %}
+      {% if honey.shared %}<p>Also part of {{ honey.shared|length }} mixed extraction{{ honey.shared|length|pluralize }}, where the honey from several colonies was weighed together. Those are listed below with their whole totals.</p>{% endif %}
+    {% else %}
+      <p class="text-muted">No honey extracted in this period.</p>
+    {% endif %}
+  </div>
   <div id="health_chart" class="w3-margin">
     <h4>Colony health</h4>
     {% if healthPoints|length > 1 %}
@@ -55,6 +64,17 @@ Colony report
             </div>
           </div>
         {% endif %}
+      {% elif event.type == "H" %}
+        <div class="w3-col l1 m2 s3"><a href="{% url 'beedb:exDetail' event.obj.id %}{{usrInfo.getParams}}" class="text-warning">Honey</a></div>
+        <div class="w3-col l5 m4 s4">
+          {% if event.obj.isMixed %}
+            Shared: {{ event.obj.kg }} kg from {{ event.obj.apiary.apiaryID }}, {{ event.obj.lines.all|length }} colon{{ event.obj.lines.all|length|pluralize:"y,ies" }}
+          {% else %}
+            {{ event.line.kg }} kg
+          {% endif %}
+          {% if event.obj.honeyType %}<br>{{ event.obj.honeyType }}{% endif %}
+          {% if event.obj.notes %}<br>Notes: {{ event.obj.notes }}{% endif %}
+        </div>
       {% elif event.type == "T" %}
         <div class="w3-col l1 m2 s3"><a href="{% url 'beedb:treatDetail' event.obj.id %}{{usrInfo.getParams}}" class="text-warning">Treatment</a></div>
         <div class="w3-col l5 m4 s4">

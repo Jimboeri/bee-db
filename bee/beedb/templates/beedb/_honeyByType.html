@@ -1,0 +1,14 @@
+{% comment %}
+Honey totals by type (card 337). byType: list of (type, kg) from
+honey.typeTotals. Only worth showing when there is more than one type.
+{% endcomment %}
+{% if byType|length > 1 %}
+  <table class="table table-sm w-auto honey-by-type">
+    <thead><tr><th>Honey type</th><th class="text-right">kg</th></tr></thead>
+    <tbody>
+      {% for label, kg in byType %}
+        <tr><td>{{ label }}</td><td class="text-right">{{ kg }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+{% endif %}

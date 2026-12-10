@@ -86,6 +86,6 @@ to help when you report a problem.
 6. [Varroa treatments](treatments.md): adding treatments, mite counts and recording their removal
 7. [Honey extraction](honey.md): recording the honey you extract from an apiary or a colony
 8. [Reminders](reminders.md): adding, completing and editing reminders, and reminder emails
-9. [Reports](reports.md): colony and apiary reports, purchases and sales
+9. [Reports](reports.md): colony, apiary and honey reports, purchases and sales
 10. [Other features](other.md): your profile, preferences, the weekly summary email, photos and connecting other systems
 11. [Asking for improvements](feedback.md): reporting a problem or asking for a feature

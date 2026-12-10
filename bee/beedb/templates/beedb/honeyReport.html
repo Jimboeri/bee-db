@@ -1,0 +1,99 @@
+{% extends "beedb/webbase.html" %}
+{% load static %}
+
+{% comment %}
+Honey report (card 337c): honey from every apiary over the last 5 seasons,
+by apiary and by honey type, with a bar chart of each season's total.
+The tables hold every number in the chart.
+{% endcomment %}
+
+{% block title %}
+Honey report
+{% endblock %}
+
+{% block javascript %}
+  {% if hasHoney %}
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" integrity="sha384-vsrfeLOOY6KuIYKDlmVH5UiBmgIdB1oEf7p01YgWHuqmOHfZr374+odEv96n9tNC" crossorigin="anonymous"></script>
+    <script src="{% static 'beedb/honeyChart.js' %}" defer></script>
+  {% endif %}
+{% endblock %}
+
+{% block web-body %}
+<div class="bd_bee_background">
+  <h3>Honey report</h3>
+  {% if not usrInfo.isOwner %}<p>Beekeeper: {{ usrInfo.procBeek.username }}</p>{% endif %}
+  <p class="text-muted">Honey extracted over the last {{ report.seasons|length }} seasons,
+    {{ report.seasons.0.label }} to {% with lastSeason=report.seasons|last %}{{ lastSeason.label }}{% endwith %}.
+    {% if report.latitude is None or report.latitude <= 0 %}A season runs from 1 July to 30 June.{% else %}A season is a calendar year.{% endif %}
+  </p>
+
+  {% if hasHoney %}
+    <div id="honey_chart" class="mb-4">
+      {{ chart|json_script:"honey-data" }}
+      <div class="health-chart-box">
+        <canvas id="honey_canvas" role="img" aria-label="Honey extracted each season, in kg; the numbers are in the table below"></canvas>
+      </div>
+    </div>
+
+    <h4>By apiary (kg)</h4>
+    <div class="table-responsive">
+      <table class="table table-sm" id="honey_by_apiary">
+        <thead>
+          <tr>
+            <th>Apiary</th>
+            {% for s in report.seasons %}<th class="text-right">{{ s.label }}</th>{% endfor %}
+            <th class="text-right">Total</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in report.apiaries %}
+            <tr>
+              <td><a class="text-warning" href="{% url 'beedb:apDetail' row.apiary.id %}{{usrInfo.getParams}}">{{ row.apiary.apiaryID }}</a>{% if row.apiary.isRetired %} <span class="badge badge-secondary">Retired</span>{% endif %}</td>
+              {% for cell in row.cells %}
+                <td class="text-right">{% if cell.kg %}<a class="text-warning" href="{% url 'beedb:honeyApSeason' row.apiary.id cell.season.year %}{{usrInfo.getParams}}">{{ cell.kg }}</a>{% else %}<span class="text-muted">-</span>{% endif %}</td>
+              {% endfor %}
+              <td class="text-right"><strong>{{ row.kg }}</strong></td>
+            </tr>
+          {% endfor %}
+        </tbody>
+        <tfoot>
+          <tr>
+            <th>Total</th>
+            {% for s in report.seasons %}<th class="text-right">{% if s.kg %}{{ s.kg }}{% else %}<span class="text-muted">-</span>{% endif %}</th>{% endfor %}
+            <th class="text-right">{{ report.kg }}</th>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+    <p class="small text-muted">Click a number to see that apiary's extractions for the season.</p>
+
+    <h4>By honey type (kg)</h4>
+    <div class="table-responsive">
+      <table class="table table-sm" id="honey_by_type">
+        <thead>
+          <tr>
+            <th>Honey type</th>
+            {% for s in report.seasons %}<th class="text-right">{{ s.label }}</th>{% endfor %}
+            <th class="text-right">Total</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in report.types %}
+            <tr>
+              <td>{{ row.label }}</td>
+              {% for cell in row.cells %}
+                <td class="text-right">{% if cell.kg %}{{ cell.kg }}{% else %}<span class="text-muted">-</span>{% endif %}</td>
+              {% endfor %}
+              <td class="text-right"><strong>{{ row.kg }}</strong></td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p>No honey extracted in the last {{ report.seasons|length }} seasons. Record an extraction from an apiary's <strong>Actions</strong> menu.</p>
+  {% endif %}
+
+  <a href="{% url 'beedb:reports' %}" class="btn btn-warning" role="button">Back to reports</a>
+</div>
+{% endblock %}

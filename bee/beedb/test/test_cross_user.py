@@ -50,6 +50,7 @@ ADMIN_READ_ROUTES = {
     "diaryDetail",
     "treatDetail",
     "exDetail",
+    "honeyApSeason",
     "colReport",
     "apReport",
 }
@@ -59,6 +60,7 @@ LIST_ROUTES = [
     "index",
     "colReportChoose",
     "apReportChoose",
+    "honeyReport",
     "purchSales",
     "fbIndex",
 ]
@@ -156,6 +158,7 @@ class CrossUserTests(TestCase):
             "treat_ref": cls.treatment.id,
             "fb_ref": cls.feedback.id,
             "ex_ref": cls.extraction.id,
+            "year": 2025,
             "duration": 2,
         }
 

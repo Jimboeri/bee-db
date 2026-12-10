@@ -56,6 +56,8 @@ from beedb.models import (
     TreatmentType,
 )
 
+from beedb.seasons import honeySeason
+
 DEMO_USERNAME = "demo@example.com"
 SESSION_SECONDS = 3600
 
@@ -618,6 +620,10 @@ class Command(BaseCommand):
             colonies=[(kahu, None), (tui, None), (miro, None)],
         )
         extraction(hill, 290, "Manuka", colonies=[(kowhai, 21), (pohutukawa, 12)])
+        # Earlier seasons, for the honey report's chart.
+        extraction(home, 660, "Bush", totalKg=41, colonies=[(kahu, None), (miro, None)])
+        extraction(hill, 650, "Manuka", colonies=[(kowhai, 16)])
+        extraction(home, 1030, "Clover", totalKg=28, colonies=[(kahu, None)])
 
         # --- Feedback ---------------------------------------------------
         fb = Feedback.objects.create(
@@ -648,6 +654,8 @@ class Command(BaseCommand):
             "diaries": {"overdue": overdue.pk, "upcoming": upcoming.pk},
             "treatments": {"dueOut": dueOut.pk, "done": done.pk},
             "extractions": {"home": homeEx.pk, "hill": hillEx.pk},
+            # Start year of the current honey season, for the honey report.
+            "season": honeySeason(home.latitude)["year"],
             "pictures": {"colony": colPic.pk, "inspection": insPic.pk},
             "feedback": fb.pk,
         }

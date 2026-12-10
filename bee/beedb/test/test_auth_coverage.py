@@ -112,6 +112,7 @@ class AuthCoverageTests(TestCase):
             "treat_ref": cls.treatment.id,
             "fb_ref": cls.feedback.id,
             "ex_ref": cls.extraction.id,
+            "year": 2025,
             "treatType_ref": cls.treatType.id,
             "duration": 2,
             "uidb64": "x",

@@ -69,3 +69,9 @@ Click an extraction's date on the apiary or colony page to open it.
   since died, moved or been sold stays on the list if it was part of the
   extraction.
 - **Delete** asks you to confirm, then deletes the extraction.
+
+## Honey in the reports
+
+The [apiary and colony reports](reports.md) show the honey extracted
+during the report's period, and the [honey report](reports.md#honey-report)
+adds up the last 5 seasons across all your apiaries.

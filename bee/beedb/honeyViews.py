@@ -1,11 +1,12 @@
 """Honey extraction pages (card 337): record from an apiary or a colony,
-view, change and delete."""
+view, change and delete, and the honey report."""
 
 from django.contrib.auth.decorators import login_required  # type: ignore
-from django.http import HttpResponseRedirect  # type: ignore
+from django.http import Http404, HttpResponseRedirect  # type: ignore
 from django.shortcuts import get_object_or_404, render  # type: ignore
 from django.urls import reverse  # type: ignore
 
+from . import honey
 from .forms import ExtractionForm
 from .models import Apiary, Colony, Extraction
 from .utils import usrCheck
@@ -126,3 +127,38 @@ def exDel(request, ex_ref):
         ex.delete()
         return HttpResponseRedirect(reverse("beedb:apDetail", args=[ap.id]))  # type: ignore
     return render(request, "beedb/exDelete.html", {"ex": ex})
+
+
+@login_required
+def honeyReport(request):
+    """Honey from all the beekeeper's apiaries over the last 5 seasons
+    (card 337c)."""
+    usrInfo = usrCheck(request)
+    report = honey.honeyReport(usrInfo["procBeek"])
+    chart = [{"label": s["label"], "kg": float(s["kg"])} for s in report["seasons"]]
+    context = {
+        "report": report,
+        "chart": chart,
+        "hasHoney": report["kg"] > 0,
+        "usrInfo": usrInfo,
+        "reportactive": "Y",
+    }
+    return render(request, "beedb/honeyReport.html", context)
+
+
+@login_required
+def honeyApSeason(request, ap_ref, year):
+    """One apiary's extractions in one season, from the honey report."""
+    usrInfo = usrCheck(request)
+    ap = get_object_or_404(Apiary, pk=ap_ref)
+    if ap.beek != usrInfo["procBeek"]:
+        return render(request, NOT_AUTHORISED)
+    if not 1900 <= year <= 2999:
+        raise Http404("No such season")
+    context = {
+        "ap": ap,
+        "season": honey.apiaryHoneySeason(ap, year),
+        "usrInfo": usrInfo,
+        "reportactive": "Y",
+    }
+    return render(request, "beedb/honeyApSeason.html", context)
