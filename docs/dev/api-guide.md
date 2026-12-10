@@ -1,7 +1,8 @@
 # API Guide
 
 Bee-db has a read-only API. Beekeepers can use it to read their own
-apiaries, colonies, inspections, reminders and treatments from other
+apiaries, colonies, inspections, reminders, treatments and honey
+extractions from other
 systems, such as Home Assistant, Node-RED or a spreadsheet. Nothing can be
 changed through the API.
 
@@ -35,6 +36,7 @@ own records gets HTTP 404, the same as one that doesn't exist. `POST`,
 * [Your summary](#your-summary)
 * [Your apiaries](#your-apiaries) and [one apiary](#one-apiary)
 * [Your colonies](#your-colonies) and [one colony](#one-colony)
+* [Honey extractions](#honey-extractions) and [the honey report](#honey-report)
 * [Treatment types](#treatment-types)
 
 ### Your summary
@@ -58,9 +60,20 @@ first apiary, counts, and links to the other addresses:
   "openReminderCount": 3,
   "apiariesUrl": "https://beedb.west.net.nz/beedb/api/apiaries/",
   "coloniesUrl": "https://beedb.west.net.nz/beedb/api/colonies/",
+  "honeyThisSeason": {
+    "season": "2026/27",
+    "seasonStart": "2026-07-01",
+    "seasonEnd": "2027-06-30",
+    "kg": 68.0
+  },
+  "extractionsUrl": "https://beedb.west.net.nz/beedb/api/extractions/",
+  "honeyUrl": "https://beedb.west.net.nz/beedb/api/honey/",
   "generated": "2026-12-10T08:12:01.188576+13:00"
 }
 ```
+
+`honeyThisSeason` adds up the honey from all your apiaries this season.
+Seasons follow your first apiary; see [Honey report](#honey-report).
 
 ### Your apiaries
 
@@ -89,6 +102,7 @@ Everything above, plus:
 | `pastColonies` | Dead, absconded, sold and combined colonies, short form |
 | `reminders` | Open reminders, soonest first (see [Reminders](#reminders)) |
 | `photos` | The apiary's own photos: `id`, `title`, `uploaded`, `imageUrl`, `thumbnailUrl` |
+| `honeyThisSeason` | `season`, `seasonStartYear`, `seasonStart`, `seasonEnd`, `kg`, `extractionCount` and the season's `extractions` (see [Honey extractions](#honey-extractions)), using the apiary's own season |
 
 ### Your colonies
 
@@ -123,6 +137,7 @@ The short form, plus:
 | `reminders` | Open reminders, soonest first |
 | `treatmentsInPlace` | Treatments not yet removed (see below) |
 | `photos` | The colony's own photos (not its inspections') |
+| `honeyThisSeason` | `season`, `seasonStartYear`, `seasonStart`, `seasonEnd`; `weighedKg` and `weighedExtractionCount` for honey weighed from this colony alone; `sharedExtractionCount` for extractions where its honey was mixed with other colonies'; and every `extractions` it was part of |
 
 An inspection has `id`, `date`, `notes`, `healthScore`, `broodFrames`,
 `queenSeen`, `url`, and for each of `numbers`, `weight`, `eggs`, `varroa`,
@@ -140,6 +155,85 @@ A reminder has `id`, `subject`, `details`, `due`, `overdue`, `completed`,
 `created`, `emailed` (when the reminder email went, if it has), `apiaryId`,
 `colonyId` and `colonyName` (empty for an apiary's own reminder), and
 `url`.
+
+### Honey extractions
+
+`GET extractions/` lists your honey extractions, newest first. Filters,
+which can be combined:
+
+- `?apiary=<id>`: from one apiary
+- `?colony=<id>`: that included one colony
+- `?season=<year>`: in the season starting that year, for example
+  `?season=2026` for 2026/27 (split the same way as the
+  [honey report](#honey-report))
+
+A filter that isn't a whole number gives HTTP 400.
+
+`GET extractions/<id>/` gives one extraction.
+
+```json
+{
+  "id": 12,
+  "date": "2026-11-20",
+  "season": "2026/27",
+  "apiaryId": 3,
+  "apiaryName": "Home Orchard",
+  "honeyType": "Clover",
+  "kg": 38.0,
+  "mixed": true,
+  "totalKg": 38.0,
+  "colonies": [
+    {"colonyId": 7, "colonyName": "Kahu", "kg": null, "url": "...", "apiUrl": "..."},
+    {"colonyId": 9, "colonyName": "Rata", "kg": null, "url": "...", "apiUrl": "..."}
+  ],
+  "notes": "Spun 3 supers in the shed.",
+  "url": "https://beedb.west.net.nz/beedb/extraction/12/",
+  "apiUrl": "https://beedb.west.net.nz/beedb/api/extractions/12/"
+}
+```
+
+An extraction is one of two kinds:
+
+- **Mixed** (`mixed` is true): the colonies' honey was weighed together.
+  `totalKg` is the weight and each colony's `kg` is null.
+- **Weighed per colony** (`mixed` is false): `totalKg` is null and every
+  colony has its own `kg`.
+
+`kg` is always the extraction's total, whichever kind it is. `date` is a
+date without a time. `season` is the apiary's own honey season.
+
+### Honey report
+
+`GET honey/` gives the honey report: honey from all your apiaries over the
+last 5 seasons, oldest first. `?seasons=<n>` asks for 1 to 20 seasons
+instead; anything else gives HTTP 400.
+
+```json
+{
+  "seasons": [
+    {"season": "2025/26", "seasonStartYear": 2025, "seasonStart": "2025-07-01",
+     "seasonEnd": "2026-06-30", "kg": 88.0},
+    {"season": "2026/27", "seasonStartYear": 2026, "seasonStart": "2026-07-01",
+     "seasonEnd": "2027-06-30", "kg": 68.0}
+  ],
+  "kg": 156.0,
+  "apiaries": [
+    {"apiaryId": 3, "apiaryName": "Home Orchard",
+     "kgBySeason": {"2025/26": 55.0, "2026/27": 44.5}, "kg": 99.5, "apiUrl": "..."}
+  ],
+  "honeyTypes": [
+    {"honeyType": "Clover", "kgBySeason": {"2025/26": 0.0, "2026/27": 44.5}, "kg": 44.5}
+  ],
+  "url": "https://beedb.west.net.nz/beedb/honeyReport/"
+}
+```
+
+Seasons run from 1 July to 30 June when your first apiary is in the
+southern hemisphere (labelled like `2026/27`), and are calendar years in
+the northern hemisphere. Every apiary is split by that same date.
+`apiaries` lists only apiaries with honey in the period, including retired
+ones. Honey types are matched ignoring case and spaces; an extraction with
+no type is under `Not given`.
 
 ### Treatment types
 

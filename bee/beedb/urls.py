@@ -166,6 +166,13 @@ urlpatterns = [
         name="api-apiary-detail",
     ),
     path("api/colonies/", apiViews.apiColonyList, name="api-colony-list"),
+    path("api/extractions/", apiViews.apiExtractionList, name="api-extraction-list"),
+    path(
+        "api/extractions/<int:ex_ref>/",
+        apiViews.apiExtractionDetail,
+        name="api-extraction-detail",
+    ),
+    path("api/honey/", apiViews.apiHoney, name="api-honey"),
     path(
         "api/colonies/<int:col_ref>/",
         apiViews.apiColonyDetail,

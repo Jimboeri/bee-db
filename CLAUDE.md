@@ -97,7 +97,7 @@ Key cross-cutting tables:
 - `profile.py` — user profile + inspection/comms prefs.
 - `honeyViews.py` — honey extraction pages (record from an apiary or a colony, view, change, delete) and the 5-season honey report; `honey.py` works out the totals (this season, a report period, the honey report) using `seasons.honeySeason()` (1 July start in the south, calendar year in the north). The honey report splits every apiary by the beekeeper's first apiary's season (`seasons.homeLatitude`).
 - `adminViews.py` — `/beedb/adminIndex/` admin pages.
-- `apiViews.py` + `serializers.py` — DRF endpoints under `/beedb/api/`: `treatmentType` lookups for the treatment forms, and the read-only beekeeper API (`me/`, `apiaries/`, `colonies/`; token or session auth, own data only). Keys are made on the profile's API access page (`profile.apiAccess`). Reference: `docs/dev/api-guide.md`.
+- `apiViews.py` + `serializers.py` — DRF endpoints under `/beedb/api/`: `treatmentType` lookups for the treatment forms, and the read-only beekeeper API (`me/`, `apiaries/`, `colonies/`, `extractions/`, `honey/`; token or session auth, own data only). Keys are made on the profile's API access page (`profile.apiAccess`). Reference: `docs/dev/api-guide.md`.
 - `forms.py` — all ModelForm definitions.
 - `management/commands/demo_data.py` — builds the demo beekeeper `demo@example.com` used only for documentation screenshots (see `docs/dev/screenshots.md`). User-guide screenshots must come from it, never from real users' data.
 - `context_processors.global_settings` injects globals (e.g. `MATOMO_SITE_ID`) into every template.
