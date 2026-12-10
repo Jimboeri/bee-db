@@ -4,7 +4,7 @@ from django.urls import reverse
 from django.utils import timezone
 from rest_framework import serializers
 
-from . import seasons
+from . import honey, seasons
 from .models import APIARY_STATUS_CHOICES, STATUS_CHOICES, Colony, TreatmentType
 
 
@@ -136,6 +136,111 @@ def inspectionData(request, ins):
     }
 
 
+def _kg(value):
+    """kg as a number (one decimal place), or None."""
+    return float(value) if value is not None else None
+
+
+def _date(d):
+    return d.isoformat() if d else None
+
+
+def _seasonFields(season):
+    return {
+        "season": season["label"],
+        "seasonStartYear": season["year"],
+        "seasonStart": _date(season["start"]),
+        "seasonEnd": _date(season["last"]),
+    }
+
+
+def extractionData(request, ex):
+    """A honey extraction (card 337). Either mixed (totalKg set, each
+    colony's kg null) or weighed per colony (totalKg null, each kg set)."""
+    season = seasons.honeySeason(ex.apiary.latitude, ex.dt)
+    return {
+        "id": ex.id,
+        "date": _date(ex.dt),
+        "season": season["label"],
+        "apiaryId": ex.apiary_id,
+        "apiaryName": ex.apiary.apiaryID,
+        "honeyType": ex.honeyType,
+        "kg": _kg(ex.kg()),
+        "mixed": ex.isMixed(),
+        "totalKg": _kg(ex.totalKg),
+        "colonies": [
+            {
+                "colonyId": line.colony_id,
+                "colonyName": line.colony.colonyID,
+                "kg": _kg(line.kg),
+                "url": _link(request, "colDetail", line.colony_id),
+                "apiUrl": _link(request, "api-colony-detail", line.colony_id),
+            }
+            for line in ex.lines.all()  # type: ignore
+        ],
+        "notes": ex.notes,
+        "url": _link(request, "exDetail", ex.id),
+        "apiUrl": _link(request, "api-extraction-detail", ex.id),
+    }
+
+
+def apiaryHoneyData(request, ap):
+    """Honey extracted from an apiary this season."""
+    info = honey.apiarySeason(ap)
+    return {
+        **_seasonFields(info),
+        "kg": _kg(info["kg"]),
+        "extractionCount": len(info["extractions"]),
+        "extractions": [extractionData(request, ex) for ex in info["extractions"]],
+    }
+
+
+def colonyHoneyData(request, col):
+    """Honey extracted this season that included a colony."""
+    info = honey.colonySeason(col)
+    return {
+        **_seasonFields(info),
+        "weighedKg": _kg(info["kg"]),
+        "weighedExtractionCount": info["weighed"],
+        "sharedExtractionCount": len(info["shared"]),
+        "extractions": [extractionData(request, ex) for ex in info["extractions"]],
+    }
+
+
+def honeyReportData(request, report):
+    """honey.honeyReport as JSON: kg per season, by apiary and by type."""
+    labels = [s["label"] for s in report["seasons"]]
+
+    def bySeason(cells):
+        return {label: _kg(c["kg"]) for label, c in zip(labels, cells)}
+
+    return {
+        "seasons": [
+            {**_seasonFields(s), "kg": _kg(s["kg"])} for s in report["seasons"]
+        ],
+        "kg": _kg(report["kg"]),
+        "apiaries": [
+            {
+                "apiaryId": row["apiary"].id,
+                "apiaryName": row["apiary"].apiaryID,
+                "kgBySeason": bySeason(row["cells"]),
+                "kg": _kg(row["kg"]),
+                "apiUrl": _link(request, "api-apiary-detail", row["apiary"].id),
+            }
+            for row in report["apiaries"]
+        ],
+        "honeyTypes": [
+            {
+                "honeyType": row["label"],
+                "kgBySeason": bySeason(row["cells"]),
+                "kg": _kg(row["kg"]),
+            }
+            for row in report["types"]
+        ],
+        "url": _link(request, "honeyReport"),
+    }
+
+
 def colonyData(request, col, cycleDays, detail=False):
     """A colony; detail=True adds history, reminders, treatments and photos."""
     now = timezone.now()
@@ -195,6 +300,7 @@ def colonyData(request, col, cycleDays, detail=False):
                     pictureData(request, p)
                     for p in col.picture_set.filter(inspection__isnull=True)
                 ],
+                "honeyThisSeason": colonyHoneyData(request, col),
             }
         )
     return data
@@ -239,6 +345,7 @@ def apiaryData(request, ap, cycleDays, detail=False):
                     pictureData(request, p)
                     for p in ap.picture_set.filter(colony__isnull=True)
                 ],
+                "honeyThisSeason": apiaryHoneyData(request, ap),
             }
         )
     return data

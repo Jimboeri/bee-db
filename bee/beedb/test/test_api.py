@@ -5,6 +5,7 @@ API for a beekeeper's own apiaries and colonies, with its API keys.
 """
 
 import datetime
+from decimal import Decimal
 import io
 import shutil
 import tempfile
@@ -18,6 +19,7 @@ from PIL import Image  # type: ignore
 from rest_framework.authtoken.models import Token  # type: ignore
 
 from beedb import models
+from beedb.seasons import honeySeason
 
 TEMP_MEDIA = tempfile.mkdtemp()
 
@@ -280,6 +282,135 @@ class ApiContentTests(BeekeeperApiBase):
     def test_colony_list_status_all(self):
         cols = self._get("api-colony-list", query="?status=all").json()
         self.assertEqual(sorted(c["name"] for c in cols), ["ApiGone", "ApiKahu"])
+
+
+class ApiHoneyTests(BeekeeperApiBase):
+    """Card 782: honey extractions in the API."""
+
+    def setUp(self):
+        self.season = honeySeason(self.apiary.latitude)
+        self.mixed = models.Extraction.objects.create(
+            apiary=self.apiary,
+            dt=self.season["start"],
+            honeyType="Clover",
+            totalKg=Decimal("40"),
+            notes="Spun 3 supers",
+        )
+        models.ExtractionColony.objects.create(
+            extraction=self.mixed, colony=self.colony
+        )
+        models.ExtractionColony.objects.create(extraction=self.mixed, colony=self.dead)
+        self.weighed = models.Extraction.objects.create(
+            apiary=self.apiary, dt=self.season["start"] + datetime.timedelta(days=3)
+        )
+        models.ExtractionColony.objects.create(
+            extraction=self.weighed, colony=self.colony, kg=Decimal("6.5")
+        )
+        self.old = models.Extraction.objects.create(
+            apiary=self.apiary,
+            dt=self.season["start"] - datetime.timedelta(days=1),
+            totalKg=Decimal("10"),
+        )
+        models.ExtractionColony.objects.create(extraction=self.old, colony=self.colony)
+        self.otherEx = models.Extraction.objects.create(apiary=self.otherAp, totalKg=5)
+
+    def test_list_newest_first_own_only(self):
+        ids = [e["id"] for e in self._get("api-extraction-list").json()]
+        self.assertEqual(ids, [self.weighed.id, self.mixed.id, self.old.id])
+
+    def test_extraction_fields(self):
+        data = self._get("api-extraction-detail", self.mixed.id).json()
+        self.assertEqual(data["date"], self.season["start"].isoformat())
+        self.assertEqual(data["season"], self.season["label"])
+        self.assertEqual(data["apiaryName"], "ApiHome")
+        self.assertEqual(data["honeyType"], "Clover")
+        self.assertEqual(data["kg"], 40.0)
+        self.assertTrue(data["mixed"])
+        self.assertEqual(data["totalKg"], 40.0)
+        self.assertEqual(
+            [(c["colonyName"], c["kg"]) for c in data["colonies"]],
+            [("ApiGone", None), ("ApiKahu", None)],
+        )
+        self.assertEqual(
+            data["url"], f"http://testserver/beedb/extraction/{self.mixed.id}/"
+        )
+        weighed = self._get("api-extraction-detail", self.weighed.id).json()
+        self.assertFalse(weighed["mixed"])
+        self.assertIsNone(weighed["totalKg"])
+        self.assertEqual(weighed["kg"], 6.5)
+        self.assertEqual(weighed["colonies"][0]["kg"], 6.5)
+
+    def test_filters(self):
+        def ids(query):
+            return [
+                e["id"] for e in self._get("api-extraction-list", query=query).json()
+            ]
+
+        self.assertEqual(
+            ids(f"?season={self.season['year']}"), [self.weighed.id, self.mixed.id]
+        )
+        self.assertEqual(ids(f"?season={self.season['year'] - 1}"), [self.old.id])
+        self.assertEqual(ids(f"?colony={self.dead.id}"), [self.mixed.id])
+        self.assertEqual(ids(f"?apiary={self.retired.id}"), [])
+        self.assertEqual(ids(f"?apiary={self.otherAp.id}"), [])
+        for query in ("?season=abc", "?apiary=x", "?season=12"):
+            with self.subTest(query):
+                resp = self._get("api-extraction-list", query=query)
+                self.assertEqual(resp.status_code, 400)
+
+    def test_other_beekeepers_extraction_is_404(self):
+        resp = self._get("api-extraction-detail", self.otherEx.id)
+        self.assertEqual(resp.status_code, 404)
+
+    def test_honey_this_season_on_summary_apiary_and_colony(self):
+        summary = self._get("api-summary").json()
+        self.assertEqual(summary["honeyThisSeason"]["season"], self.season["label"])
+        self.assertEqual(summary["honeyThisSeason"]["kg"], 46.5)
+        self.assertTrue(summary["extractionsUrl"].endswith("/beedb/api/extractions/"))
+
+        ap = self._get("api-apiary-detail", self.apiary.id).json()["honeyThisSeason"]
+        self.assertEqual(ap["kg"], 46.5)
+        self.assertEqual(ap["extractionCount"], 2)
+        self.assertEqual(ap["seasonStart"], self.season["start"].isoformat())
+        self.assertEqual(ap["seasonEnd"], self.season["last"].isoformat())
+
+        col = self._get("api-colony-detail", self.colony.id).json()["honeyThisSeason"]
+        self.assertEqual(col["weighedKg"], 6.5)
+        self.assertEqual(col["weighedExtractionCount"], 1)
+        self.assertEqual(col["sharedExtractionCount"], 1)
+        self.assertEqual(len(col["extractions"]), 2)
+        self.assertNotIn("honeyThisSeason", self._get("api-colony-list").json()[0])
+
+    def test_honey_report(self):
+        data = self._get("api-honey").json()
+        self.assertEqual(len(data["seasons"]), 5)
+        self.assertEqual(data["seasons"][-1]["season"], self.season["label"])
+        self.assertEqual(data["seasons"][-1]["kg"], 46.5)
+        self.assertEqual(data["seasons"][-2]["kg"], 10.0)
+        self.assertEqual(data["kg"], 56.5)
+        (row,) = data["apiaries"]
+        self.assertEqual(row["apiaryName"], "ApiHome")
+        self.assertEqual(row["kgBySeason"][self.season["label"]], 46.5)
+        types = {t["honeyType"]: t["kg"] for t in data["honeyTypes"]}
+        self.assertEqual(types, {"Clover": 40.0, "Not given": 16.5})
+
+    def test_honey_report_seasons_parameter(self):
+        data = self._get("api-honey", query="?seasons=2").json()
+        self.assertEqual(len(data["seasons"]), 2)
+        for query in ("?seasons=0", "?seasons=21", "?seasons=x"):
+            with self.subTest(query):
+                self.assertEqual(self._get("api-honey", query=query).status_code, 400)
+
+    def test_read_only(self):
+        headers = {"HTTP_AUTHORIZATION": f"Token {self.token.key}"}
+        for url in (
+            reverse("beedb:api-extraction-list"),
+            reverse("beedb:api-extraction-detail", args=[self.mixed.id]),
+            reverse("beedb:api-honey"),
+        ):
+            with self.subTest(url):
+                self.assertEqual(self.client.post(url, {}, **headers).status_code, 405)
+                self.assertEqual(self.client.delete(url, **headers).status_code, 405)
 
 
 class ApiAccessPageTests(TestCase):

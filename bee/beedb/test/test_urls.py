@@ -133,6 +133,13 @@ ROUTES = {
     "api-apiary-list": ([], "/beedb/api/apiaries/", apiViews.apiApiaryList),
     "api-apiary-detail": ([1], "/beedb/api/apiaries/1/", apiViews.apiApiaryDetail),
     "api-colony-list": ([], "/beedb/api/colonies/", apiViews.apiColonyList),
+    "api-extraction-list": ([], "/beedb/api/extractions/", apiViews.apiExtractionList),
+    "api-extraction-detail": (
+        [8],
+        "/beedb/api/extractions/8/",
+        apiViews.apiExtractionDetail,
+    ),
+    "api-honey": ([], "/beedb/api/honey/", apiViews.apiHoney),
     "api-colony-detail": ([2], "/beedb/api/colonies/2/", apiViews.apiColonyDetail),
     "api-treatementType-list": (
         [],

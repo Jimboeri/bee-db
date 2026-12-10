@@ -146,8 +146,9 @@ check. Press **Confirm deletion** to delete it for good, or **Cancel**.
 ## Connecting other systems
 
 Other systems, such as Home Assistant, Node-RED or a spreadsheet, can read
-your apiaries, colonies, inspections, treatments and reminders from
-bee-db, for example to show which colonies are due for an inspection. They
+your apiaries, colonies, inspections, treatments, reminders and honey
+extractions from bee-db, for example to show which colonies are due for an
+inspection or how much honey you have taken this season. They
 can only read; they can't change anything.
 
 They need an API key. Click your name at the top right of any page, choose

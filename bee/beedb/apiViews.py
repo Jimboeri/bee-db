@@ -12,13 +12,15 @@ from rest_framework.decorators import (
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 
-from . import seasons
-from .models import Apiary, Colony, Diary, TreatmentType
+from . import honey, seasons
+from .models import Apiary, Colony, Diary, Extraction, TreatmentType
 from .serializers import (
     TreatmentTypeDetail,
     TreatmentTypeView,
     apiaryData,
     colonyData,
+    extractionData,
+    honeyReportData,
 )
 
 
@@ -114,6 +116,7 @@ def apiSummary(request):
     first = _ownApiaries(user).first()
     season = seasons.seasonCheck(first.latitude if first else -1, timezone.now())
     colonies = _ownColonies(user).filter(status="C")
+    thisSeason = honey.honeyReport(user, count=1)["seasons"][0]
     return Response(
         {
             "username": user.username,
@@ -130,6 +133,17 @@ def apiSummary(request):
             ).count(),
             "apiariesUrl": request.build_absolute_uri(reverse("beedb:api-apiary-list")),
             "coloniesUrl": request.build_absolute_uri(reverse("beedb:api-colony-list")),
+            # Honey from all apiaries this season (card 782).
+            "honeyThisSeason": {
+                "season": thisSeason["label"],
+                "seasonStart": thisSeason["start"].isoformat(),
+                "seasonEnd": thisSeason["last"].isoformat(),
+                "kg": float(thisSeason["kg"]),
+            },
+            "extractionsUrl": request.build_absolute_uri(
+                reverse("beedb:api-extraction-list")
+            ),
+            "honeyUrl": request.build_absolute_uri(reverse("beedb:api-honey")),
             "generated": timezone.now().isoformat(),
         }
     )
@@ -177,3 +191,80 @@ def apiColonyDetail(request, col_ref):
     col = get_object_or_404(_ownColonies(request.user), pk=col_ref)
     cycle = seasons.currentInspectionCycle(request.user)
     return Response(colonyData(request, col, cycle, detail=True))
+
+
+# --- Honey extraction (card 782) ----------------------------------------
+
+
+def _ownExtractions(user):
+    return (
+        Extraction.objects.filter(apiary__beek=user)
+        .select_related("apiary")
+        .prefetch_related("lines__colony")
+    )
+
+
+def _intParam(request, name):
+    """An optional whole-number query parameter. Raises ValueError if it
+    is there but isn't a whole number."""
+    value = request.GET.get(name)
+    return None if value in (None, "") else int(value)
+
+
+@api_view(["GET"])
+@authentication_classes(_API_AUTH)
+@permission_classes([IsAuthenticated])
+def apiExtractionList(request):
+    """Honey extractions, newest first. Filters: ?apiary=<id>,
+    ?colony=<id>, ?season=<year the season starts>."""
+    try:
+        apiaryId = _intParam(request, "apiary")
+        colonyId = _intParam(request, "colony")
+        seasonYear = _intParam(request, "season")
+        if seasonYear is not None and not 1900 <= seasonYear <= 2999:
+            raise ValueError
+    except ValueError:
+        return Response(
+            {"detail": "apiary, colony and season must be whole numbers."},
+            status=status.HTTP_400_BAD_REQUEST,
+        )
+    exs = _ownExtractions(request.user)
+    if apiaryId is not None:
+        exs = exs.filter(apiary_id=apiaryId)
+    if colonyId is not None:
+        exs = exs.filter(lines__colony_id=colonyId)
+    if seasonYear is not None:
+        # Split the same way as the honey report: the first apiary's season.
+        season = seasons.honeySeasonFor(seasons.homeLatitude(request.user), seasonYear)
+        exs = exs.filter(dt__gte=season["start"], dt__lt=season["end"])
+    return Response([extractionData(request, ex) for ex in exs])
+
+
+@api_view(["GET"])
+@authentication_classes(_API_AUTH)
+@permission_classes([IsAuthenticated])
+def apiExtractionDetail(request, ex_ref):
+    """One honey extraction."""
+    ex = get_object_or_404(_ownExtractions(request.user), pk=ex_ref)
+    return Response(extractionData(request, ex))
+
+
+@api_view(["GET"])
+@authentication_classes(_API_AUTH)
+@permission_classes([IsAuthenticated])
+def apiHoney(request):
+    """The honey report: kg per season by apiary and by honey type, for the
+    last ?seasons=N seasons (default 5, at most 20)."""
+    try:
+        count = _intParam(request, "seasons")
+        count = 5 if count is None else count
+        if not 1 <= count <= 20:
+            raise ValueError
+    except ValueError:
+        return Response(
+            {"detail": "seasons must be a whole number from 1 to 20."},
+            status=status.HTTP_400_BAD_REQUEST,
+        )
+    return Response(
+        honeyReportData(request, honey.honeyReport(request.user, count=count))
+    )
