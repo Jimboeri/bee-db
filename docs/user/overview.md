@@ -39,8 +39,9 @@ inspections as you do them.
 
 ## Finding your way around
 
-Every page has the same header. Click your name (top right) to see your
-profile and preferences, or **Logout** to sign out.
+Every page has the same header. The round badge with your initials, at
+the right of the menu bar, is your account menu: your profile and
+preferences, and **Sign out**.
 
 ![The page header and menu](../img/intro/header.png)
 

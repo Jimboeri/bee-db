@@ -11,7 +11,7 @@ Profile
       <div class="col-md-3 mb-3">
         <nav class="nav nav-pills flex-column">
           <a class="nav-link{% if page == 'profileDetail' or page == 'profileMod' %} active{% endif %}" href="{% url 'beedb:profileDetail' %}">Personal details</a>
-          <a class="nav-link{% if page == 'change_password' %} active{% endif %}" href="{% url 'beedb:change_password' %}">Reset password</a>
+          <a class="nav-link{% if page == 'change_password' %} active{% endif %}" href="{% url 'beedb:change_password' %}">Change password</a>
           <a class="nav-link{% if page == 'inspectPrefDetail' %} active{% endif %}" href="{% url 'beedb:inspectPrefDetail' %}">Inspection preferences</a>
           <a class="nav-link{% if page == 'commsPrefDetail' %} active{% endif %}" href="{% url 'beedb:commsPrefDetail' %}">Communication preferences</a>
           <a class="nav-link{% if page == 'apiAccess' %} active{% endif %}" href="{% url 'beedb:apiAccess' %}">API access</a>
