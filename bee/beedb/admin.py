@@ -33,3 +33,10 @@ admin.site.register(models.SizeChoice)
 admin.site.register(models.Picture)
 admin.site.register(models.Extraction)
 admin.site.register(models.ExtractionColony)
+
+
+@admin.register(models.Queen)
+class QueenAdmin(admin.ModelAdmin):
+    list_display = ("ref", "year", "beek", "colony", "status")
+    list_filter = ("status",)
+    search_fields = ("ref", "beek__username")

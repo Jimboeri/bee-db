@@ -298,13 +298,6 @@ class Inspection(models.Model):
         (5, "No stores"),
     ]
 
-    QUEEN_CHOICES = [
-        (0, "Not recorded"),
-        (1, "This season queen"),
-        (2, "Last season queen"),
-        (3, "2 years or older queen"),
-    ]
-
     colony = models.ForeignKey(Colony, on_delete=models.CASCADE)
     dt = models.DateTimeField(
         null=True,
@@ -451,7 +444,6 @@ class Inspection(models.Model):
 
 class Transfer(models.Model):
     colony = models.ForeignKey(Colony, on_delete=models.SET_NULL, null=True, blank=True)
-    # queen = .....
     dt = models.DateTimeField(null=True, blank=True, default=timezone.now)
     outgoing = models.BooleanField(
         default=True, help_text="True if colony going to another beekeeper"
@@ -480,6 +472,110 @@ class Transfer(models.Model):
         return f"Colony: {self.colony.colonyID}"  # type: ignore
 
 
+# International queen marking colours, by the last digit of the year she
+# emerged: 1/6 white, 2/7 yellow, 3/8 red, 4/9 green, 5/0 blue.
+MARK_COLOURS = ["blue", "white", "yellow", "red", "green"]
+
+
+def markColourForYear(year):
+    """The marking colour for a queen that emerged in this year."""
+    return MARK_COLOURS[year % 5]
+
+
+class Queen(models.Model):
+    """A queen bee (card 18). She belongs to the beekeeper rather than a
+    colony: she can be caged, banked, sold or dead. colony is the colony
+    she heads now; her history is in Audit rows with queen set."""
+
+    MARK_CHOICES = [
+        ("", "Not marked"),
+        ("white", "White (years ending 1 or 6)"),
+        ("yellow", "Yellow (years ending 2 or 7)"),
+        ("red", "Red (years ending 3 or 8)"),
+        ("green", "Green (years ending 4 or 9)"),
+        ("blue", "Blue (years ending 5 or 0)"),
+        ("other", "Other colour"),
+    ]
+
+    SOURCE_CHOICES = [
+        ("U", "Unknown"),
+        ("O", "Own rearing"),
+        ("B", "Bought"),
+        ("W", "Swarm"),
+        ("S", "Supersedure"),
+        ("E", "Emergency"),
+    ]
+
+    # Laying, virgin and caged/banked queens are current; the rest are past.
+    CURRENT_STATUSES = ("L", "V", "C")
+    STATUS_CHOICES = [
+        ("L", "Laying"),
+        ("V", "Virgin / not yet mated"),
+        ("C", "Caged or banked"),
+        ("S", "Superseded"),
+        ("R", "Replaced"),
+        ("D", "Dead"),
+        ("M", "Missing"),
+        ("X", "Sold or given away"),
+    ]
+
+    beek = models.ForeignKey(User, on_delete=models.CASCADE)
+    colony = models.ForeignKey(
+        Colony,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        help_text="The colony she heads now",
+    )
+    ref = models.CharField("Name or tag", max_length=50)
+    year = models.PositiveSmallIntegerField(
+        "Year she emerged",
+        validators=[MinValueValidator(1990), MaxValueValidator(2100)],
+    )
+    emergedDt = models.DateField("Date she emerged", null=True, blank=True)
+    markColour = models.CharField(
+        "Marking colour", max_length=6, choices=MARK_CHOICES, blank=True, default=""
+    )
+    clipped = models.BooleanField("Wing clipped", default=False)
+    source = models.CharField(max_length=1, choices=SOURCE_CHOICES, default="U")
+    supplier = models.CharField(max_length=100, blank=True, default="")
+    line = models.CharField("Line or breed", max_length=100, blank=True, default="")
+    mother = models.ForeignKey(
+        "self",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="daughters",
+    )
+    introducedDt = models.DateTimeField(
+        "Introduced to her colony", null=True, blank=True
+    )
+    status = models.CharField(max_length=1, choices=STATUS_CHOICES, default="L")
+    statusDt = models.DateTimeField(default=timezone.now)
+    notes = models.TextField(blank=True, default="")
+
+    class Meta:
+        ordering = ["-year", "ref"]
+
+    def __str__(self):
+        return f"{self.ref} ({self.year})"
+
+    def isCurrent(self):
+        return self.status in self.CURRENT_STATUSES
+
+    def suggestedColour(self):
+        return markColourForYear(self.year)
+
+    def ageYears(self, today=None):
+        """Whole years old: from emergedDt when known, else from the year
+        (a queen counts as 0 in the year she emerged)."""
+        today = today or timezone.localdate()
+        if self.emergedDt:
+            e = self.emergedDt
+            return today.year - e.year - ((today.month, today.day) < (e.month, e.day))
+        return max(today.year - self.year, 0)
+
+
 class Audit(models.Model):
     """
     Table to store transactions
@@ -494,6 +590,10 @@ class Audit(models.Model):
     8 - Colony dead
     9 - Apiary retired
     10 - Apiary reinstated
+    11 - Queen introduced to a colony (queen and colony set)
+    12 - Queen removed or replaced
+    13 - Queen died or went missing
+    14 - Queen status changed
     """
 
     dt = models.DateTimeField(null=True, blank=True, default=timezone.now)
@@ -510,6 +610,7 @@ class Audit(models.Model):
     transfer = models.ForeignKey(
         Transfer, on_delete=models.SET_NULL, null=True, blank=True
     )
+    queen = models.ForeignKey(Queen, on_delete=models.SET_NULL, null=True, blank=True)
 
     def __str__(self):
         return f"Date: {self.dt}, beek: {self.beek.username}, Col: {self.colony.colonyID}, Tr code: {self.transaction_cd} "  # type: ignore
