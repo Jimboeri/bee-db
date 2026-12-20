@@ -4,7 +4,6 @@ from django.contrib.auth.models import Permission
 from django.contrib.contenttypes.management import create_contenttypes
 from django.contrib.contenttypes.models import ContentType
 from django.core.management import call_command
-from django.db import connections
 from django.test.runner import DiscoverRunner
 
 
@@ -16,8 +15,12 @@ class FixtureOnceRunner(DiscoverRunner):
 
     def setup_databases(self, **kwargs):
         db_cfg = super().setup_databases(**kwargs)
+        # Only the test databases Django just made. A run of SimpleTestCase
+        # tests alone makes none, and the connections still point at the
+        # real database: never clear or load anything there.
+        aliases = [conn.alias for conn, *_ in db_cfg]
         # Load into each test DB (important if you use multiple DBs or parallel tests)
-        for alias in connections:
+        for alias in aliases:
             # The fixture carries its own content types and permissions, with
             # fixed ids. Models added since it was made get content types from
             # migrate first and take some of those ids, so clear them, load
