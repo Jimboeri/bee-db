@@ -1,0 +1,32 @@
+{% extends "beedb/profile/profileBase.html" %}
+
+{% block title %}
+Queen preferences
+{% endblock %}
+
+{% block profile-body %}
+<div id="profile" style="max-width: 36rem;">
+  <h3>Queen preferences</h3>
+  <p>
+    Queen tracking lets you record each queen: her age, marking colour,
+    where she came from and the colonies she has headed. It is off unless
+    you turn it on. If you turn it off later, your queen records are kept
+    and come back when you turn it on again.
+  </p>
+  <form action="{% url 'beedb:queenPrefDetail' %}" method="POST">
+    {% csrf_token %}
+    {{ form.non_field_errors }}
+    <div class="form-check mb-3">
+      {{ form.trackQueens }}
+      <label class="form-check-label" for="{{ form.trackQueens.id_for_label }}">{{ form.trackQueens.label }}</label>
+      {{ form.trackQueens.errors }}
+    </div>
+    <div class="form-group">
+      {{ form.queenReplaceYears.label_tag }}
+      {{ form.queenReplaceYears }} {{ form.queenReplaceYears.errors }}
+      <small class="form-text text-muted">{{ form.queenReplaceYears.help_text }}</small>
+    </div>
+    <input type="submit" value="Save changes" class="btn btn-primary">
+  </form>
+</div>
+{% endblock %}

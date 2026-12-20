@@ -15,3 +15,11 @@ def global_settings(request):
         "ENV_MSG": envMsg,
         "MATOMO_ID": matomoId,
     }
+
+
+def queen_settings(request):
+    """trackQueens for every template: show queen pages and fields only to
+    beekeepers who turned queen tracking on (card 18)."""
+    from .queens import queensEnabled
+
+    return {"trackQueens": queensEnabled(getattr(request, "user", None))}

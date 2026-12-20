@@ -52,6 +52,7 @@ class AccountMenuTests(TestCase):
             "profileDetail",
             "inspectPrefDetail",
             "commsPrefDetail",
+            "queenPrefDetail",
             "apiAccess",
             "change_password",
             "logout",

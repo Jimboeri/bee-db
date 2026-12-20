@@ -17,6 +17,7 @@ from .forms import (
     ProfileForm,
     InspectPreferenceModelForm,
     CommsPreferenceModelForm,
+    QueenPreferenceModelForm,
 )
 
 
@@ -133,6 +134,23 @@ def commsPrefDetail(request):
 def commsPrefMod(request):
     """Old edit address: the preferences page is now the form itself."""
     return HttpResponseRedirect(reverse("beedb:commsPrefDetail"))
+
+
+@login_required
+def queenPrefDetail(request):
+    """Queen preferences (card 18): queen tracking is off until the
+    beekeeper turns it on here. Turning it off keeps their queen records."""
+    if request.method == "POST":
+        nf = QueenPreferenceModelForm(request.POST, instance=request.user.profile)
+        if nf.is_valid():
+            nf.save()
+            messages.success(request, "Queen preferences saved.")
+            return HttpResponseRedirect(reverse("beedb:queenPrefDetail"))
+    else:
+        nf = QueenPreferenceModelForm(instance=request.user.profile)
+
+    context = {"form": nf, "beek": request.user}
+    return render(request, "beedb/profile/queenPref.html", context)
 
 
 @login_required

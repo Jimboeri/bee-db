@@ -87,6 +87,7 @@ ROUTES = {
     "inspectPrefMod": ([], "/beedb/inspectPrefMod/", profile.inspectPrefMod),
     "commsPrefDetail": ([], "/beedb/commsPrefDetail/", profile.commsPrefDetail),
     "commsPrefMod": ([], "/beedb/commsPrefMod/", profile.commsPrefMod),
+    "queenPrefDetail": ([], "/beedb/queenPrefDetail/", profile.queenPrefDetail),
     "apiAccess": ([], "/beedb/apiAccess/", profile.apiAccess),
     # Reports
     "reports": ([], "/beedb/reports/", views.reports),

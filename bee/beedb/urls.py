@@ -98,6 +98,7 @@ urlpatterns = [
     path("inspectPrefMod/", profile.inspectPrefMod, name="inspectPrefMod"),
     path("commsPrefDetail/", profile.commsPrefDetail, name="commsPrefDetail"),
     path("commsPrefMod/", profile.commsPrefMod, name="commsPrefMod"),
+    path("queenPrefDetail/", profile.queenPrefDetail, name="queenPrefDetail"),
     path("apiAccess/", profile.apiAccess, name="apiAccess"),
     # Displays reports
     path("reports/", views.reports, name="reports"),
