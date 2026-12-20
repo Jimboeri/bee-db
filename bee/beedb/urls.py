@@ -2,7 +2,7 @@ from django.urls import path, reverse_lazy  # type: ignore
 from django.contrib.auth import views as auth_views  # type: ignore
 
 
-from . import views, profile, adminViews, apiViews, forms, honeyViews
+from . import views, profile, adminViews, apiViews, forms, honeyViews, queenViews
 
 app_name = "beedb"
 urlpatterns = [
@@ -67,6 +67,11 @@ urlpatterns = [
         name="colDiaryComplete",
     ),
     # Varroa treatment URL's
+    # Queens (card 18)
+    path("queens/", queenViews.queenList, name="queenList"),
+    path("queen/add/", queenViews.queenAdd, name="queenAdd"),
+    path("queen/<int:queen_ref>/", queenViews.queenDetail, name="queenDetail"),
+    path("queen/modify/<int:queen_ref>/", queenViews.queenMod, name="queenMod"),
     # Honey extraction (card 337)
     path("apiary/extraction/<int:ap_ref>/", honeyViews.exAdd, name="exAdd"),
     path("colony/extraction/<int:col_ref>/", honeyViews.colExAdd, name="colExAdd"),

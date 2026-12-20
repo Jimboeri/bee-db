@@ -99,6 +99,10 @@ class AuthCoverageTests(TestCase):
         pic.img = _png()  # type: ignore
         pic.save()
         cls.pic = pic
+        # Queen pages need queen tracking on to show their normal content.
+        cls.owner.profile.trackQueens = True  # type: ignore
+        cls.owner.profile.save()  # type: ignore
+        cls.queen = models.Queen.objects.create(beek=cls.owner, ref="AuthQ", year=2025)
         # Real ids, so a view that forgets the login check would find data.
         cls.params = {
             "ap_ref": cls.apiary.id,
@@ -112,6 +116,7 @@ class AuthCoverageTests(TestCase):
             "treat_ref": cls.treatment.id,
             "fb_ref": cls.feedback.id,
             "ex_ref": cls.extraction.id,
+            "queen_ref": cls.queen.id,
             "year": 2025,
             "treatType_ref": cls.treatType.id,
             "duration": 2,

@@ -1,0 +1,65 @@
+{% extends "beedb/webbase.html" %}
+
+{% comment %}
+Add or change a queen (card 915). The colony she heads is set by
+introducing her to a colony, not here.
+{% endcomment %}
+
+{% block title %}
+{{ heading }}
+{% endblock %}
+
+{% block web-body %}
+<div class="queen-form" style="max-width: 32rem;">
+  <h3>{{ heading }}</h3>
+  <form action="{{ actionUrl }}" method="POST" id="queen_form">
+    {% csrf_token %}
+    {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors|join:" " }}</div>{% endif %}
+    {% for field in form %}
+      {% if field.name == "clipped" %}
+        <div class="form-group form-check">
+          {{ field }}
+          <label class="form-check-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+          {{ field.errors }}
+        </div>
+      {% else %}
+        <div class="form-group">
+          {{ field.label_tag }}
+          {{ field }} {{ field.errors }}
+          {% if field.name == "markColour" %}<small class="form-text text-muted">Suggested from the year she emerged, using the international marking colours.</small>{% endif %}
+          {% if field.name == "emergedDt" %}<small class="form-text text-muted">Optional. Her age comes from this date, or from the year if it's empty.</small>{% endif %}
+          {% if field.name == "year" %}<small class="form-text text-muted">{{ field.help_text }}</small>{% endif %}
+        </div>
+      {% endif %}
+    {% endfor %}
+    <input type="submit" value="Save" class="btn btn-primary btn-lg btn-block">
+    <a href="{{ returnUrl }}" class="btn btn-link btn-outline-warning btn-block" role="button">Cancel</a>
+  </form>
+</div>
+<script>
+  // Suggest the marking colour when the year changes, unless the beekeeper
+  // has picked a colour themselves.
+  (function () {
+    var colours = ["blue", "white", "yellow", "red", "green"];
+    var year = document.getElementById("id_year");
+    var colour = document.getElementById("id_markColour");
+    var picked = false;
+    colour.addEventListener("change", function () { picked = true; });
+    function suggest() {
+      var y = parseInt(year.value, 10);
+      if (!picked && y > 999) { colour.value = colours[y % 5]; }
+    }
+    year.addEventListener("input", suggest);
+    // A date she emerged sets the year (the datepicker fires "change").
+    var emerged = document.getElementById("id_emergedDt");
+    function fromDate() {
+      var m = /^(\d{4})-/.exec(emerged.value);
+      if (m) { year.value = m[1]; suggest(); }
+    }
+    emerged.addEventListener("input", fromDate);
+    emerged.addEventListener("change", fromDate);
+    // The datepicker's pick event comes before it fills in the box.
+    $(emerged).on("pick.datepicker", function () { setTimeout(fromDate, 0); });
+  })();
+</script>
+{% endblock %}

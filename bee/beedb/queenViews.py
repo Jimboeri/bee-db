@@ -1,0 +1,108 @@
+"""Queen register pages (card 915, part of card 18): list, add, change and
+view a beekeeper's queens.
+
+Queen pages are the owner's own: another beekeeper is not authorised, and
+an owner with queen tracking off is sent to their Queen preferences."""
+
+from django.contrib.auth.decorators import login_required  # type: ignore
+from django.http import HttpResponseRedirect  # type: ignore
+from django.shortcuts import get_object_or_404, render  # type: ignore
+from django.urls import reverse  # type: ignore
+from django.utils import timezone  # type: ignore
+
+from .forms import QueenForm
+from .models import Audit, Queen
+from .queens import queensEnabled, queensOffRedirect
+
+NOT_AUTHORISED = "beedb/not_authorised.html"
+
+
+@login_required
+def queenList(request):
+    """The beekeeper's queens: current ones, or all with ?show=all."""
+    if not queensEnabled(request.user):
+        return queensOffRedirect(request)
+    showAll = request.GET.get("show") == "all"
+    queens = Queen.objects.filter(beek=request.user).select_related(
+        "colony", "colony__apiary"
+    )
+    if not showAll:
+        queens = queens.filter(status__in=Queen.CURRENT_STATUSES)
+    context = {"queens": queens, "showAll": showAll, "queenactive": "Y"}
+    return render(request, "beedb/queenList.html", context)
+
+
+@login_required
+def queenAdd(request):
+    if not queensEnabled(request.user):
+        return queensOffRedirect(request)
+    if request.method == "POST":
+        form = QueenForm(request.POST, beek=request.user)
+        form.instance.beek = request.user
+        if form.is_valid():
+            queen = form.save()
+            return HttpResponseRedirect(reverse("beedb:queenDetail", args=[queen.id]))  # type: ignore
+    else:
+        form = QueenForm(beek=request.user)
+    context = {
+        "form": form,
+        "heading": "Add a queen",
+        "actionUrl": reverse("beedb:queenAdd"),
+        "returnUrl": reverse("beedb:queenList"),
+        "queenactive": "Y",
+    }
+    return render(request, "beedb/queenForm.html", context)
+
+
+@login_required
+def queenDetail(request, queen_ref):
+    queen = get_object_or_404(Queen, pk=queen_ref)
+    if queen.beek != request.user:
+        return render(request, NOT_AUTHORISED)
+    if not queensEnabled(request.user):
+        return queensOffRedirect(request)
+    context = {
+        "queen": queen,
+        "daughters": queen.daughters.all(),  # type: ignore
+        "queenactive": "Y",
+    }
+    return render(request, "beedb/queenDetail.html", context)
+
+
+@login_required
+def queenMod(request, queen_ref):
+    queen = get_object_or_404(Queen, pk=queen_ref)
+    if queen.beek != request.user:
+        return render(request, NOT_AUTHORISED)
+    if not queensEnabled(request.user):
+        return queensOffRedirect(request)
+    oldStatus = queen.status
+    if request.method == "POST":
+        form = QueenForm(request.POST, instance=queen, beek=request.user)
+        if form.is_valid():
+            queen = form.save(commit=False)
+            if queen.status != oldStatus:
+                queen.statusDt = timezone.now()
+                Audit.objects.create(
+                    beek=request.user,
+                    transaction_cd=14,
+                    queen=queen,
+                    colony=queen.colony,
+                    apiary=queen.colony.apiary if queen.colony else None,
+                    detail=f"Queen {queen.ref} status changed from "
+                    f"{dict(Queen.STATUS_CHOICES)[oldStatus]} to "
+                    f"{queen.get_status_display()}",  # type: ignore
+                )
+            queen.save()
+            return HttpResponseRedirect(reverse("beedb:queenDetail", args=[queen.id]))  # type: ignore
+    else:
+        form = QueenForm(instance=queen, beek=request.user)
+    context = {
+        "form": form,
+        "queen": queen,
+        "heading": f"Change queen {queen.ref}",
+        "actionUrl": reverse("beedb:queenMod", args=[queen.id]),  # type: ignore
+        "returnUrl": reverse("beedb:queenDetail", args=[queen.id]),  # type: ignore
+        "queenactive": "Y",
+    }
+    return render(request, "beedb/queenForm.html", context)

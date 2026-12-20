@@ -1,0 +1,35 @@
+{% extends "beedb/webbase.html" %}
+
+{% comment %}One queen (card 915).{% endcomment %}
+
+{% block title %}
+Queen {{ queen.ref }}
+{% endblock %}
+
+{% block web-body %}
+<style>
+  .queen-dot { display: inline-block; width: 0.9rem; height: 0.9rem; border-radius: 50%; border: 1px solid #555; margin-right: 0.35rem; vertical-align: -0.1rem; }
+</style>
+<div id="queen-header"><h2>Queen {{ queen.ref }}</h2></div>
+
+<div id="queen_detail" class="bd_content_block">
+  <div class="text-right">
+    <a class="btn btn-info" href="{% url 'beedb:queenMod' queen.id %}">Change</a>
+  </div>
+  <table>
+    <tr><td>Status : </td><td><strong>{{ queen.get_status_display }}</strong> <span class="text-muted">since {{ queen.statusDt|date:"d M Y" }}</span></td></tr>
+    <tr><td>Colony : </td><td>{% if queen.colony %}<a href="{% url 'beedb:colDetail' queen.colony.id %}" class="text-info">{{ queen.colony.colonyID }}</a> <span class="text-muted">({{ queen.colony.apiary.apiaryID }}{% if queen.introducedDt %}, introduced {{ queen.introducedDt|date:"d M Y" }}{% endif %})</span>{% else %}<span class="text-muted">None</span>{% endif %}</td></tr>
+    <tr><td>Emerged : </td><td>{% if queen.emergedDt %}{{ queen.emergedDt|date:"d M Y" }}{% else %}{{ queen.year }}{% endif %} <span class="text-muted">({{ queen.ageYears }} year{{ queen.ageYears|pluralize }} old)</span></td></tr>
+    <tr><td>Marking colour : </td><td>{% with q=queen %}{% include "beedb/_queenColour.html" %}{% endwith %}</td></tr>
+    <tr><td>Wing clipped : </td><td>{{ queen.clipped|yesno:"Yes,No" }}</td></tr>
+    <tr><td>Source : </td><td>{{ queen.get_source_display }}</td></tr>
+    {% if queen.supplier %}<tr><td>Supplier : </td><td class="wrap_cell">{{ queen.supplier }}</td></tr>{% endif %}
+    {% if queen.line %}<tr><td>Line or breed : </td><td class="wrap_cell">{{ queen.line }}</td></tr>{% endif %}
+    {% if queen.mother %}<tr><td>Mother : </td><td><a href="{% url 'beedb:queenDetail' queen.mother.id %}" class="text-warning">{{ queen.mother }}</a></td></tr>{% endif %}
+    {% if daughters %}<tr><td>Daughters : </td><td id="queen_daughters">{% for d in daughters %}<a href="{% url 'beedb:queenDetail' d.id %}" class="text-warning">{{ d }}</a>{% if not forloop.last %}, {% endif %}{% endfor %}</td></tr>{% endif %}
+    {% if queen.notes %}<tr><td>Notes : </td><td class="wrap_cell">{{ queen.notes|linebreaksbr }}</td></tr>{% endif %}
+  </table>
+</div>
+
+<a href="{% url 'beedb:queenList' %}" class="btn btn-warning" role="button">Back to queens</a>
+{% endblock %}
