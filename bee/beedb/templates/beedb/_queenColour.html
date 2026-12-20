@@ -1,0 +1,2 @@
+{% comment %}A queen's marking colour as a dot and its name. Needs q.{% endcomment %}
+{% if q.markColour and q.markColour != "other" %}<span class="queen-dot" style="background: {{ q.markColour }};" aria-hidden="true"></span>{{ q.markColour|capfirst }}{% elif q.markColour == "other" %}Other{% else %}<span class="text-muted">Not marked</span>{% endif %}

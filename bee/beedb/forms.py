@@ -545,6 +545,67 @@ class QueenPreferenceModelForm(forms.ModelForm):
         }
 
 
+class QueenForm(forms.ModelForm):
+    """Add or change a queen (card 915). The colony she heads and when she
+    went in are set by introducing her to a colony, not here.
+
+    beek: the queen's owner; mother is chosen from their other queens."""
+
+    class Meta:
+        model = models.Queen
+        fields = [
+            "ref",
+            "year",
+            "emergedDt",
+            "markColour",
+            "clipped",
+            "source",
+            "supplier",
+            "line",
+            "mother",
+            "status",
+            "notes",
+        ]
+        widgets = {
+            "emergedDt": FengyuanChenDatePickerInput(),
+            "notes": forms.Textarea(attrs={"rows": 3}),
+        }
+
+    def __init__(self, *args, beek, **kwargs):
+        super().__init__(*args, **kwargs)
+        mothers = models.Queen.objects.filter(beek=beek)
+        if self.instance.pk:
+            mothers = mothers.exclude(pk=self.instance.pk)
+        self.fields["mother"].queryset = mothers
+        self.fields["mother"].required = False
+        self.fields["year"].required = False
+        self.fields[
+            "year"
+        ].help_text = "Filled in from the date she emerged, if you give one."
+        if not self.instance.pk and not self.is_bound:
+            year = timezone.localdate().year
+            self.initial.setdefault("year", year)
+            self.initial.setdefault("markColour", models.markColourForYear(year))
+        for name, field in self.fields.items():
+            if name != "clipped":
+                field.widget.attrs.setdefault("class", "form-control")
+
+    def clean(self):
+        data = super().clean()
+        emerged = data.get("emergedDt")
+        if emerged:
+            # The date settles the year: a queen from last season is
+            # entered with this year still in the year box.
+            if emerged > timezone.localdate():
+                self.add_error("emergedDt", "This date is in the future.")
+            else:
+                data["year"] = emerged.year
+                self.errors.pop("year", None)
+        elif data.get("year") is None and "year" not in self.errors:
+            self.add_error("year", "Enter the year she emerged, or the date.")
+        return data
+
+
 class UserFeedbackModelForm(forms.ModelForm):
     class Meta:
         model = models.Feedback

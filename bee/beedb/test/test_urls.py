@@ -12,7 +12,7 @@ from django.contrib.auth import views as auth_views  # type: ignore
 from django.test import SimpleTestCase  # type: ignore
 from django.urls import Resolver404, resolve, reverse  # type: ignore
 
-from beedb import adminViews, apiViews, honeyViews, profile, views
+from beedb import adminViews, apiViews, honeyViews, profile, queenViews, views
 from beedb.test.test_auth_coverage import _beedbRoutes
 
 # name: (URL arguments, expected address, view function or class)
@@ -60,6 +60,11 @@ ROUTES = {
     "diaryMod": ([6], "/beedb/diary/modify/6/", views.diaryMod),
     "colDiaryComplete": ([6], "/beedb/diary/complete/6/", views.colDiaryComplete),
     # Varroa treatments
+    # Queens (card 18)
+    "queenList": ([], "/beedb/queens/", queenViews.queenList),
+    "queenAdd": ([], "/beedb/queen/add/", queenViews.queenAdd),
+    "queenDetail": ([9], "/beedb/queen/9/", queenViews.queenDetail),
+    "queenMod": ([9], "/beedb/queen/modify/9/", queenViews.queenMod),
     "exAdd": ([1], "/beedb/apiary/extraction/1/", honeyViews.exAdd),
     "colExAdd": ([2], "/beedb/colony/extraction/2/", honeyViews.colExAdd),
     "exDetail": ([8], "/beedb/extraction/8/", honeyViews.exDetail),

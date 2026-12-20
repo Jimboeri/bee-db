@@ -34,6 +34,7 @@ OBJECT_PARAMS = {
     "treat_ref",
     "fb_ref",
     "ex_ref",
+    "queen_ref",
 }
 
 # Feedback is shared with staff, so the staff/superuser checks leave it out.
@@ -78,6 +79,7 @@ WATCHED_MODELS = [
     models.Transfer,
     models.Extraction,
     models.ExtractionColony,
+    models.Queen,
 ]
 
 
@@ -138,6 +140,10 @@ class CrossUserTests(TestCase):
             extraction=cls.extraction, colony=cls.colony
         )
 
+        cls.queen = models.Queen.objects.create(
+            beek=cls.owner, ref="XuOwnerQueen", year=2025
+        )
+
         # The intruder has data of their own, e.g. an apiary to move into.
         cls.intruderAp = models.Apiary.objects.create(
             apiaryID="XuIntruderApiary", beek=cls.intruder
@@ -158,6 +164,7 @@ class CrossUserTests(TestCase):
             "treat_ref": cls.treatment.id,
             "fb_ref": cls.feedback.id,
             "ex_ref": cls.extraction.id,
+            "queen_ref": cls.queen.id,
             "year": 2025,
             "duration": 2,
         }
@@ -224,6 +231,12 @@ class CrossUserTests(TestCase):
                 "totalKg": "1",
                 f"col_{self.colony.id}": "on",
             },
+        }
+        posts["queenMod"] = {
+            "ref": "Hacked",
+            "year": 2025,
+            "source": "U",
+            "status": "D",
         }
         routes = dict(_idRoutes())
         for name, data in posts.items():

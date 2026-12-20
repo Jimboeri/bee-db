@@ -1,0 +1,48 @@
+{% extends "beedb/webbase.html" %}
+
+{% comment %}The beekeeper's queens (card 915): current ones, or all.{% endcomment %}
+
+{% block title %}
+Queens
+{% endblock %}
+
+{% block web-body %}
+<style>
+  .queen-dot { display: inline-block; width: 0.9rem; height: 0.9rem; border-radius: 50%; border: 1px solid #555; margin-right: 0.35rem; vertical-align: -0.1rem; }
+</style>
+<div id="queen-header" class="d-flex justify-content-between align-items-center flex-wrap">
+  <h2>Queens</h2>
+  <a class="btn btn-info" href="{% url 'beedb:queenAdd' %}" id="queen_add">Add a queen</a>
+</div>
+
+<ul class="nav nav-pills mb-2">
+  <li class="nav-item"><a class="nav-link{% if not showAll %} active{% endif %}" href="{% url 'beedb:queenList' %}">Current</a></li>
+  <li class="nav-item"><a class="nav-link{% if showAll %} active{% endif %}" href="{% url 'beedb:queenList' %}?show=all">All</a></li>
+</ul>
+
+<div class="bd_content_block">
+  {% if queens %}
+  <table class="table table-sm" id="queen_list">
+    <thead>
+      <tr><th>Queen</th><th>Year</th><th>Age</th><th>Colour</th><th>Colony</th><th>Status</th></tr>
+    </thead>
+    <tbody>
+      {% for q in queens %}
+      <tr>
+        <td><a href="{% url 'beedb:queenDetail' q.id %}" class="text-warning">{{ q.ref }}</a></td>
+        <td>{{ q.year }}</td>
+        <td>{{ q.ageYears }}</td>
+        <td>{% include "beedb/_queenColour.html" %}</td>
+        <td>{% if q.colony %}<a href="{% url 'beedb:colDetail' q.colony.id %}" class="text-info">{{ q.colony.colonyID }}</a> <span class="text-muted small">{{ q.colony.apiary.apiaryID }}</span>{% else %}<span class="text-muted">None</span>{% endif %}</td>
+        <td>{{ q.get_status_display }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% elif showAll %}
+    <p>You haven't recorded any queens yet.</p>
+  {% else %}
+    <p>You have no current queens recorded. <a href="{% url 'beedb:queenList' %}?show=all" class="text-info">Show all queens</a>.</p>
+  {% endif %}
+</div>
+{% endblock %}

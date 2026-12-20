@@ -13,3 +13,14 @@ def queensEnabled(user):
         return False
     profile = getattr(user, "profile", None)
     return bool(profile and profile.trackQueens)
+
+
+def queensOffRedirect(request):
+    """Send a beekeeper who has queen tracking off to the page that turns
+    it on, saying why."""
+    from django.contrib import messages
+    from django.http import HttpResponseRedirect
+    from django.urls import reverse
+
+    messages.info(request, "Queen tracking is off. Turn it on to see your queens.")
+    return HttpResponseRedirect(reverse("beedb:queenPrefDetail"))
