@@ -7,6 +7,7 @@ import posixpath
 from django.contrib.auth.models import User  # type: ignore
 from django.core.files.base import ContentFile  # type: ignore
 from django.core.exceptions import ValidationError  # type: ignore
+from django.core.validators import MaxValueValidator, MinValueValidator  # type: ignore
 from django.db import models, transaction  # type: ignore
 from django.db.models.signals import post_delete, post_save  # type: ignore
 from django.dispatch import receiver  # type: ignore
@@ -196,6 +197,15 @@ class Profile(models.Model):
     )
     commsInspectionReminder = models.BooleanField(default=False)
     commsLstWeeklyEmail = models.DateTimeField(null=True, blank=True)
+
+    # Queen tracking is optional (card 18): off until the beekeeper turns it
+    # on. Turning it off hides queen pages but never deletes queen records.
+    trackQueens = models.BooleanField("Track my queens", default=False)
+    queenReplaceYears = models.PositiveSmallIntegerField(
+        "Replace queens after this many years",
+        default=2,
+        validators=[MinValueValidator(1), MaxValueValidator(10)],
+    )
 
     def __str__(self):
         return self.user.username

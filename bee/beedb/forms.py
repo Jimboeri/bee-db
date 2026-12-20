@@ -526,6 +526,25 @@ class CommsPreferenceModelForm(forms.ModelForm):
         }
 
 
+class QueenPreferenceModelForm(forms.ModelForm):
+    """Queen preferences (card 18): turn queen tracking on or off."""
+
+    class Meta:
+        model = models.Profile
+        fields = ["trackQueens", "queenReplaceYears"]
+        labels = {"trackQueens": "Track my queens"}
+        help_texts = {
+            "queenReplaceYears": "Queens older than this are listed in your "
+            "weekly summary email, so you can plan to replace them.",
+        }
+        widgets = {
+            "trackQueens": forms.CheckboxInput(attrs={"class": "form-check-input"}),
+            "queenReplaceYears": forms.NumberInput(
+                attrs={"class": "form-control", "min": 1, "max": 10}
+            ),
+        }
+
+
 class UserFeedbackModelForm(forms.ModelForm):
     class Meta:
         model = models.Feedback
