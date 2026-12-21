@@ -11,10 +11,34 @@ Colony Combine Confirmation
       <p>Please confirm that you want to combine <b>{{col1.colonyID}}</b> with <b>{{col2.colonyID}}</b></p>
       <p>After confirming only <b>{{col1.colonyID}}</b> will be available</p>
     </div>
-    <form action="{% url 'beedb:colCombine2' col1.id col2.id %}" method="POST" class="btn-group">
+    <form action="{% url 'beedb:colCombine2' col1.id col2.id %}" method="POST">
       {% csrf_token %}
-      <button type="submit" class="btn btn-success">Yes, combine</button>
-      <a class="btn btn-warning" href="{% url 'beedb:colDetail' col1.id %}">Cancel</a>
+      {% comment %}The queens (card 918), for a beekeeper who tracks queens.{% endcomment %}
+      {% if queen1 and queen2 %}
+        <fieldset class="form-group" id="combine_queens">
+          <legend class="col-form-label pt-0">Both colonies have a queen. Which one stays?</legend>
+          <div class="form-check">
+            <input class="form-check-input" type="radio" name="keepQueen" id="keep_q1" value="{{ queen1.id }}" checked>
+            <label class="form-check-label" for="keep_q1">{{ queen1 }}, from {{ col1.colonyID }}</label>
+          </div>
+          <div class="form-check">
+            <input class="form-check-input" type="radio" name="keepQueen" id="keep_q2" value="{{ queen2.id }}">
+            <label class="form-check-label" for="keep_q2">{{ queen2 }}, from {{ col2.colonyID }}</label>
+          </div>
+        </fieldset>
+        <div class="form-group" style="max-width: 24rem;">
+          <label for="id_otherStatus">What happened to the other queen</label>
+          <select name="otherStatus" id="id_otherStatus" class="form-control">
+            {% for code, label in oldChoices %}<option value="{{ code }}">{{ label }}</option>{% endfor %}
+          </select>
+        </div>
+      {% elif queen2 %}
+        <p id="combine_queen_moves">Queen <a href="{% url 'beedb:queenDetail' queen2.id %}" class="text-warning">{{ queen2 }}</a> moves to {{ col1.colonyID }}.</p>
+      {% endif %}
+      <div class="btn-group">
+        <button type="submit" class="btn btn-success">Yes, combine</button>
+        <a class="btn btn-warning" href="{% url 'beedb:colDetail' col1.id %}">Cancel</a>
+      </div>
     </form>
   </div>
 </div>

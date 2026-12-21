@@ -28,6 +28,7 @@ from .models import (
     Feedback,
     Treatment,
     Picture,
+    Queen,
 )
 
 from .forms import (
@@ -44,7 +45,13 @@ from .forms import (
 
 from . import emails, forms, honey  # noqa: F811
 
-from .queens import colonyLeaves, currentQueen, queensEnabled
+from .queens import (
+    colonyLeaves,
+    combineQueens,
+    currentQueen,
+    queensEnabled,
+    splitQueen,
+)
 from .utils import isAppAdmin, staff_required, usrCheck
 
 import datetime
@@ -619,6 +626,11 @@ def colCombine1(request, col1_ref, col2_ref):
     if not _canCombine(request.user, col1, col2):
         return render(request, "beedb/not_authorised.html")
     context = {"col1": col1, "col2": col2}
+    # The queens (card 918): when both colonies have one, ask which stays.
+    if queensEnabled(request.user):
+        context["queen1"] = currentQueen(col1)
+        context["queen2"] = currentQueen(col2)
+        context["oldChoices"] = forms.QueenIntroduceForm.OLD_CHOICES
     return render(request, "beedb/colCombine1.html", context)
 
 
@@ -643,6 +655,18 @@ def colCombine2(request, col1_ref, col2_ref):
     )
     audit.detail = f"Colony {col2.colonyID} has been combined with {col1.colonyID} "
     audit.save()
+    # The queen that stays (card 918). Without a choice (or with queen
+    # tracking off) col1's queen stays, or col2's moves in if col1 has none.
+    keepId = request.POST.get("keepQueen", "")
+    keep = (
+        Queen.objects.filter(pk=int(keepId), colony__in=[col1, col2]).first()
+        if keepId.isdigit()
+        else None
+    )
+    otherStatus = request.POST.get("otherStatus")
+    if otherStatus not in dict(forms.QueenIntroduceForm.OLD_CHOICES):
+        otherStatus = "R"
+    combineQueens(request.user, col1, col2, keep, otherStatus)
     col2.status = "M"
     col2.status_dt = timezone.now()
     col2.lastAction = timezone.now()
@@ -968,10 +992,14 @@ def colSplit(request, col_ref):
     col = get_object_or_404(Colony, pk=col_ref)
     if col.apiary.beek != request.user:
         return render(request, "beedb/not_authorised.html")
+    # The queen (card 918): asked only of a beekeeper who tracks queens.
+    tracking = queensEnabled(request.user)
+    queen = currentQueen(col) if tracking else None
     if request.method == "POST":
         # print("Post message received")
         nf = forms.ColonyAddForm(request.POST)
-        if nf.is_valid():
+        qf = forms.QueenSplitForm(request.POST, hasQueen=bool(queen))
+        if nf.is_valid() and (not tracking or qf.is_valid()):
             newCol = Colony(
                 apiary=col.apiary,
                 colonyID=nf.cleaned_data["colonyName"],
@@ -996,12 +1024,24 @@ def colSplit(request, col_ref):
             audit.transfer = tr
             audit.save()
 
+            if tracking:
+                queenTo = qf.cleaned_data.get("queenTo", "original")
+                splitQueen(request.user, col, newCol, queenTo)
+                if qf.cleaned_data["queenless"] == "give":
+                    # Straight on to give the queenless colony its queen.
+                    queenless = col if queen and queenTo == "new" else newCol
+                    return HttpResponseRedirect(
+                        reverse("beedb:colQueen", args=[queenless.id])  # type: ignore
+                    )
             return HttpResponseRedirect(reverse("beedb:apDetail", args=[col.apiary.id]))  # type: ignore
     # if a GET (or any other method) we'll create a blank form
     else:
         nf = forms.ColonyAddForm()
+        qf = forms.QueenSplitForm(hasQueen=bool(queen))
 
-    context = {"form": nf, "col": col}
+    context = {"form": nf, "col": col, "queen": queen}
+    if tracking:
+        context["queenForm"] = qf
     return render(request, "beedb/colSplit.html", context)
 
 

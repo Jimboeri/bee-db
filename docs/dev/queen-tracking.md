@@ -15,14 +15,14 @@ done.
 | 915 | 3 | [Queen register pages](#queen-register-pages) | Done |
 | 916 | 4 | [Introducing and replacing a queen](#introducing-and-replacing-a-queen) | Done |
 | 917 | 5 | [Colony dies, absconds or is sold](#colony-events) | Done |
-| 918 | 6 | [Combine and split](#colony-events) | Planned |
+| 918 | 6 | [Combine and split](#colony-events) | Built, not yet merged |
 | 919 | 7 | [Queen fields on inspections](#inspections) | Planned |
 | 920 | 8 | [Automatic reminders](#reminders) | Planned |
 | 921 | 9 | [Weekly summary email](#weekly-summary-email) | Planned |
 | 922 | 10 | [Reports](#reports) | Planned |
 | 923 | 11 | [API](#api) | Planned |
 | 924 | 12 | [User guide, demo data, screenshots](#documentation) | Planned |
-| 925 | – | [Default names for unnamed queens](#default-names) | Built, not yet merged |
+| 925 | – | [Default names for unnamed queens](#default-names) | Done |
 
 ## Turning queen tracking on and off
 
@@ -66,7 +66,7 @@ banked, sold or dead, so she has to exist without one. Migration `0015`.
 | `emergedDt` | Date she emerged, optional. When given it sets `year`. |
 | `markColour` | Not marked, white, yellow, red, green, blue or other. |
 | `clipped` | Wing clipped. |
-| `source` | Unknown, own rearing, bought, swarm, supersedure or emergency. |
+| `source` | Unknown, own rearing, bought, swarm, supersedure, emergency, or walk-away split (added in card 918 at Jim's request). |
 | `supplier`, `line` | Free text. |
 | `mother` | Another of the beekeeper's queens, optional. Her daughters are `mother.daughters`. |
 | `introducedDt` | When she went into her current colony. |
@@ -160,6 +160,8 @@ history in step. Views must not set `Queen.colony`, `Queen.status` or
 | `removeQueen(beek, queen, status, detail)` | Takes a queen out of her colony with a status. The colony is no longer queen-right. |
 | `setQueenStatus(beek, queen, status)` | Changes a queen's status and keeps her colony in step. |
 | `colonyLeaves(beek, colony, status, why)` | A colony died, absconded or was sold: takes out its queen, if one is recorded. |
+| `combineQueens(beek, keepCol, goneCol, keep, otherStatus)` | One colony is combined into another: keeps the chosen queen and takes out the other. |
+| `splitQueen(beek, original, newCol, queenTo)` | A colony is split: its queen stays or moves to the new colony. |
 
 The rules:
 
@@ -168,6 +170,8 @@ The rules:
   queen-right when her status changes to laying.
 - A colony has at most one current queen. Introducing a queen takes out the
   one there.
+- Introducing a queen who is in another colony moves her. The colony she
+  left is no longer queen-right (card 918).
 - A queen who stops being current (dead, missing, replaced, superseded,
   sold) is taken out of her colony, which is then not queen-right.
 - A caged or banked queen taken out of a colony stays current, so she is
@@ -239,8 +243,9 @@ When a colony changes, its queen follows.
 | Colony died | Dead, taken out | 13 | 917 |
 | Colony absconded | Missing, taken out | 13 | 917 |
 | Colony sold or given away | Sold, taken out; the note says who to | 12 | 917 |
-| Colonies combined | Ask which queen stays; the other is removed | 12 | 918 |
-| Colony split | The beekeeper decides which colony keeps the current queen: the original or the new one. The other colony gets a new queen, a queen cell, or raises its own; `queenRight` set to match | 11 | 918 |
+| Colonies combined, both with a queen | The beekeeper chooses which queen stays, and what happened to the other: replaced, dead, or caged/banked. If the queen from the combined-in colony stays, she moves to the remaining colony | 12 for the other, 11 if she moves | 918 |
+| Colonies combined, only the combined-in colony with a queen | She moves to the remaining colony | 11 | 918 |
+| Colony split | The beekeeper decides which colony keeps the current queen: the original or the new one. The colony without her either raises its own queen (walk-away split) or gets a queen or queen cell now, which goes straight to the Introduce queen page for that colony. It is not queen-right until it has a laying queen | 11 if she moves | 918 |
 | Colony moved to another apiary | No change | – | – |
 
 - **Pages:** the colony dead and sell pages tell the beekeeper what will
@@ -250,6 +255,13 @@ When a colony changes, its queen follows.
   stay in the original colony. If she moves to the new colony, she is
   introduced there (Audit 11) and the original colony is no longer
   queen-right until it gets a queen of its own.
+- **Combining with tracking off:** the queens still follow, with no
+  questions asked. The remaining colony's queen stays and the other is
+  replaced; if only the combined-in colony has a queen, she moves in. This is
+  the same reasoning as the card 917 decision below.
+- **Splitting with tracking off** works exactly as before queen tracking:
+  no questions, the queen stays in the original colony, and the new
+  colony's `queenRight` is left at its default.
 - **Decision (card 917):** a colony's queen follows these events **whatever
   the tracking setting**, as long as a queen is recorded. The card first
   said "only when tracking is on". But then a queen would stay current, and
