@@ -60,9 +60,39 @@ Weekly summary
   {% endif %}
 </div>
 
+{% if queens.notQueenRight or queens.oldQueens %}
+<div id="queens">
+  <h2>Queens</h2>
+  {% if queens.notQueenRight %}
+    <div class="indent bold">Colonies that are not queen-right</div>
+    {% for item in queens.notQueenRight %}
+      <div class="indent2">
+        <a href="{{web_base_url}}/beedb/colony/{{item.colony.id}}">{{ item.colony.colonyID }}</a> ({{ item.colony.apiary.apiaryID }})
+        {% if item.queen %}
+          - <a href="{{web_base_url}}/beedb/queen/{{item.queen.id}}">{{ item.queen.ref }}</a> is {{ item.queen.get_status_display|lower }}{% if item.queen.introducedDt %}, introduced {{ item.queen.introducedDt|date:"D d M Y" }}{% endif %}
+        {% else %}
+          - no queen recorded
+        {% endif %}
+      </div>
+    {% endfor %}
+    <br>
+  {% endif %}
+  {% if queens.oldQueens %}
+    <div class="indent bold">Queens due for replacing ({{ queens.replaceYears }} year{{ queens.replaceYears|pluralize }} or older)</div>
+    {% for item in queens.oldQueens %}
+      <div class="indent2">
+        <a href="{{web_base_url}}/beedb/queen/{{item.queen.id}}">{{ item.queen.ref }}</a> - {{ item.age }} year{{ item.age|pluralize }} old{% if item.queen.colony %}, in <a href="{{web_base_url}}/beedb/colony/{{item.queen.colony.id}}">{{ item.queen.colony.colonyID }}</a>{% endif %}
+      </div>
+    {% endfor %}
+    <br>
+  {% endif %}
+</div>
+{% endif %}
+
 <div class="notice">
   This email is being sent to you as per your settings in the Bee database system. You can turn on and off these emails <a href="{{web_base_url}}/beedb/commsPrefDetail/">here</a>,
   and adjust your inspections timing preferences <a href="{{web_base_url}}/beedb/inspectPrefDetail/">here</a>.
+  {% if queens %}Queen tracking and the replacement age are in your <a href="{{web_base_url}}/beedb/queenPrefDetail/">queen preferences</a>.{% endif %}
 </div>
 
 {% endblock %}
