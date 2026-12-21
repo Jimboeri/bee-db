@@ -65,6 +65,23 @@ Colony Details
               {% if col.status != "C" %}<span class="badge badge-secondary">{{ col.get_status_display }}{% if col.status_dt %} {{ col.status_dt|date:"j M Y" }}{% endif %}</span>{% endif %}
             </th>
           </tr>
+          {% if showQueen %}
+            <tr class="d-flex" id="col_queen">
+              <td class="col">Queen : </td>
+              <td class="col">
+                {% if queen %}
+                  <a href="{% url 'beedb:queenDetail' queen.id %}" class="text-warning">{{ queen }}</a>
+                  <span class="text-muted">{{ queen.get_status_display|lower }}{% if queen.markColour and queen.markColour != "other" %}, {{ queen.markColour }}{% endif %}</span>
+                {% else %}
+                  <span class="text-muted">No queen recorded</span>
+                {% endif %}
+                {% if not col.queenRight %}<span class="badge badge-warning" id="col_not_queenright">Not queen-right</span>{% endif %}
+                {% if col.status == "C" %}
+                  <a class="btn btn-sm btn-outline-info ml-2" href="{% url 'beedb:colQueen' col.id %}" id="col_queen_action">{% if queen %}Replace queen{% else %}Introduce queen{% endif %}</a>
+                {% endif %}
+              </td>
+            </tr>
+          {% endif %}
           <tr class="d-flex">
             <td class="col">Description : </td>
             <td class="col wrap_cell">{{ col.descr }}</td>

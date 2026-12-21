@@ -232,6 +232,12 @@ class CrossUserTests(TestCase):
                 f"col_{self.colony.id}": "on",
             },
         }
+        posts["colQueen"] = {
+            "ref": "Hacked",
+            "year": 2025,
+            "arrival": "L",
+            "introducedDt": "2026-01-10",
+        }
         posts["queenMod"] = {
             "ref": "Hacked",
             "year": 2025,

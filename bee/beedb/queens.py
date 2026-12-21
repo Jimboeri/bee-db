@@ -24,3 +24,136 @@ def queensOffRedirect(request):
 
     messages.info(request, "Queen tracking is off. Turn it on to see your queens.")
     return HttpResponseRedirect(reverse("beedb:queenPrefDetail"))
+
+
+# --- Queens in colonies (card 916) -------------------------------------------
+#
+# Every change to which queen heads a colony goes through these, so the
+# colony's queenRight flag and the Audit history stay in step. Audit codes:
+# 11 introduced, 12 removed or replaced, 13 died or went missing, 14 status
+# changed.
+
+
+def currentQueen(colony):
+    """The current queen heading this colony, or None."""
+    from .models import Queen
+
+    return (
+        Queen.objects.filter(colony=colony, status__in=Queen.CURRENT_STATUSES)
+        .order_by("-introducedDt", "-id")
+        .first()
+    )
+
+
+def _audit(beek, code, queen, colony, detail):
+    from .models import Audit
+
+    Audit.objects.create(
+        beek=beek,
+        transaction_cd=code,
+        queen=queen,
+        colony=colony,
+        apiary=colony.apiary if colony else None,
+        detail=detail,
+    )
+
+
+def _statusName(status):
+    from .models import Queen
+
+    return dict(Queen.STATUS_CHOICES)[status]
+
+
+def removeQueen(beek, queen, status, detail=""):
+    """Take a queen out of her colony with this status (e.g. dead, replaced,
+    caged or banked). The colony is no longer queen-right."""
+    from django.utils import timezone
+
+    col = queen.colony
+    queen.status = status
+    queen.statusDt = timezone.now()
+    queen.colony = None
+    queen.save()
+    if col:
+        col.queenRight = False
+        col.save()
+    code = 13 if status in ("D", "M") else 12
+    where = f" from colony {col.colonyID}" if col else ""
+    _audit(
+        beek,
+        code,
+        queen,
+        col,
+        detail or f"Queen {queen.ref} taken out{where}: {_statusName(status)}",
+    )
+
+
+def setQueenStatus(beek, queen, status):
+    """Change a queen's status, keeping her colony in step: a laying queen
+    makes it queen-right, and a queen who is no longer current (dead,
+    missing, replaced, superseded, sold) leaves it."""
+    from django.utils import timezone
+
+    old = queen.status
+    if status == old:
+        queen.save()
+        return
+    col = queen.colony
+    if col and status not in queen.CURRENT_STATUSES:
+        removeQueen(
+            beek,
+            queen,
+            status,
+            f"Queen {queen.ref} in colony {col.colonyID}: "
+            f"{_statusName(old)} to {_statusName(status)}",
+        )
+        return
+    queen.status = status
+    queen.statusDt = timezone.now()
+    queen.save()
+    if col:
+        col.queenRight = status == "L"
+        col.save()
+    _audit(
+        beek,
+        14,
+        queen,
+        col,
+        f"Queen {queen.ref} status changed from {_statusName(old)} to "
+        f"{_statusName(status)}",
+    )
+
+
+def introduceQueen(beek, colony, queen, status, when, oldStatus="R"):
+    """Put a queen into a colony, going in as status (laying, caged or
+    virgin). A current queen already there is taken out with oldStatus.
+    The colony is queen-right only when the new queen is laying."""
+    from django.db import transaction
+    from django.utils import timezone
+
+    with transaction.atomic():
+        old = currentQueen(colony)
+        if old and old.pk != queen.pk:
+            removeQueen(
+                beek,
+                old,
+                oldStatus,
+                f"Queen {old.ref} replaced in colony {colony.colonyID} by "
+                f"{queen.ref}: {_statusName(oldStatus)}",
+            )
+        queen.colony = colony
+        queen.introducedDt = when
+        queen.status = status
+        queen.statusDt = timezone.now()
+        queen.save()
+        colony.queenRight = status == "L"
+        colony.lastAction = timezone.now()
+        colony.save()
+        _audit(
+            beek,
+            11,
+            queen,
+            colony,
+            f"Queen {queen.ref} introduced to colony {colony.colonyID}: "
+            f"{_statusName(status)}",
+        )

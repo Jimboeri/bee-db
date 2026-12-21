@@ -8,11 +8,16 @@ from django.contrib.auth.decorators import login_required  # type: ignore
 from django.http import HttpResponseRedirect  # type: ignore
 from django.shortcuts import get_object_or_404, render  # type: ignore
 from django.urls import reverse  # type: ignore
-from django.utils import timezone  # type: ignore
 
-from .forms import QueenForm
-from .models import Audit, Queen
-from .queens import queensEnabled, queensOffRedirect
+from .forms import QueenForm, QueenIntroduceForm
+from .models import Colony, Queen
+from .queens import (
+    currentQueen,
+    introduceQueen,
+    queensEnabled,
+    queensOffRedirect,
+    setQueenStatus,
+)
 
 NOT_AUTHORISED = "beedb/not_authorised.html"
 
@@ -81,19 +86,11 @@ def queenMod(request, queen_ref):
         form = QueenForm(request.POST, instance=queen, beek=request.user)
         if form.is_valid():
             queen = form.save(commit=False)
-            if queen.status != oldStatus:
-                queen.statusDt = timezone.now()
-                Audit.objects.create(
-                    beek=request.user,
-                    transaction_cd=14,
-                    queen=queen,
-                    colony=queen.colony,
-                    apiary=queen.colony.apiary if queen.colony else None,
-                    detail=f"Queen {queen.ref} status changed from "
-                    f"{dict(Queen.STATUS_CHOICES)[oldStatus]} to "
-                    f"{queen.get_status_display()}",  # type: ignore
-                )
-            queen.save()
+            # The status goes through setQueenStatus so her colony and the
+            # history follow it.
+            newStatus = queen.status
+            queen.status = oldStatus
+            setQueenStatus(request.user, queen, newStatus)
             return HttpResponseRedirect(reverse("beedb:queenDetail", args=[queen.id]))  # type: ignore
     else:
         form = QueenForm(instance=queen, beek=request.user)
@@ -106,3 +103,40 @@ def queenMod(request, queen_ref):
         "queenactive": "Y",
     }
     return render(request, "beedb/queenForm.html", context)
+
+
+@login_required
+def colQueen(request, col_ref):
+    """Introduce a queen to a colony, or replace its queen (card 916)."""
+    col = get_object_or_404(Colony, pk=col_ref)
+    if col.apiary.beek != request.user:
+        return render(request, NOT_AUTHORISED)
+    if not queensEnabled(request.user):
+        return queensOffRedirect(request)
+    colUrl = reverse("beedb:colDetail", args=[col.id])  # type: ignore
+    if col.status != "C":
+        # Only current colonies get a new queen.
+        return HttpResponseRedirect(colUrl)
+    current = currentQueen(col)
+    if request.method == "POST":
+        form = QueenIntroduceForm(request.POST, beek=request.user, current=current)
+        if form.is_valid():
+            introduceQueen(
+                request.user,
+                col,
+                form.queen(),
+                form.cleaned_data["arrival"],
+                form.introducedAt(),
+                form.cleaned_data.get("oldStatus") or "R",
+            )
+            return HttpResponseRedirect(colUrl)
+    else:
+        form = QueenIntroduceForm(beek=request.user, current=current)
+    context = {
+        "form": form,
+        "col": col,
+        "current": current,
+        "heading": "Replace queen" if current else "Introduce a queen",
+        "returnUrl": colUrl,
+    }
+    return render(request, "beedb/colQueen.html", context)

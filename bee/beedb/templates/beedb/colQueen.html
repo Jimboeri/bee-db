@@ -1,0 +1,82 @@
+{% extends "beedb/webbase.html" %}
+
+{% comment %}
+Introduce a queen to a colony, or replace its queen (card 916). Pick one of
+the beekeeper's queens who isn't in a colony, or enter a new one.
+{% endcomment %}
+
+{% block title %}
+{{ heading }}
+{% endblock %}
+
+{% block web-body %}
+<div class="queen-form" style="max-width: 32rem;">
+  <h3 class="mb-1">{{ heading }}</h3>
+  <p class="text-muted">
+    <a href="{% url 'beedb:apDetail' col.apiary.id %}" class="text-info">{{ col.apiary.apiaryID }}</a>
+    &middot; <a href="{% url 'beedb:colDetail' col.id %}" class="text-info">{{ col.colonyID }}</a>
+  </p>
+  {% if current %}
+    <p id="queen_current">Queen there now: <a href="{% url 'beedb:queenDetail' current.id %}" class="text-warning">{{ current }}</a>, {{ current.get_status_display|lower }}.</p>
+  {% endif %}
+
+  <form action="{% url 'beedb:colQueen' col.id %}" method="POST" id="queen_introduce_form">
+    {% csrf_token %}
+    {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors|join:" " }}</div>{% endif %}
+
+    <div class="form-group">
+      {{ form.existing.label_tag }}
+      {{ form.existing }} {{ form.existing.errors }}
+      {% if not form.existing.field.queryset.exists %}<small class="form-text text-muted">All your current queens are in colonies, so enter the new queen below.</small>{% endif %}
+    </div>
+
+    <fieldset id="queen_new" class="border rounded p-2 mb-3">
+      <legend class="col-form-label pt-0 w-auto px-1">New queen</legend>
+      <div class="form-group">{{ form.ref.label_tag }} {{ form.ref }} {{ form.ref.errors }}</div>
+      <div class="form-group">{{ form.year.label_tag }} {{ form.year }} {{ form.year.errors }}</div>
+      <div class="form-group">{{ form.markColour.label_tag }} {{ form.markColour }} {{ form.markColour.errors }}</div>
+      <div class="form-group">{{ form.source.label_tag }} {{ form.source }} {{ form.source.errors }}</div>
+    </fieldset>
+
+    <div class="form-group">
+      {{ form.arrival.label_tag }}
+      {{ form.arrival }} {{ form.arrival.errors }}
+      <small class="form-text text-muted">Only a mated, laying queen makes the colony queen-right.</small>
+    </div>
+    <div class="form-group">
+      {{ form.introducedDt.label_tag }}
+      {{ form.introducedDt }} {{ form.introducedDt.errors }}
+    </div>
+    {% if form.oldStatus %}
+      <div class="form-group">
+        {{ form.oldStatus.label_tag }}
+        {{ form.oldStatus }} {{ form.oldStatus.errors }}
+        <small class="form-text text-muted">She is taken out of the colony. A caged or banked queen stays in your queen list.</small>
+      </div>
+    {% endif %}
+
+    <input type="submit" value="Save" class="btn btn-primary btn-lg btn-block">
+    <a href="{{ returnUrl }}" class="btn btn-link btn-outline-warning btn-block" role="button">Cancel</a>
+  </form>
+</div>
+<script>
+  (function () {
+    // The new-queen boxes are only needed when no queen is picked.
+    var existing = document.getElementById("id_existing");
+    var newBox = document.getElementById("queen_new");
+    function sync() { newBox.style.display = existing.value ? "none" : ""; }
+    existing.addEventListener("change", sync);
+    sync();
+    // Suggest the marking colour from the year, unless one was picked.
+    var colours = ["blue", "white", "yellow", "red", "green"];
+    var year = document.getElementById("id_year");
+    var colour = document.getElementById("id_markColour");
+    var picked = false;
+    colour.addEventListener("change", function () { picked = true; });
+    year.addEventListener("input", function () {
+      var y = parseInt(year.value, 10);
+      if (!picked && y > 999) { colour.value = colours[y % 5]; }
+    });
+  })();
+</script>
+{% endblock %}
