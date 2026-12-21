@@ -39,6 +39,22 @@ Colony report
       <p>No scored inspections in this period.</p>
     {% endif %}
   </div>
+  {% if showQueen %}
+  <div id="report_queens" class="w3-margin">
+    <h4>Queens</h4>
+    {% if reigns %}
+      <ul class="list-unstyled">
+      {% for r in reigns %}
+        <li><a href="{% url 'beedb:queenDetail' r.queen.id %}" class="text-warning">{{ r.queen.ref }}</a>:
+          {{ r.start|date:"d M Y" }} to {% if r.end %}{{ r.end|date:"d M Y" }}{% else %}now{% endif %}
+          <span class="text-muted">({{ r.queen.get_status_display|lower }})</span></li>
+      {% endfor %}
+      </ul>
+    {% else %}
+      <p class="text-muted">No queen recorded in this colony in this period.</p>
+    {% endif %}
+  </div>
+  {% endif %}
   {% for event in events %}
     <div class="w3-row-padding w3-margin">
       <div class="w3-col l1 m2 s3" >{{ event.dt|date:"D d/m/y" }}</div>
@@ -171,6 +187,9 @@ Colony report
           <div class="w3-col l1 m2 s3">Move</div>
           <div class="w3-rest">{{event.obj.detail}}</div>
         
+        {% elif event.obj.transaction_cd >= 11 and event.obj.transaction_cd <= 14 %}
+          <div class="w3-col l1 m2 s3">{% if event.obj.queen %}<a href="{% url 'beedb:queenDetail' event.obj.queen.id %}" class="text-warning">Queen</a>{% else %}Queen{% endif %}</div>
+          <div class="w3-col l5 m4 s5">{{event.obj.detail}}</div>
         {% elif event.obj.transaction_cd == 8 %}
           <div class="w3-col l1 m2 s3">Dead / absconded</div>
           <div class="w3-rest">{{event.obj.detail}}</div>

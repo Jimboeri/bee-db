@@ -17,6 +17,7 @@ from .queens import (
     currentQueen,
     introduceQueen,
     queensEnabled,
+    queenReigns,
     queensOffRedirect,
     reminderDays,
     setQueenStatus,
@@ -72,6 +73,7 @@ def queenDetail(request, queen_ref):
     context = {
         "queen": queen,
         "daughters": queen.daughters.all(),  # type: ignore
+        "reigns": queenReigns(queen),
         "queenactive": "Y",
     }
     return render(request, "beedb/queenDetail.html", context)

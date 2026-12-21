@@ -19,7 +19,7 @@ done.
 | 919 | 7 | [Queen fields on inspections](#inspections) | Done |
 | 920 | 8 | [Automatic reminders](#reminders) | Planned |
 | 921 | 9 | [Weekly summary email](#weekly-summary-email) | Done |
-| 922 | 10 | [Reports](#reports) | Planned |
+| 922 | 10 | [Reports](#reports) | Done |
 | 923 | 11 | [API](#api) | Planned |
 | 924 | 12 | [User guide, demo data, screenshots](#documentation) | Planned |
 | 925 | – | [Default names for unnamed queens](#default-names) | Done |
@@ -346,14 +346,38 @@ Card 921. For beekeepers with tracking on, `procWeeklyReminders` adds a
 
 ## Reports
 
-Card 922, planned.
+Card 922.
 
-- **Colony report:** the queens that headed the colony in the period, from
-  Audit codes 11 to 14.
-- **Queen detail:** the colonies she has headed, and the average
-  `Inspection.scoredHealth()` of the inspections while she headed each one.
-  Use the existing health score; don't compute a new one.
-- Only when tracking is on.
+**Reigns.** Which queen headed which colony, and when, is read from the
+queen `Audit` rows (`queens.colonyReigns()`, `queens.queenReigns()`). A
+reign starts at code 11 (introduced) and ends at:
+
+- code 12 or 13 for that queen (taken out, replaced, died, missing, or her
+  colony died, absconded or was sold);
+- her next code 11 into another colony (she moved);
+- another queen's code 11 into the same colony.
+
+Code 14 (status change, such as virgin to laying) doesn't end a reign. A
+caged or virgin queen heads a colony as much as a laying one does.
+
+- **Decision (card 922):** queen Audit rows are now dated when the event
+  happened, not when it was saved. A back-dated introduction, and the
+  replacement of the queen it pushes out, are dated with the date
+  introduced, so the history stays in order. Rows saved before this change
+  keep the time they were saved.
+- **Colony report (`colReport`):** a **Queens** section lists the queens
+  that headed the colony at any time in the report's period, with from and
+  to dates (or "now") and her status. Queen events (codes 11 to 14) in the
+  event list are labelled "Queen", with a link to her page.
+- **Queen detail:** a **Colonies she has headed** table: colony, from, to,
+  how many inspections there were, and the average
+  `Inspection.scoredHealth()` of those that were scored ("Not scored" when
+  none were). Inspections count when they fall between the start and the
+  end of her reign.
+- **Only for the owner with tracking on.** With tracking off, or for a
+  superuser viewing someone else's report, the colony report has no
+  Queens section and leaves the queen events out of its list. Before this
+  card those events showed as blank rows.
 
 ## API
 

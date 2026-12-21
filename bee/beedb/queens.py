@@ -45,10 +45,15 @@ def currentQueen(colony):
     )
 
 
-def _audit(beek, code, queen, colony, detail):
+def _audit(beek, code, queen, colony, detail, when=None):
+    """when: the time it happened, when not now (a back-dated
+    introduction), so the queen's history is in the right order."""
+    from django.utils import timezone
+
     from .models import Audit
 
     Audit.objects.create(
+        dt=when or timezone.now(),
         beek=beek,
         transaction_cd=code,
         queen=queen,
@@ -64,9 +69,10 @@ def _statusName(status):
     return dict(Queen.STATUS_CHOICES)[status]
 
 
-def removeQueen(beek, queen, status, detail=""):
+def removeQueen(beek, queen, status, detail="", when=None):
     """Take a queen out of her colony with this status (e.g. dead, replaced,
-    caged or banked). The colony is no longer queen-right."""
+    caged or banked). The colony is no longer queen-right. when: as for
+    _audit."""
     from django.utils import timezone
 
     col = queen.colony
@@ -85,6 +91,7 @@ def removeQueen(beek, queen, status, detail=""):
         queen,
         col,
         detail or f"Queen {queen.ref} taken out{where}: {_statusName(status)}",
+        when,
     )
 
 
@@ -140,6 +147,7 @@ def introduceQueen(beek, colony, queen, status, when, oldStatus="R"):
                 oldStatus,
                 f"Queen {old.ref} replaced in colony {colony.colonyID} by "
                 f"{queen.ref}: {_statusName(oldStatus)}",
+                when,
             )
         # A queen moving from another colony leaves it without a queen.
         fromCol = queen.colony if queen.colony_id != colony.id else None
@@ -163,6 +171,7 @@ def introduceQueen(beek, colony, queen, status, when, oldStatus="R"):
             colony,
             f"Queen {queen.ref} introduced to colony {colony.colonyID}: "
             f"{_statusName(status)}{moved}",
+            when,
         )
 
 
@@ -256,6 +265,92 @@ def weeklyQueens(beek, today=None):
         "oldQueens": oldQueens,
         "replaceYears": years,
     }
+
+
+# --- Queen history for reports (card 922) ------------------------------------
+#
+# Which queen headed which colony, and when, is read from the queen Audit
+# rows: a reign starts at code 11 (introduced) and ends at code 12 or 13
+# (taken out, died, missing), at the queen's next 11 into another colony
+# (moved), or at another queen's 11 into the same colony.
+
+QUEEN_AUDIT_CODES = (11, 12, 13, 14)
+
+
+def _reigns(audits):
+    """Reigns from queen Audit rows in time order: a list of
+    {"queen", "colony", "start", "end"}, end None while she's still there."""
+    reigns, byQueen, byColony = [], {}, {}
+
+    def close(reign, when):
+        reign["end"] = when
+        byQueen.pop(reign["queen"].pk, None)
+        byColony.pop(reign["colony"].pk, None)
+
+    for a in audits:
+        if a.queen_id is None:
+            continue
+        mine = byQueen.get(a.queen_id)
+        if a.transaction_cd == 11 and a.colony_id:
+            if mine and mine["colony"].pk == a.colony_id:
+                continue  # already heading this colony
+            if mine:
+                close(mine, a.dt)
+            there = byColony.get(a.colony_id)
+            if there:
+                close(there, a.dt)
+            reign = {"queen": a.queen, "colony": a.colony, "start": a.dt, "end": None}
+            reigns.append(reign)
+            byQueen[a.queen_id] = byColony[a.colony_id] = reign
+        elif a.transaction_cd in (12, 13) and mine:
+            close(mine, a.dt)
+    return reigns
+
+
+def colonyReigns(colony, since=None):
+    """The queens that headed this colony, oldest first; with since, only
+    those heading it at some time from then on."""
+    from .models import Audit
+
+    queenIds = Audit.objects.filter(
+        colony=colony, transaction_cd=11, queen__isnull=False
+    ).values("queen_id")
+    audits = (
+        Audit.objects.filter(
+            transaction_cd__in=QUEEN_AUDIT_CODES, queen_id__in=queenIds
+        )
+        .select_related("queen", "colony")
+        .order_by("dt", "id")
+    )
+    out = [r for r in _reigns(audits) if r["colony"].pk == colony.pk]
+    if since:
+        out = [r for r in out if r["end"] is None or r["end"] >= since]
+    return out
+
+
+def queenReigns(queen):
+    """The colonies this queen has headed, oldest first, each with the
+    health of the colony while she headed it: "inspections" (how many) and
+    "health", the average Inspection.scoredHealth() of those that were
+    scored (None when none was)."""
+    from .models import Audit
+
+    audits = (
+        Audit.objects.filter(transaction_cd__in=QUEEN_AUDIT_CODES, queen=queen)
+        .select_related("queen", "colony", "colony__apiary")
+        .order_by("dt", "id")
+    )
+    reigns = _reigns(audits)
+    for r in reigns:
+        inspections = r["colony"].inspection_set.filter(dt__gte=r["start"])
+        if r["end"]:
+            inspections = inspections.filter(dt__lt=r["end"])
+        scores = [i.scoredHealth() for i in inspections]
+        scores = [s for s in scores if s is not None]
+        r["inspections"] = len(inspections)
+        r["scored"] = len(scores)
+        r["health"] = round(sum(scores) / len(scores)) if scores else None
+    return reigns
 
 
 def colonyLeaves(beek, colony, status, why):
