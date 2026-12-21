@@ -413,6 +413,135 @@ class ApiHoneyTests(BeekeeperApiBase):
                 self.assertEqual(self.client.delete(url, **headers).status_code, 405)
 
 
+class ApiQueenTests(BeekeeperApiBase):
+    """Card 923 (Queens 11): queens in the API, returned whatever the
+    beekeeper's queen tracking setting."""
+
+    @classmethod
+    def setUpTestData(cls):
+        super().setUpTestData()
+        from beedb.queens import introduceQueen
+
+        year = timezone.localdate().year
+        cls.mum = models.Queen.objects.create(
+            beek=cls.beek, ref="Mum", year=year - 3, status="R", markColour="red"
+        )
+        cls.queen = models.Queen.objects.create(
+            beek=cls.beek,
+            ref="Kuini",
+            year=year - 2,
+            markColour="yellow",
+            source="B",
+            mother=cls.mum,
+            clipped=True,
+        )
+        introduceQueen(
+            cls.beek,
+            cls.colony,
+            cls.queen,
+            "L",
+            timezone.now() - datetime.timedelta(days=30),
+        )
+        cls.spare = models.Queen.objects.create(
+            beek=cls.beek, ref="Spare", year=year, status="C"
+        )
+        cls.othersQueen = models.Queen.objects.create(
+            beek=cls.other, ref="NotMineQ", year=year
+        )
+
+    def test_list_current_queens(self):
+        data = self._get("api-queen-list").json()
+        self.assertEqual([q["name"] for q in data], ["Spare", "Kuini"])  # newest first
+        kuini = data[1]
+        self.assertEqual(kuini["status"], "L")
+        self.assertEqual(kuini["statusText"], "Laying")
+        self.assertEqual(kuini["colonyId"], self.colony.id)
+        self.assertEqual(kuini["colonyName"], "ApiKahu")
+        self.assertTrue(kuini["markColourText"].startswith("Yellow"))
+        self.assertEqual(kuini["sourceText"], dict(models.Queen.SOURCE_CHOICES)["B"])
+        self.assertEqual(kuini["ageYears"], 2)
+        self.assertTrue(kuini["replacementDue"])  # default replace age is 2
+        self.assertTrue(kuini["clipped"])
+        self.assertEqual(kuini["motherName"], "Mum")
+        self.assertIsNotNone(kuini["introduced"])
+        self.assertTrue(kuini["apiUrl"].endswith(f"/beedb/api/queens/{self.queen.id}/"))
+        self.assertIsNone(data[0]["colonyId"])  # Spare is caged, not in a colony
+
+    def test_list_all_includes_past_queens(self):
+        names = [
+            q["name"] for q in self._get("api-queen-list", query="?status=all").json()
+        ]
+        self.assertEqual(names, ["Spare", "Kuini", "Mum"])
+        mum = self._get("api-queen-list", query="?status=all").json()[2]
+        self.assertFalse(mum["current"])
+        self.assertFalse(mum["replacementDue"])  # not current
+
+    def test_queen_detail(self):
+        data = self._get("api-queen-detail", self.queen.id).json()
+        (col,) = data["colonies"]
+        self.assertEqual(col["colonyName"], "ApiKahu")
+        self.assertIsNone(col["to"])
+        self.assertEqual(col["inspectionCount"], 0)
+        self.assertIsNone(col["averageHealthScore"])
+        mum = self._get("api-queen-detail", self.mum.id).json()
+        self.assertEqual([d["name"] for d in mum["daughters"]], ["Kuini"])
+
+    def test_other_beekeepers_queen_is_404_and_not_listed(self):
+        self.assertEqual(
+            self._get("api-queen-detail", self.othersQueen.id).status_code, 404
+        )
+        names = [
+            q["name"] for q in self._get("api-queen-list", query="?status=all").json()
+        ]
+        self.assertNotIn("NotMineQ", names)
+
+    def test_colony_has_current_queen(self):
+        col = self._get("api-colony-detail", self.colony.id).json()
+        self.assertEqual(col["queen"]["name"], "Kuini")
+        self.assertEqual(col["queen"]["status"], "L")
+        self.assertTrue(col["queenRight"])
+        (listed,) = self._get("api-colony-list").json()
+        self.assertEqual(listed["queen"]["id"], self.queen.id)
+        dead = self._get("api-colony-detail", self.dead.id).json()
+        self.assertIsNone(dead["queen"])
+
+    def test_summary(self):
+        data = self._get("api-summary").json()
+        self.assertFalse(data["trackQueens"])
+        self.assertEqual(data["queenReplaceYears"], 2)
+        self.assertEqual(data["currentQueenCount"], 2)
+        self.assertTrue(data["queensUrl"].endswith("/beedb/api/queens/"))
+
+    def test_returned_whatever_the_tracking_setting(self):
+        for on in (False, True):
+            self.beek.profile.trackQueens = on  # type: ignore
+            self.beek.profile.save()  # type: ignore
+            with self.subTest(trackQueens=on):
+                self.assertEqual(len(self._get("api-queen-list").json()), 2)
+                col = self._get("api-colony-detail", self.colony.id).json()
+                self.assertEqual(col["queen"]["name"], "Kuini")
+                self.assertIs(self._get("api-summary").json()["trackQueens"], on)
+
+    def test_inspection_queen_fields(self):
+        models.Inspection.objects.create(
+            colony=self.colony, queenCells=3, markedQueenSeen=True
+        )
+        last = self._get("api-colony-detail", self.colony.id).json()["lastInspection"]
+        self.assertEqual(last["queenCells"], 3)
+        self.assertEqual(last["queenCellsText"], "Supersedure cells")
+        self.assertTrue(last["markedQueenSeen"])
+
+    def test_read_only_and_needs_a_key(self):
+        headers = {"HTTP_AUTHORIZATION": f"Token {self.token.key}"}
+        for url in (
+            reverse("beedb:api-queen-list"),
+            reverse("beedb:api-queen-detail", args=[self.queen.id]),
+        ):
+            with self.subTest(url):
+                self.assertEqual(self.client.post(url, {}, **headers).status_code, 405)
+                self.assertEqual(self.client.get(url).status_code, 401)
+
+
 class ApiAccessPageTests(TestCase):
     serialized_rollback = True
 

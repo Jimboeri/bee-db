@@ -13,7 +13,7 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 
 from . import honey, seasons
-from .models import Apiary, Colony, Diary, Extraction, TreatmentType
+from .models import Apiary, Colony, Diary, Extraction, Queen, TreatmentType
 from .serializers import (
     TreatmentTypeDetail,
     TreatmentTypeView,
@@ -21,6 +21,7 @@ from .serializers import (
     colonyData,
     extractionData,
     honeyReportData,
+    queenData,
 )
 
 
@@ -144,6 +145,13 @@ def apiSummary(request):
                 reverse("beedb:api-extraction-list")
             ),
             "honeyUrl": request.build_absolute_uri(reverse("beedb:api-honey")),
+            # Queens (card 923): returned whatever the tracking setting.
+            "trackQueens": user.profile.trackQueens,
+            "queenReplaceYears": user.profile.queenReplaceYears,
+            "currentQueenCount": _ownQueens(user)
+            .filter(status__in=Queen.CURRENT_STATUSES)
+            .count(),
+            "queensUrl": request.build_absolute_uri(reverse("beedb:api-queen-list")),
             "generated": timezone.now().isoformat(),
         }
     )
@@ -268,3 +276,36 @@ def apiHoney(request):
     return Response(
         honeyReportData(request, honey.honeyReport(request.user, count=count))
     )
+
+
+# --- Queens (card 923) --------------------------------------------------
+# Returned whatever the beekeeper's queen tracking setting (decided on
+# card 923): the data is theirs, and an API user may track queens
+# elsewhere.
+
+
+def _ownQueens(user):
+    return Queen.objects.filter(beek=user).select_related(
+        "beek__profile", "colony", "mother"
+    )
+
+
+@api_view(["GET"])
+@authentication_classes(_API_AUTH)
+@permission_classes([IsAuthenticated])
+def apiQueenList(request):
+    """Current queens (laying, virgin or caged); ?status=all includes dead,
+    missing, replaced, superseded and sold ones. Newest first."""
+    queens = _ownQueens(request.user).order_by("-year", "ref")
+    if request.GET.get("status") != "all":
+        queens = queens.filter(status__in=Queen.CURRENT_STATUSES)
+    return Response([queenData(request, q) for q in queens])
+
+
+@api_view(["GET"])
+@authentication_classes(_API_AUTH)
+@permission_classes([IsAuthenticated])
+def apiQueenDetail(request, queen_ref):
+    """One queen, with the colonies she has headed and her daughters."""
+    q = get_object_or_404(_ownQueens(request.user), pk=queen_ref)
+    return Response(queenData(request, q, detail=True))

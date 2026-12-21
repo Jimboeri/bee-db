@@ -244,6 +244,91 @@ def honeyReportData(request, report):
     }
 
 
+# --- Queens (card 923) ---------------------------------------------------
+# Always returned, whatever the beekeeper's queen tracking setting.
+
+
+def queenData(request, q, detail=False):
+    """A queen; detail=True adds the colonies she has headed (with the
+    colony's average health while she did) and her daughters."""
+    from .queens import queenReigns
+
+    age = q.ageYears()
+    data = {
+        "id": q.id,
+        "name": q.ref,
+        "year": q.year,
+        "emerged": _date(q.emergedDt),
+        "ageYears": age,
+        "replacementDue": q.isCurrent() and age >= q.beek.profile.queenReplaceYears,
+        "markColour": q.markColour or None,
+        "markColourText": q.get_markColour_display() if q.markColour else None,
+        "clipped": q.clipped,
+        "source": q.source,
+        "sourceText": q.get_source_display(),
+        "supplier": q.supplier or None,
+        "line": q.line or None,
+        "status": q.status,
+        "statusText": q.get_status_display(),
+        "statusDate": _iso(q.statusDt),
+        "current": q.isCurrent(),
+        "colonyId": q.colony_id,
+        "colonyName": q.colony.colonyID if q.colony else None,
+        "introduced": _iso(q.introducedDt) if q.colony else None,
+        "motherId": q.mother_id,
+        "motherName": q.mother.ref if q.mother else None,
+        "url": _link(request, "queenDetail", q.id),
+        "apiUrl": _link(request, "api-queen-detail", q.id),
+    }
+    if detail:
+        data.update(
+            {
+                "notes": q.notes or None,
+                "colonies": [
+                    {
+                        "colonyId": r["colony"].id,
+                        "colonyName": r["colony"].colonyID,
+                        "apiaryName": r["colony"].apiary.apiaryID,
+                        "from": _iso(r["start"]),
+                        "to": _iso(r["end"]),
+                        "inspectionCount": r["inspections"],
+                        "averageHealthScore": r["health"],
+                        "apiUrl": _link(request, "api-colony-detail", r["colony"].id),
+                    }
+                    for r in queenReigns(q)
+                ],
+                "daughters": [
+                    {
+                        "id": d.id,
+                        "name": d.ref,
+                        "apiUrl": _link(request, "api-queen-detail", d.id),
+                    }
+                    for d in q.daughters.order_by("year", "ref")
+                ],
+            }
+        )
+    return data
+
+
+def colonyQueenData(request, col):
+    """The colony's current queen, in brief, or None."""
+    from .queens import currentQueen
+
+    q = currentQueen(col)
+    if q is None:
+        return None
+    return {
+        "id": q.id,
+        "name": q.ref,
+        "status": q.status,
+        "statusText": q.get_status_display(),
+        "year": q.year,
+        "markColour": q.markColour or None,
+        "introduced": _iso(q.introducedDt),
+        "apiUrl": _link(request, "api-queen-detail", q.id),
+    }
+
+
 def colonyData(request, col, cycleDays, detail=False):
     """A colony; detail=True adds history, reminders, treatments and photos."""
     now = timezone.now()
@@ -260,6 +345,7 @@ def colonyData(request, col, cycleDays, detail=False):
         "size": col.size,
         "sizeText": _text(Colony.SIZE_CHOICES, col.size),
         "queenRight": col.queenRight,
+        "queen": colonyQueenData(request, col),
         "apiaryId": col.apiary_id,
         "apiaryName": col.apiary.apiaryID,
         "lastInspectionDate": _iso(last.dt) if last else None,

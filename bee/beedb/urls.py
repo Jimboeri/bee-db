@@ -180,6 +180,12 @@ urlpatterns = [
         name="api-extraction-detail",
     ),
     path("api/honey/", apiViews.apiHoney, name="api-honey"),
+    path("api/queens/", apiViews.apiQueenList, name="api-queen-list"),
+    path(
+        "api/queens/<int:queen_ref>/",
+        apiViews.apiQueenDetail,
+        name="api-queen-detail",
+    ),
     path(
         "api/colonies/<int:col_ref>/",
         apiViews.apiColonyDetail,
