@@ -44,7 +44,7 @@ from .forms import (
 
 from . import emails, forms, honey  # noqa: F811
 
-from .queens import currentQueen, queensEnabled
+from .queens import colonyLeaves, currentQueen, queensEnabled
 from .utils import isAppAdmin, staff_required, usrCheck
 
 import datetime
@@ -539,6 +539,11 @@ def colMoveSelect(request, col_ref, ap_ref):
     return render(request, "beedb/colMoveSelect.html", context)
 
 
+def _queenToShow(request, col):
+    """The colony's queen, to mention on a page, when the user tracks queens."""
+    return currentQueen(col) if queensEnabled(request.user) else None
+
+
 @login_required
 def colDead(request, col_ref):
     col = get_object_or_404(Colony, pk=col_ref)
@@ -562,13 +567,28 @@ def colDead(request, col_ref):
             else:
                 audit.detail = f"Colony {col.colonyID} appears to have absconded. Notes: {col.notes}"
             audit.save()
+            # Its queen died with it, or went with the swarm (card 917).
+            if col.status == "D":
+                colonyLeaves(
+                    request.user,
+                    col,
+                    "D",
+                    f"died with colony {col.colonyID}",
+                )
+            else:
+                colonyLeaves(
+                    request.user,
+                    col,
+                    "M",
+                    f"missing: colony {col.colonyID} absconded",
+                )
 
             return HttpResponseRedirect(reverse("beedb:colDetail", args=[col.id]))  # type: ignore
     # if a GET (or any other method) we'll create a blank form
     else:
         nf = forms.ColonyDeadForm(instance=col)
 
-    context = {"form": nf, "col": col}
+    context = {"form": nf, "col": col, "queen": _queenToShow(request, col)}
     return render(request, "beedb/colDead.html", context)
 
 
@@ -925,13 +945,21 @@ def colTransfer(request, col_ref):
             )
             audit.detail = f"Colony sold to {transRec.beek_name} "
             audit.save()
+            # The queen goes with the colony (card 917).
+            colonyLeaves(
+                request.user,
+                col,
+                "X",
+                f"went with colony {col.colonyID} to "
+                f"{transRec.beek_name or 'another beekeeper'}",
+            )
 
             return HttpResponseRedirect(reverse("beedb:apDetail", args=[col.apiary.id]))  # type: ignore
     # if a GET (or any other method) we'll create a blank form
     else:
         nf = forms.TransferForm()
 
-    context = {"form": nf, "col": col}
+    context = {"form": nf, "col": col, "queen": _queenToShow(request, col)}
     return render(request, "beedb/colTransfer.html", context)
 
 

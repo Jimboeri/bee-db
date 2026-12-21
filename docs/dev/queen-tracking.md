@@ -1,0 +1,308 @@
+# Queen tracking specification
+
+This is the specification for queen tracking: what it must do, and the
+decisions made while designing and building it. Change it when a
+requirement or decision changes, and keep it in step with the code.
+
+The work is Deck card 18, split into cards 913 to 924 ("Queens 1" to
+"Queens 12"). Each section below says which card builds it and whether it is
+done.
+
+| Card | Queens | Part | State |
+|---|---|---|---|
+| 913 | 1 | [The preference](#turning-queen-tracking-on-and-off) | Done |
+| 914 | 2 | [The `Queen` model](#data-model) | Done |
+| 915 | 3 | [Queen register pages](#queen-register-pages) | Done |
+| 916 | 4 | [Introducing and replacing a queen](#introducing-and-replacing-a-queen) | Done |
+| 917 | 5 | [Colony dies, absconds or is sold](#colony-events) | Built, not yet merged |
+| 918 | 6 | [Combine and split](#colony-events) | Planned |
+| 919 | 7 | [Queen fields on inspections](#inspections) | Planned |
+| 920 | 8 | [Automatic reminders](#reminders) | Planned |
+| 921 | 9 | [Weekly summary email](#weekly-summary-email) | Planned |
+| 922 | 10 | [Reports](#reports) | Planned |
+| 923 | 11 | [API](#api) | Planned |
+| 924 | 12 | [User guide, demo data, screenshots](#documentation) | Planned |
+
+## Turning queen tracking on and off
+
+Not every beekeeper wants to track queens, so it is an option each
+beekeeper turns on for themselves.
+
+- `Profile.trackQueens`, off by default. Migration `0014`.
+- It is set on its own **Queen preferences** page (`queenPrefDetail`),
+  linked from the profile side menu and the account dropdown. It is not on
+  the Inspection preferences page.
+- The same page holds `Profile.queenReplaceYears`: replace queens after this
+  many years, 1 to 10, default 2. It drives the "old queens" list in the
+  weekly email.
+- **When it is off:** queen pages, menu items, the colony page's Queen row,
+  queen notes on other pages, inspection fields and email sections are all
+  hidden. Queen URLs send the beekeeper to Queen preferences with the
+  message "Queen tracking is off. Turn it on to see your queens."
+- **No data is ever deleted** by turning it off. Turning it back on brings
+  everything back.
+- **Checking it in code:**
+  - views: `queens.queensEnabled(user)`;
+  - templates: `trackQueens`, from the `queen_settings` context processor;
+  - the redirect: `queens.queensOffRedirect(request)`.
+- The fields that were already there before queen tracking,
+  `Colony.queenRight` and `Inspection.queen_seen`, stay visible to everyone
+  whatever the setting.
+
+## Data model
+
+### `Queen`
+
+A queen belongs to the **beekeeper**, not to a colony. She can be caged,
+banked, sold or dead, so she has to exist without one. Migration `0015`.
+
+| Field | Meaning |
+|---|---|
+| `beek` | Owner. Deleting the user deletes their queens. |
+| `colony` | The colony she heads **now**, or empty. Set only by [introducing her](#introducing-and-replacing-a-queen), never on the queen form. Set to empty if the colony is deleted. |
+| `ref` | Name or tag, up to 50 characters. |
+| `year` | Year she emerged, 1990 to 2100. Required unless `emergedDt` is given. |
+| `emergedDt` | Date she emerged, optional. When given it sets `year`. |
+| `markColour` | Not marked, white, yellow, red, green, blue or other. |
+| `clipped` | Wing clipped. |
+| `source` | Unknown, own rearing, bought, swarm, supersedure or emergency. |
+| `supplier`, `line` | Free text. |
+| `mother` | Another of the beekeeper's queens, optional. Her daughters are `mother.daughters`. |
+| `introducedDt` | When she went into her current colony. |
+| `status`, `statusDt` | See [statuses](#statuses). `statusDt` is when the status last changed. |
+| `notes` | Free text. |
+
+Queens are listed newest year first, then by `ref`.
+
+**Lineage** is only the `mother` link for now. Queen-rearing batches (graft
+date, cells, mating success) may be wanted later; keep the model open to
+adding them.
+
+### Statuses
+
+| Code | Status | Current? |
+|---|---|---|
+| `L` | Laying | Yes |
+| `V` | Virgin / not yet mated (also used for a queen cell) | Yes |
+| `C` | Caged or banked | Yes |
+| `S` | Superseded | No |
+| `R` | Replaced | No |
+| `D` | Dead | No |
+| `M` | Missing | No |
+| `X` | Sold or given away | No |
+
+`Queen.CURRENT_STATUSES` and `Queen.isCurrent()` say which are current. Only
+a current queen can head a colony.
+
+### Marking colours
+
+The international colour code, by the last digit of the year she emerged:
+1 or 6 white, 2 or 7 yellow, 3 or 8 red, 4 or 9 green, 5 or 0 blue.
+`models.markColourForYear(year)` and `Queen.suggestedColour()` give it. The
+colour is **suggested**, never forced: the beekeeper can pick any colour,
+"other" or "not marked".
+
+### Age
+
+`Queen.ageYears()` is in whole years. It works from `emergedDt` when that's
+recorded, otherwise from `year`, where she is 0 in the year she emerged. It is
+never negative.
+
+### History in `Audit`
+
+Queen history goes in the existing `Audit` table, not a separate history
+table. That keeps a single record of colony events. `Audit.queen` links the
+row to the queen, and is set to empty if the queen is deleted.
+
+| Code | Event |
+|---|---|
+| 11 | Queen introduced to a colony |
+| 12 | Queen removed or replaced: replaced, caged/banked, superseded or sold |
+| 13 | Queen died or went missing |
+| 14 | Any other status change |
+
+Each row has the queen, the colony (when she had one) and its apiary.
+
+## The queen rules
+
+Every change to which queen heads a colony goes through the functions in
+`beedb/queens.py`. That keeps the colony's `queenRight` flag and the `Audit`
+history in step. Views must not set `Queen.colony`, `Queen.status` or
+`Colony.queenRight` directly.
+
+| Function | Does |
+|---|---|
+| `currentQueen(colony)` | The colony's current queen, or `None`. |
+| `introduceQueen(beek, colony, queen, status, when, oldStatus="R")` | Puts a queen in, going in as laying, caged or virgin. Takes out any current queen first with `oldStatus`. |
+| `removeQueen(beek, queen, status, detail)` | Takes a queen out of her colony with a status. The colony is no longer queen-right. |
+| `setQueenStatus(beek, queen, status)` | Changes a queen's status and keeps her colony in step. |
+| `colonyLeaves(beek, colony, status, why)` | A colony died, absconded or was sold: takes out its queen, if one is recorded. |
+
+The rules:
+
+- **A colony is queen-right only with a mated, laying queen.** A caged queen,
+  a virgin or a queen cell doesn't make it queen-right yet. It becomes
+  queen-right when her status changes to laying.
+- A colony has at most one current queen. Introducing a queen takes out the
+  one there.
+- A queen who stops being current (dead, missing, replaced, superseded,
+  sold) is taken out of her colony, which is then not queen-right.
+- A caged or banked queen taken out of a colony stays current, so she is
+  still in the beekeeper's list and can be introduced again.
+- Only a queen who is current and in no colony can be introduced.
+
+## Queen register pages
+
+Card 915, in `queenViews.py`.
+
+- **Menu:** a **Queens** item in the menu bar, only when tracking is on.
+- **List** (`queenList`, `/beedb/queens/`): each queen's name, year, age, a
+  dot in her marking colour, her colony with its apiary, and her status.
+  It shows current queens by default; **All** (`?show=all`) shows the rest
+  too.
+- **Add** (`queenAdd`) and **Change** (`queenMod`), using `QueenForm`:
+  - A new queen starts with this year and its colour. On the page, changing
+    the year changes the colour unless the beekeeper has picked one.
+  - **Decision:** the date she emerged sets her year. It used to have to
+    match the year box, which stopped a queen from last season being saved
+    with this year still in the box. That was a bug found in testing.
+  - A date she emerged in the future is refused.
+  - The mother can only be one of the beekeeper's own queens, and never the
+    queen herself.
+  - There is no colony field.
+  - Changing the status goes through `setQueenStatus`.
+- **Detail** (`queenDetail`): status and since when, colony and when she was
+  introduced, age, colour, clipped, source, supplier, line, mother and
+  daughters, notes.
+- **Access:**
+  - Ownership is checked **before** the tracking setting, so another
+    beekeeper gets "not authorised" whatever their own setting.
+  - **Decision:** queen pages are owner only. There's no staff read-only
+    view (`?beek=`) for now.
+- **Decision:** there's no delete page. Setting the status covers a queen
+  leaving. A delete for mistakes can be added if wanted.
+
+## Introducing and replacing a queen
+
+Card 916. A queen gets her colony from the colony page, so every move is
+recorded.
+
+- **Colony page:** a **Queen** row, shown only to the owner with tracking on
+  (not to staff viewing with `?beek=`). It shows:
+  - the current queen with a link, or "No queen recorded";
+  - a "Not queen-right" badge when the colony isn't queen-right;
+  - for current colonies only, an **Introduce queen** or **Replace queen**
+    button.
+- **Introduce / Replace page** (`colQueen`, `/beedb/colony/queen/<id>/`,
+  `QueenIntroduceForm`):
+  - Pick one of the beekeeper's queens who can be introduced, or enter a new
+    one (name, year, colour, source).
+  - **She's going in:** mated and laying, in a cage to be released, or virgin
+    queen or queen cell.
+  - **Date introduced:** not in the future. Today is stored as now; another
+    day is stored as midday.
+  - **When replacing:** what happened to the queen there now: replaced
+    (taken out), dead, or caged/banked.
+  - Only for current colonies. A dead, absconded, sold or combined colony
+    redirects back to its page.
+
+## Colony events
+
+When a colony changes, its queen follows.
+
+| Event | Queen | Audit | Card |
+|---|---|---|---|
+| Colony died | Dead, taken out | 13 | 917 |
+| Colony absconded | Missing, taken out | 13 | 917 |
+| Colony sold or given away | Sold, taken out; the note says who to | 12 | 917 |
+| Colonies combined | Ask which queen stays; the other is removed | 12 | 918 |
+| Colony split | The beekeeper decides which colony keeps the current queen: the original or the new one. The other colony gets a new queen, a queen cell, or raises its own; `queenRight` set to match | 11 | 918 |
+| Colony moved to another apiary | No change | – | – |
+
+- **Pages:** the colony dead and sell pages tell the beekeeper what will
+  happen to the queen, when they track queens and a queen is recorded.
+- **Decision (card 918):** when a colony is split, the beekeeper chooses
+  which of the two colonies keeps the current queen. She isn't assumed to
+  stay in the original colony. If she moves to the new colony, she is
+  introduced there (Audit 11) and the original colony is no longer
+  queen-right until it gets a queen of its own.
+- **Decision (card 917):** a colony's queen follows these events **whatever
+  the tracking setting**, as long as a queen is recorded. The card first
+  said "only when tracking is on". But then a queen would stay current, and
+  laying, in a dead or sold colony, and be wrong when tracking was turned
+  back on. With tracking off the beekeeper sees no difference.
+
+## Inspections
+
+Card 919, planned.
+
+- `Inspection.queenCells`: not recorded, none, swarm, supersedure or
+  emergency.
+- `Inspection.markedQueenSeen`.
+- Both are shown on the inspection form, detail and summary **only when
+  tracking is on**, and included in the API's inspection data.
+
+## Reminders
+
+Card 920, planned. When a queen is introduced, add `Diary` reminders:
+
+- **Caged queen:** check she was released, about 5 days later.
+- **Queen cell or virgin:** check for eggs, about 3 weeks later.
+
+The introduce page shows the reminder, with a way to untick it.
+
+## Weekly summary email
+
+Card 921, planned. For beekeepers with tracking on, `procWeeklyReminders`
+adds two sections:
+
+- colonies that are not queen-right;
+- queens older than `queenReplaceYears`.
+
+The email doesn't change for beekeepers with tracking off.
+
+## Reports
+
+Card 922, planned.
+
+- **Colony report:** the queens that headed the colony in the period, from
+  Audit codes 11 to 14.
+- **Queen detail:** the colonies she has headed, and the average
+  `Inspection.scoredHealth()` of the inspections while she headed each one.
+  Use the existing health score; don't compute a new one.
+- Only when tracking is on.
+
+## API
+
+Card 923, planned.
+
+- A read-only `api/queens/` endpoint: own queens only, token or session
+  login, the same pattern as `api/extractions/`.
+- The current queen on `api/colonies/`.
+- **To decide in card 923:** what the API returns when tracking is off.
+- Document it in `docs/dev/api-guide.md`.
+
+## Documentation
+
+Card 924, planned.
+
+- A user guide page, `docs/user/queens.md`, added to the docs navigation and
+  `docs/user/overview.md`.
+- Queen and `Audit.queen` added to `docs/erd.md`.
+- `demo_data.py`: the demo beekeeper tracks queens and has some queens and
+  events.
+- Screenshots retaken with `tools/screenshots/take.sh`.
+
+## Testing
+
+Each card adds its own test module: `test_queen_preferences`, `test_queen`,
+`test_queen_pages`, `test_queen_colony` and `test_queen_colony_events`. The
+shared route tests cover every queen URL automatically:
+
+- `test_urls`: every route is listed;
+- `test_auth_coverage`: login is needed. Its owner has tracking on.
+- `test_cross_user`: other beekeepers are refused and nothing changes.
+  `Queen` is one of the tables it watches.
+
+Each card also gets a "Manual checks for you" comment on its Deck card for
+checking by hand.
