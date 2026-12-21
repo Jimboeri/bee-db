@@ -25,6 +25,7 @@ like that if you didn't check it.
 | **Temper** | *Calm bees*, *Bees a bit defensive* or *Bees attack beekeeper* |
 | **Brood frames** | The number of frames with brood on them |
 | **Queen seen** | Tick it if you saw the queen |
+| **Marked queen seen**, **Queen cells** | Only if you [track queens](queens.md#inspections) |
 | **Notes** | Anything else: what you did, what to look for next time |
 
 In each list the first choice is the best and the last the worst.

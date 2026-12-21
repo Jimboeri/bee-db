@@ -15,13 +15,13 @@ done.
 | 915 | 3 | [Queen register pages](#queen-register-pages) | Done |
 | 916 | 4 | [Introducing and replacing a queen](#introducing-and-replacing-a-queen) | Done |
 | 917 | 5 | [Colony dies, absconds or is sold](#colony-events) | Done |
-| 918 | 6 | [Combine and split](#colony-events) | Built, not yet merged |
+| 918 | 6 | [Combine and split](#colony-events) | Done |
 | 919 | 7 | [Queen fields on inspections](#inspections) | Done |
-| 920 | 8 | [Automatic reminders](#reminders) | Planned |
+| 920 | 8 | [Automatic reminders](#reminders) | Done |
 | 921 | 9 | [Weekly summary email](#weekly-summary-email) | Done |
 | 922 | 10 | [Reports](#reports) | Done |
 | 923 | 11 | [API](#api) | Done |
-| 924 | 12 | [User guide, demo data, screenshots](#documentation) | Planned |
+| 924 | 12 | [User guide, demo data, screenshots](#documentation) | Done |
 | 925 | – | [Default names for unnamed queens](#default-names) | Done |
 
 ## Turning queen tracking on and off
@@ -405,19 +405,32 @@ Card 923. Reference: [API guide](api-guide.md#your-queens).
 
 ## Documentation
 
-Card 924, planned.
+Card 924.
 
-- A user guide page, `docs/user/queens.md`, added to the docs navigation and
-  `docs/user/overview.md`.
-- Queen and `Audit.queen` added to `docs/erd.md`.
-- `demo_data.py`: the demo beekeeper tracks queens and has some queens and
-  events.
-- Screenshots retaken with `tools/screenshots/take.sh`.
+- User guide: [Queens](../user/queens.md), in the navigation after
+  Reminders and in the overview's contents. The colonies, inspections,
+  reminders, reports and other-features pages link to it where queens
+  change what they show.
+- `docs/erd.md` is generated from the models (card 577), so `Queen`,
+  `Audit.queen` and the inspection queen fields are already in it;
+  `test_datamodel` keeps it up to date.
+- `demo_data.py`: the demo beekeeper tracks queens, with queens and a queen
+  history made through the `beedb.queens` rules (see
+  [Updating screenshots](screenshots.md#the-demo-beekeeper)). The ids of
+  Aroha, Tui's queen, Rata's queen, Hine and Spare are in the demo JSON as
+  `queens`.
+- New screenshots under `docs/img/queens/`. Every screenshot was retaken,
+  because pages such as the colony page and the inspection form now show
+  queen details for the demo beekeeper.
 
 ## Testing
 
 Each card adds its own test module: `test_queen_preferences`, `test_queen`,
-`test_queen_pages`, `test_queen_colony` and `test_queen_colony_events`. The
+`test_queen_pages`, `test_queen_colony`, `test_queen_colony_events`,
+`test_queen_names`, `test_queen_combine_split`, `test_queen_inspection`,
+`test_queen_reminders`, `test_queen_weekly_email` and `test_queen_reports`;
+the API's are `ApiQueenTests` in `test_api`, and the demo beekeeper's
+`test_queens_for_the_screenshots` in `test_demo_data`. The
 shared route tests cover every queen URL automatically:
 
 - `test_urls`: every route is listed;

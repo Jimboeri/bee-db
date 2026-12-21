@@ -26,6 +26,10 @@ Enter a **Subject**, such as "Add a second super", and if you like a
 **Description** with more detail. The **Due** date starts a week from
 today; change it to when the job needs doing. Press **Add reminder**.
 
+If you [track queens](queens.md), introducing a caged queen or a queen cell
+can add a reminder for you: to check she was released, or to check for
+eggs. See [Introducing or replacing a queen](queens.md#introducing-or-replacing-a-queen).
+
 ## Seeing your reminders
 
 A colony's page lists its **Reminders** that aren't done yet, soonest

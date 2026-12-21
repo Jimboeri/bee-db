@@ -278,6 +278,16 @@ SHOTS = [
     ),
     # Reports
     Shot("reports/menu", "/beedb/reports/"),
+    # Queens (card 924)
+    Shot("queens/preferences", "/beedb/queenPrefDetail/"),
+    Shot("queens/list", "/beedb/queens/"),
+    Shot("queens/add", "/beedb/queen/add/", fullPage=True),
+    Shot("queens/detail", "/beedb/queen/{queens[aroha]}/", fullPage=True),
+    Shot("queens/colony", "/beedb/colony/{colonies[rata]}/", element="#col_detail"),
+    Shot("queens/introduce", "/beedb/colony/queen/{colonies[rata]}/", fullPage=True),
+    Shot(
+        "queens/report", "/beedb/colReport/{colonies[rata]}/3", element="#report_queens"
+    ),
     Shot("reports/colony-choose", "/beedb/colReportChoose/", fullPage=True),
     Shot("reports/colony", "/beedb/colReport/{colonies[kahu]}/3", fullPage=True),
     Shot("reports/apiary-choose", "/beedb/apReportChoose/", fullPage=True),

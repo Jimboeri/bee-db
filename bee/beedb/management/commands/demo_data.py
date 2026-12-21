@@ -51,11 +51,19 @@ from beedb.models import (
     Feedback,
     Inspection,
     Picture,
+    Queen,
     Transfer,
     Treatment,
     TreatmentType,
+    markColourForYear,
 )
 
+from beedb.queens import (
+    addQueenReminder,
+    introduceQueen,
+    removeQueen,
+    setQueenStatus,
+)
 from beedb.seasons import honeySeason
 
 DEMO_USERNAME = "demo@example.com"
@@ -295,6 +303,7 @@ class Command(BaseCommand):
         # No emails for the demo beekeeper.
         prof.commsWeeklySummary = False
         prof.commsInspectionReminder = False
+        prof.trackQueens = True  # queen tracking (card 924)
         prof.save()
 
         # --- Apiaries --------------------------------------------------
@@ -434,6 +443,86 @@ class Command(BaseCommand):
             detail="Apiary Old Riverside retired",
         )
 
+        # --- Queens (card 924) ------------------------------------------
+        # Every colony change goes through beedb.queens, as in the app, so
+        # the queen history (Audit codes 11-14) is real. Dates that the
+        # rules set to "now" are moved back afterwards.
+        today = timezone.localdate()
+
+        def queen(ref, year, **kw):
+            kw.setdefault("markColour", markColourForYear(year))
+            return Queen.objects.create(
+                beek=beek, ref=ref or Queen.defaultRef(beek, year), year=year, **kw
+            )
+
+        def statusOn(q, days, code=None):
+            """Date her last status change (and its Audit row) days ago."""
+            Queen.objects.filter(pk=q.pk).update(statusDt=_ago(days))
+            if code:
+                Audit.objects.filter(queen=q, transaction_cd=code).update(dt=_ago(days))
+
+        aroha = queen(
+            "Aroha",
+            today.year - 3,
+            source="B",
+            supplier="Sample Queens Ltd",
+            line="Carniolan",
+            clipped=True,
+            notes="Gentle and productive. Due for replacing.",
+        )
+        introduceQueen(beek, kahu, aroha, "L", _ago(400))
+        statusOn(aroha, 400)
+        # Tui raised its own queen after the walk-away split from Kahu.
+        tuiEmerged = today - datetime.timedelta(days=47)
+        tuiQueen = queen(
+            None,
+            tuiEmerged.year,
+            emergedDt=tuiEmerged,
+            source="A",
+            mother=aroha,
+            line="Carniolan",
+        )
+        introduceQueen(beek, tui, tuiQueen, "V", _ago(60))
+        setQueenStatus(beek, tuiQueen, "L")
+        statusOn(tuiQueen, 25, code=14)
+        # Rata's swarm queen was replaced with a queen cell from Kahu.
+        swarmQueen = queen(None, today.year - 1, source="W", markColour="")
+        introduceQueen(beek, rata, swarmQueen, "L", _ago(90))
+        cellDay = today - datetime.timedelta(days=12)
+        rataQueen = queen(None, cellDay.year, source="O", mother=aroha, markColour="")
+        introduceQueen(beek, rata, rataQueen, "V", _ago(12), oldStatus="R")
+        statusOn(swarmQueen, 12)
+        statusOn(rataQueen, 12)
+        addQueenReminder(beek, rata, rataQueen, "V", _ago(12))
+        hine = queen("Hine", today.year - 1, source="B", supplier="Sample Queens Ltd")
+        introduceQueen(beek, kowhai, hine, "C", _ago(300))
+        setQueenStatus(beek, hine, "L")
+        statusOn(hine, 295, code=14)
+        pohuQueen = queen(None, today.year - 2, notes="Came with the hive.")
+        introduceQueen(beek, pohutukawa, pohuQueen, "L", _ago(200))
+        statusOn(pohuQueen, 200)
+        # Queens of colonies that are gone.
+        for col, days, status, why in (
+            (nikau, 30, "R", "taken out when colony Nikau was combined into Kowhai"),
+            (miro, 50, "D", "died with colony Miro"),
+            (matai, 120, "X", "sold with colony Matai"),
+        ):
+            q = queen(None, today.year - 2, source="W")
+            introduceQueen(beek, col, q, "L", _ago(400))
+            removeQueen(beek, q, status, f"Queen {q.ref} {why}", when=_ago(days))
+            statusOn(q, days)
+            # The rules mark the colony as just changed; put it back.
+            Colony.objects.filter(pk=col.pk).update(lastAction=_ago(days))
+        spare = queen(
+            "Spare",
+            today.year,
+            source="B",
+            supplier="Sample Queens Ltd",
+            status="C",
+            notes="Banked in a nuc, ready if a colony needs her.",
+        )
+        statusOn(spare, 20)
+
         # --- Inspections ------------------------------------------------
         # (days ago, numbers, eggs, varroa, weight, disease, temper, brood, queen seen, notes)
         plans = {
@@ -468,9 +557,10 @@ class Command(BaseCommand):
             ],
         }
         inspections = {}
+        byDay = {}
         for col, rows in plans.items():
             for days, num, egg, var, wt, dis, tmp, brood, qs, notes in rows:
-                inspections[col] = Inspection.objects.create(
+                inspections[col] = byDay[col, days] = Inspection.objects.create(
                     colony=col,
                     dt=_ago(days),
                     numbers=num,
@@ -485,6 +575,13 @@ class Command(BaseCommand):
                     size=col.size,
                 )
             Colony.objects.filter(pk=col.pk).update(lastAction=_ago(rows[-1][0]))
+        # Queen fields (card 919): Kahu's and Kowhai's queens are marked.
+        Inspection.objects.filter(colony__in=[kahu, kowhai], queen_seen=True).update(
+            markedQueenSeen=True
+        )
+        Inspection.objects.filter(colony=kahu).update(queenCells=1)
+        Inspection.objects.filter(pk=byDay[kahu, 90].pk).update(queenCells=2)
+        Inspection.objects.filter(pk=byDay[rata, 20].pk).update(queenCells=1)
 
         # --- Reminders --------------------------------------------------
         overdue = Diary.objects.create(
@@ -659,4 +756,11 @@ class Command(BaseCommand):
             "season": honeySeason(home.latitude)["year"],
             "pictures": {"colony": colPic.pk, "inspection": insPic.pk},
             "feedback": fb.pk,
+            "queens": {
+                "aroha": aroha.pk,
+                "tui": tuiQueen.pk,
+                "rata": rataQueen.pk,
+                "hine": hine.pk,
+                "spare": spare.pk,
+            },
         }

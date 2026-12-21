@@ -111,6 +111,10 @@ then click **Split colony**.
 The new colony is added to the same apiary, and its history records the
 colony it was split from. Move it afterwards if it goes to another site.
 
+If you [track queens](queens.md), the split page also asks which colony
+keeps the queen, and whether the other raises its own queen or gets one
+now. See [When colonies change](queens.md#when-colonies-change).
+
 ## Combining colonies
 
 When you unite two colonies, open the one that carries on (the main
@@ -129,6 +133,9 @@ Click **Yes, combine** to confirm.
 The main colony carries on as before. The other colony is marked
 **Combined** and leaves your colony lists; its history is kept.
 
+If you [track queens](queens.md) and both colonies have a queen, the
+confirm page asks which queen stays and what happened to the other.
+
 ## Selling or giving away a colony
 
 Click **Other actions**, then **Sell/give colony**. Enter the date, the new
@@ -145,6 +152,10 @@ Click **Other actions**, then **Colony Dead**. Choose **Dead** or
 **Submit**.
 
 ![Recording a dead colony](../img/colonies/dead.png)
+
+If a queen is recorded for the colony, she is recorded as dead (or missing
+if the colony absconded). A sold colony's queen is recorded as sold with
+it.
 
 ## Colonies that are no longer current
 

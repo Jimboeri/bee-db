@@ -11,7 +11,8 @@ Choose **Reports** in the menu bar.
 A colony report lists everything recorded for one colony over a period,
 newest first: inspections, varroa treatments,
 [honey extractions](honey.md), and events such as being split, moved or
-combined.
+combined. If you [track queens](queens.md#reports), it also lists the
+queens that headed the colony.
 
 Choose **Colony report**. Pick a **Duration** first, then click the colony.
 
