@@ -732,6 +732,34 @@ class QueenIntroduceForm(forms.Form):
         return timezone.make_aware(datetime.datetime.combine(day, datetime.time(12)))
 
 
+class QueenSplitForm(forms.Form):
+    """The queen when splitting a colony (card 918), for a beekeeper who
+    tracks queens. hasQueen: the colony has a current queen, so ask which
+    colony keeps her."""
+
+    queenTo = forms.ChoiceField(
+        label="Which colony keeps the queen",
+        choices=[("original", "The original colony"), ("new", "The new colony")],
+        initial="original",
+        widget=forms.RadioSelect,
+    )
+    queenless = forms.ChoiceField(
+        label="The colony without a queen",
+        choices=[
+            ("raise", "Raises its own queen (walk-away split)"),
+            ("give", "Gets a queen or queen cell now"),
+        ],
+        initial="raise",
+        widget=forms.RadioSelect,
+    )
+
+    def __init__(self, *args, hasQueen, **kwargs):
+        super().__init__(*args, prefix="q", **kwargs)
+        if not hasQueen:
+            del self.fields["queenTo"]
+            self.fields["queenless"].label = "The new colony"
+
+
 class UserFeedbackModelForm(forms.ModelForm):
     class Meta:
         model = models.Feedback

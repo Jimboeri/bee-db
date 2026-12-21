@@ -141,21 +141,28 @@ def introduceQueen(beek, colony, queen, status, when, oldStatus="R"):
                 f"Queen {old.ref} replaced in colony {colony.colonyID} by "
                 f"{queen.ref}: {_statusName(oldStatus)}",
             )
+        # A queen moving from another colony leaves it without a queen.
+        fromCol = queen.colony if queen.colony_id != colony.id else None
         queen.colony = colony
         queen.introducedDt = when
-        queen.status = status
-        queen.statusDt = timezone.now()
+        if queen.status != status:
+            queen.status = status
+            queen.statusDt = timezone.now()
         queen.save()
+        if fromCol:
+            fromCol.queenRight = False
+            fromCol.save()
         colony.queenRight = status == "L"
         colony.lastAction = timezone.now()
         colony.save()
+        moved = f", moved from colony {fromCol.colonyID}" if fromCol else ""
         _audit(
             beek,
             11,
             queen,
             colony,
             f"Queen {queen.ref} introduced to colony {colony.colonyID}: "
-            f"{_statusName(status)}",
+            f"{_statusName(status)}{moved}",
         )
 
 
@@ -168,3 +175,39 @@ def colonyLeaves(beek, colony, status, why):
     if queen:
         removeQueen(beek, queen, status, f"Queen {queen.ref} {why}")
     return queen
+
+
+def combineQueens(beek, keepCol, goneCol, keep=None, otherStatus="R"):
+    """goneCol is being combined into keepCol (card 918). keep: the queen
+    the beekeeper chose to keep when both have one (else keepCol's queen
+    stays); the other is taken out with otherStatus. When only goneCol has a
+    queen, she moves to keepCol."""
+    from django.utils import timezone
+
+    q1, q2 = currentQueen(keepCol), currentQueen(goneCol)
+    if not q2:
+        return
+    if not q1 or (keep is not None and keep.pk == q2.pk):
+        introduceQueen(beek, keepCol, q2, q2.status, timezone.now(), otherStatus)
+        return
+    removeQueen(
+        beek,
+        q2,
+        otherStatus,
+        f"Queen {q2.ref} taken out when colony {goneCol.colonyID} was combined "
+        f"into {keepCol.colonyID}: {_statusName(otherStatus)}",
+    )
+
+
+def splitQueen(beek, original, newCol, queenTo="original"):
+    """A new colony was split from original (card 918). Its queen stays, or
+    moves to the new colony when queenTo is "new". The colony left without
+    her is not queen-right."""
+    from django.utils import timezone
+
+    queen = currentQueen(original)
+    if queen and queenTo == "new":
+        introduceQueen(beek, newCol, queen, queen.status, timezone.now())
+    else:
+        newCol.queenRight = False
+        newCol.save()

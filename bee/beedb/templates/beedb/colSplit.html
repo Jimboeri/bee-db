@@ -20,6 +20,19 @@ Colony split
           <table>
             {{ form.as_table }}
           </table>
+          {% if queenForm %}
+            {% comment %}The queen (card 918), for a beekeeper who tracks queens.{% endcomment %}
+            <div id="split_queen" class="my-2">
+              {% if queen %}<p>Queen now: <a href="{% url 'beedb:queenDetail' queen.id %}" class="text-warning">{{ queen }}</a></p>{% endif %}
+              {{ queenForm.non_field_errors }}
+              {% for field in queenForm %}
+                <fieldset class="form-group">
+                  <legend class="col-form-label pt-0">{{ field.label }}</legend>
+                  {{ field }} {{ field.errors }}
+                </fieldset>
+              {% endfor %}
+            </div>
+          {% endif %}
         <input type="submit" value="Split colony">
         <span id="ap_cancel_button" class="cancel_button">
           <a href="{% url 'beedb:colDetail' col.id %}" class="btn btn-link btn-outline-warning" role="button">Cancel</a>

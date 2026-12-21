@@ -509,6 +509,7 @@ class Queen(models.Model):
         ("W", "Swarm"),
         ("S", "Supersedure"),
         ("E", "Emergency"),
+        ("A", "Walk-away split"),
     ]
 
     # Laying, virgin and caged/banked queens are current; the rest are past.
