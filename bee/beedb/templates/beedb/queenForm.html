@@ -28,7 +28,7 @@ introducing her to a colony, not here.
           {{ field }} {{ field.errors }}
           {% if field.name == "markColour" %}<small class="form-text text-muted">Suggested from the year she emerged, using the international marking colours.</small>{% endif %}
           {% if field.name == "emergedDt" %}<small class="form-text text-muted">Optional. Her age comes from this date, or from the year if it's empty.</small>{% endif %}
-          {% if field.name == "year" %}<small class="form-text text-muted">{{ field.help_text }}</small>{% endif %}
+          {% if field.name == "year" or field.name == "ref" %}<small class="form-text text-muted">{{ field.help_text }}</small>{% endif %}
         </div>
       {% endif %}
     {% endfor %}
@@ -54,7 +54,7 @@ introducing her to a colony, not here.
     var emerged = document.getElementById("id_emergedDt");
     function fromDate() {
       var m = /^(\d{4})-/.exec(emerged.value);
-      if (m) { year.value = m[1]; suggest(); }
+      if (m) { year.value = m[1]; year.dispatchEvent(new Event("input")); }
     }
     emerged.addEventListener("input", fromDate);
     emerged.addEventListener("change", fromDate);
@@ -62,4 +62,5 @@ introducing her to a colony, not here.
     $(emerged).on("pick.datepicker", function () { setTimeout(fromDate, 0); });
   })();
 </script>
+{% include "beedb/_queenNameScript.html" %}
 {% endblock %}

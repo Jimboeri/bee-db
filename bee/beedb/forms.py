@@ -17,6 +17,7 @@ from .widgets import FengyuanChenDatePickerInput
 from . import models
 import os
 import datetime
+import json
 import decimal
 import logging
 
@@ -545,6 +546,26 @@ class QueenPreferenceModelForm(forms.ModelForm):
         }
 
 
+QUEEN_NAME_HELP = (
+    "No name? Leave it empty, or press Tab to use the one shown, "
+    "e.g. #2026-1 for your first 2026 queen without a name."
+)
+
+
+def _queenNameField(form, beek, year=None):
+    """Card 925: the name box proposes a default name ("#<year>-<n>") that
+    Tab accepts. The page's script works out the proposal for the year in
+    the year box from data-next: {year: next number}."""
+    field = form.fields["ref"]
+    field.required = False
+    field.help_text = QUEEN_NAME_HELP
+    nums = models.Queen.nextDefaultNumbers(beek)
+    year = year or timezone.localdate().year
+    field.widget.attrs["data-next"] = json.dumps(nums)
+    field.widget.attrs["placeholder"] = f"#{year}-{nums.get(year, 1)}"
+    field.widget.attrs["autocomplete"] = "off"
+
+
 class QueenForm(forms.ModelForm):
     """Add or change a queen (card 915). The colony she heads and when she
     went in are set by introducing her to a colony, not here.
@@ -578,6 +599,8 @@ class QueenForm(forms.ModelForm):
             mothers = mothers.exclude(pk=self.instance.pk)
         self.fields["mother"].queryset = mothers
         self.fields["mother"].required = False
+        self.beek = beek
+        _queenNameField(self, beek, self.instance.year if self.instance.pk else None)
         self.fields["year"].required = False
         self.fields[
             "year"
@@ -603,6 +626,9 @@ class QueenForm(forms.ModelForm):
                 self.errors.pop("year", None)
         elif data.get("year") is None and "year" not in self.errors:
             self.add_error("year", "Enter the year she emerged, or the date.")
+        if not data.get("ref") and data.get("year"):
+            data["ref"] = models.Queen.defaultRef(self.beek, data["year"])
+            self.errors.pop("ref", None)
         return data
 
 
@@ -663,6 +689,7 @@ class QueenIntroduceForm(forms.Form):
         )
         if current is None:
             del self.fields["oldStatus"]
+        _queenNameField(self, beek)
         year = timezone.localdate().year
         self.initial.setdefault("year", year)
         self.initial.setdefault("markColour", models.markColourForYear(year))
@@ -678,10 +705,10 @@ class QueenIntroduceForm(forms.Form):
     def clean(self):
         data = super().clean()
         if not data.get("existing"):
-            if not data.get("ref"):
-                self.add_error("ref", "Pick a queen above, or give the new one a name.")
             if data.get("year") is None and "year" not in self.errors:
                 self.add_error("year", "Enter the year she emerged.")
+            elif not data.get("ref") and data.get("year"):
+                data["ref"] = models.Queen.defaultRef(self.beek, data["year"])
         return data
 
     def queen(self):
