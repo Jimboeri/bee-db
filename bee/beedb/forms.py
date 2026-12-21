@@ -686,6 +686,14 @@ class QueenIntroduceForm(forms.Form):
     oldStatus = forms.ChoiceField(
         label="What happened to the queen there now", choices=OLD_CHOICES, initial="R"
     )
+    addReminder = forms.BooleanField(
+        label="Add a reminder",
+        required=False,
+        initial=True,
+        widget=forms.CheckboxInput(attrs={"class": "form-check-input"}),
+        help_text="For a caged queen, to check she was released; for a virgin "
+        "or queen cell, to check for eggs.",
+    )
 
     def __init__(self, *args, beek, current=None, **kwargs):
         super().__init__(*args, **kwargs)

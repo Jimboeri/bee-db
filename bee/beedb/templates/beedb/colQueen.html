@@ -48,6 +48,15 @@ the beekeeper's queens who isn't in a colony, or enter a new one.
       {{ form.introducedDt.label_tag }}
       {{ form.introducedDt }} {{ form.introducedDt.errors }}
     </div>
+    <div id="queen_reminder" class="form-check mb-3">
+      {{ form.addReminder }}
+      <label class="form-check-label" for="{{ form.addReminder.id_for_label }}">
+        Add a reminder
+        <span class="queen-reminder" data-arrival="C">to check she was released, {{ reminderDays.C }} days after she goes in</span>
+        <span class="queen-reminder" data-arrival="V">to check for eggs, {{ reminderDays.V }} days after she goes in</span>
+      </label>
+      {{ form.addReminder.errors }}
+    </div>
     {% if form.oldStatus %}
       <div class="form-group">
         {{ form.oldStatus.label_tag }}
@@ -68,6 +77,21 @@ the beekeeper's queens who isn't in a colony, or enter a new one.
     function sync() { newBox.style.display = existing.value ? "none" : ""; }
     existing.addEventListener("change", sync);
     sync();
+    // The reminder offered depends on how she goes in; a laying queen needs none.
+    var arrival = document.getElementById("id_arrival");
+    var reminder = document.getElementById("queen_reminder");
+    var reminderTexts = reminder.querySelectorAll(".queen-reminder");
+    function syncReminder() {
+      var any = false;
+      reminderTexts.forEach(function (t) {
+        var on = t.getAttribute("data-arrival") === arrival.value;
+        t.style.display = on ? "" : "none";
+        any = any || on;
+      });
+      reminder.style.display = any ? "" : "none";
+    }
+    arrival.addEventListener("change", syncReminder);
+    syncReminder();
     // Suggest the marking colour from the year, unless one was picked.
     var colours = ["blue", "white", "yellow", "red", "green"];
     var year = document.getElementById("id_year");

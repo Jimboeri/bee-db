@@ -166,6 +166,63 @@ def introduceQueen(beek, colony, queen, status, when, oldStatus="R"):
         )
 
 
+# Reminders made when a queen is introduced (card 920), by how she goes in:
+# status -> (days after introduction, subject, details). A laying queen
+# needs none.
+REMINDERS = {
+    "C": (
+        5,
+        "Check queen {queen} was released",
+        "Queen {queen} went into colony {colony} in a cage on {date}. "
+        "Check she is out of the cage, and release her if not.",
+    ),
+    "V": (
+        21,
+        "Check colony {colony} for eggs",
+        "Queen {queen} went into colony {colony} as a virgin or queen cell on "
+        "{date}. Check for eggs to see that she has mated and is laying.",
+    ),
+}
+
+
+def reminderDays(status):
+    """Days until the check for a queen going in with status, or None."""
+    rule = REMINDERS.get(status)
+    return rule[0] if rule else None
+
+
+def addQueenReminder(beek, colony, queen, status, when):
+    """Add the Diary reminder for a queen just introduced with status (card
+    920). Returns it, or None when this status needs no check or its due
+    date has already passed (a back-dated introduction)."""
+    import datetime
+
+    from django.utils import timezone
+
+    from .models import Diary
+
+    rule = REMINDERS.get(status)
+    if rule is None:
+        return None
+    days, subject, details = rule
+    due = when + datetime.timedelta(days=days)
+    if due <= timezone.now():
+        return None
+    words = {
+        "queen": queen.ref,
+        "colony": colony.colonyID,
+        "date": timezone.localtime(when).strftime("%-d %b %Y"),
+    }
+    return Diary.objects.create(
+        beek=beek,
+        apiary=colony.apiary,
+        colony=colony,
+        dueDt=due,
+        subject=subject.format(**words)[:100],
+        details=details.format(**words),
+    )
+
+
 def colonyLeaves(beek, colony, status, why):
     """A colony died, absconded or was sold: take its current queen out with
     this status (dead, missing or sold). Done whether or not the beekeeper
