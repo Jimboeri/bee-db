@@ -248,6 +248,7 @@ class Command(BaseCommand):
             "beedb/email/weekly_summary.html",
             {
                 "apList": background.weeklySummary(beek),
+                "queens": background.weeklyQueens(beek),
                 "beek": beek,
                 "web_base_url": base,
             },

@@ -18,7 +18,7 @@ done.
 | 918 | 6 | [Combine and split](#colony-events) | Built, not yet merged |
 | 919 | 7 | [Queen fields on inspections](#inspections) | Done |
 | 920 | 8 | [Automatic reminders](#reminders) | Planned |
-| 921 | 9 | [Weekly summary email](#weekly-summary-email) | Planned |
+| 921 | 9 | [Weekly summary email](#weekly-summary-email) | Done |
 | 922 | 10 | [Reports](#reports) | Planned |
 | 923 | 11 | [API](#api) | Planned |
 | 924 | 12 | [User guide, demo data, screenshots](#documentation) | Planned |
@@ -321,13 +321,28 @@ reminder is added for the colony, depending on how she goes in:
 
 ## Weekly summary email
 
-Card 921, planned. For beekeepers with tracking on, `procWeeklyReminders`
-adds two sections:
+Card 921. For beekeepers with tracking on, `procWeeklyReminders` adds a
+**Queens** section to the weekly summary email, from
+`queens.weeklyQueens(beek)`:
 
-- colonies that are not queen-right;
-- queens older than `queenReplaceYears`.
-
-The email doesn't change for beekeepers with tracking off.
+- **Colonies that are not queen-right:** current colonies with
+  `queenRight` off, by apiary then colony. Each says whether a queen is in
+  it (a caged or virgin queen, with her status and date introduced) or
+  that no queen is recorded.
+- **Queens due for replacing:** current queens (laying, virgin or caged,
+  in a colony or not) whose age (`Queen.ageYears()`) is **at or past**
+  `queenReplaceYears`, oldest first, with the colony each is in.
+- **Decision (card 921):** "older than the replacement age" is taken as
+  at or past it: with the default of 2 years, a queen is listed from the
+  year she turns 2. Age counts whole years from the emerged date when it is
+  known, otherwise from the year she emerged.
+- The section is left out when both lists are empty. With tracking on,
+  the email's footer also links to the queen preferences.
+- With tracking off, `weeklyQueens()` returns `None` and the email doesn't
+  change. The email is still only sent when the beekeeper has current
+  colonies or apiary reminders, as before.
+- The demo beekeeper's email (written by `demo_data`) uses the same
+  section.
 
 ## Reports
 

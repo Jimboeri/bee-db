@@ -223,6 +223,41 @@ def addQueenReminder(beek, colony, queen, status, when):
     )
 
 
+def weeklyQueens(beek, today=None):
+    """The queens part of a beekeeper's weekly summary email (card 921), or
+    None when they have queen tracking off (the email doesn't change).
+
+    notQueenRight: current colonies without a laying queen, each as
+    {"colony", "queen"} where queen is any caged or virgin queen in it.
+    oldQueens: current queens at or past the beekeeper's replacement age
+    (Profile.queenReplaceYears), oldest first, each as {"queen", "age"}.
+    """
+    from .models import Colony, Queen
+
+    if not queensEnabled(beek):
+        return None
+    colonies = (
+        Colony.objects.filter(apiary__beek=beek, status="C", queenRight=False)
+        .select_related("apiary")
+        .order_by("apiary__apiaryID", "colonyID")
+    )
+    notQueenRight = [{"colony": c, "queen": currentQueen(c)} for c in colonies]
+    years = beek.profile.queenReplaceYears
+    oldQueens = []
+    for q in Queen.objects.filter(
+        beek=beek, status__in=Queen.CURRENT_STATUSES
+    ).select_related("colony"):
+        age = q.ageYears(today)
+        if age >= years:
+            oldQueens.append({"queen": q, "age": age})
+    oldQueens.sort(key=lambda d: (-d["age"], d["queen"].ref))
+    return {
+        "notQueenRight": notQueenRight,
+        "oldQueens": oldQueens,
+        "replaceYears": years,
+    }
+
+
 def colonyLeaves(beek, colony, status, why):
     """A colony died, absconded or was sold: take its current queen out with
     this status (dead, missing or sold). Done whether or not the beekeeper

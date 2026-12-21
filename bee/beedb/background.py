@@ -30,6 +30,7 @@ from django.contrib.auth.models import User  # type: ignore # noqa: E402
 # Season helpers live in beedb.seasons so the web app can use them without
 # importing this module; imported here under the old names.
 from beedb.seasons import currentInspectionCycle, seasonCheck  # noqa: E402,F401
+from beedb.queens import weeklyQueens  # noqa: E402
 from beedb.models import (  # noqa: E402
     Apiary,
     # Profile,
@@ -322,6 +323,7 @@ def procWeeklyReminders():
             if len(apiaryDets) > 0:
                 context = {
                     "apList": apiaryDets,
+                    "queens": weeklyQueens(beek),  # None when tracking is off
                     "beek": beek,
                     "web_base_url": eWeb_Base_URL,
                 }
