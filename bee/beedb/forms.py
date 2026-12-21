@@ -606,6 +606,105 @@ class QueenForm(forms.ModelForm):
         return data
 
 
+class QueenIntroduceForm(forms.Form):
+    """Introduce a queen to a colony, or replace its queen (card 916).
+
+    Pick one of the beekeeper's queens who isn't in a colony, or enter a
+    new one. current: the colony's queen now, or None; when there is one
+    the form asks what happened to her."""
+
+    ARRIVAL_CHOICES = [
+        ("L", "Mated and laying"),
+        ("C", "In a cage, to be released"),
+        ("V", "Virgin queen or queen cell"),
+    ]
+    OLD_CHOICES = [
+        ("R", "Replaced (taken out)"),
+        ("D", "Dead"),
+        ("C", "Caged or banked"),
+    ]
+
+    existing = forms.ModelChoiceField(
+        queryset=models.Queen.objects.none(),
+        required=False,
+        empty_label="A new queen (enter her below)",
+        label="Queen",
+    )
+    ref = forms.CharField(label="Name or tag", max_length=50, required=False)
+    year = forms.IntegerField(
+        label="Year she emerged", min_value=1990, max_value=2100, required=False
+    )
+    markColour = forms.ChoiceField(
+        label="Marking colour", choices=models.Queen.MARK_CHOICES, required=False
+    )
+    source = forms.ChoiceField(
+        choices=models.Queen.SOURCE_CHOICES, initial="U", required=False
+    )
+    arrival = forms.ChoiceField(
+        label="She's going in", choices=ARRIVAL_CHOICES, initial="L"
+    )
+    introducedDt = forms.DateField(
+        label="Date introduced",
+        initial=datetime.date.today,
+        widget=FengyuanChenDatePickerInput(),
+    )
+    oldStatus = forms.ChoiceField(
+        label="What happened to the queen there now", choices=OLD_CHOICES, initial="R"
+    )
+
+    def __init__(self, *args, beek, current=None, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.beek = beek
+        self.current = current
+        self.fields["existing"].queryset = models.Queen.objects.filter(
+            beek=beek,
+            colony__isnull=True,
+            status__in=models.Queen.CURRENT_STATUSES,
+        )
+        if current is None:
+            del self.fields["oldStatus"]
+        year = timezone.localdate().year
+        self.initial.setdefault("year", year)
+        self.initial.setdefault("markColour", models.markColourForYear(year))
+        for field in self.fields.values():
+            field.widget.attrs.setdefault("class", "form-control")
+
+    def clean_introducedDt(self):
+        dt = self.cleaned_data["introducedDt"]
+        if dt > timezone.localdate():
+            raise forms.ValidationError("This date is in the future.")
+        return dt
+
+    def clean(self):
+        data = super().clean()
+        if not data.get("existing"):
+            if not data.get("ref"):
+                self.add_error("ref", "Pick a queen above, or give the new one a name.")
+            if data.get("year") is None and "year" not in self.errors:
+                self.add_error("year", "Enter the year she emerged.")
+        return data
+
+    def queen(self):
+        """The queen to introduce: the one picked, or a new unsaved one."""
+        data = self.cleaned_data
+        if data.get("existing"):
+            return data["existing"]
+        return models.Queen(
+            beek=self.beek,
+            ref=data["ref"],
+            year=data["year"],
+            markColour=data.get("markColour") or "",
+            source=data.get("source") or "U",
+        )
+
+    def introducedAt(self):
+        """The date introduced as a time: now for today, else midday."""
+        day = self.cleaned_data["introducedDt"]
+        if day == timezone.localdate():
+            return timezone.now()
+        return timezone.make_aware(datetime.datetime.combine(day, datetime.time(12)))
+
+
 class UserFeedbackModelForm(forms.ModelForm):
     class Meta:
         model = models.Feedback

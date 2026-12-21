@@ -65,6 +65,7 @@ ROUTES = {
     "queenAdd": ([], "/beedb/queen/add/", queenViews.queenAdd),
     "queenDetail": ([9], "/beedb/queen/9/", queenViews.queenDetail),
     "queenMod": ([9], "/beedb/queen/modify/9/", queenViews.queenMod),
+    "colQueen": ([2], "/beedb/colony/queen/2/", queenViews.colQueen),
     "exAdd": ([1], "/beedb/apiary/extraction/1/", honeyViews.exAdd),
     "colExAdd": ([2], "/beedb/colony/extraction/2/", honeyViews.colExAdd),
     "exDetail": ([8], "/beedb/extraction/8/", honeyViews.exDetail),

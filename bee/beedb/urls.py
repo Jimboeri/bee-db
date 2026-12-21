@@ -72,6 +72,7 @@ urlpatterns = [
     path("queen/add/", queenViews.queenAdd, name="queenAdd"),
     path("queen/<int:queen_ref>/", queenViews.queenDetail, name="queenDetail"),
     path("queen/modify/<int:queen_ref>/", queenViews.queenMod, name="queenMod"),
+    path("colony/queen/<int:col_ref>/", queenViews.colQueen, name="colQueen"),
     # Honey extraction (card 337)
     path("apiary/extraction/<int:ap_ref>/", honeyViews.exAdd, name="exAdd"),
     path("colony/extraction/<int:col_ref>/", honeyViews.colExAdd, name="colExAdd"),

@@ -44,6 +44,7 @@ from .forms import (
 
 from . import emails, forms, honey  # noqa: F811
 
+from .queens import currentQueen, queensEnabled
 from .utils import isAppAdmin, staff_required, usrCheck
 
 import datetime
@@ -437,6 +438,10 @@ def colDetail(request, col_ref):
     context["colPicsCount"] = colPics.count()
     # Honey extracted this season (card 337).
     context["honey"] = honey.colonySeason(col)
+    # The colony's queen (card 916), for an owner who tracks queens.
+    context["showQueen"] = usrInfo["isOwner"] and queensEnabled(request.user)
+    if context["showQueen"]:
+        context["queen"] = currentQueen(col)
 
     return render(request, "beedb/colDetail.html", context)
 
