@@ -36,6 +36,16 @@
   <td>Queen seen:</td>
   <td>{{ form.queen_seen }} {{ form.queen_seen.errors }}</td>
 </tr>
+{% if form.queenCells %}
+<tr>
+  <td>Marked queen seen:</td>
+  <td>{{ form.markedQueenSeen }} {{ form.markedQueenSeen.errors }}</td>
+</tr>
+<tr>
+  <td>Queen cells:</td>
+  <td>{{ form.queenCells }}<br>{{ form.queenCells.help_text }} {{ form.queenCells.errors }}</td>
+</tr>
+{% endif %}
 <tr>
   <td>Notes:</td>
   <td>{{ form.notes }} {{ form.notes.errors }}</td>

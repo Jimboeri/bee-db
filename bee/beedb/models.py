@@ -24,6 +24,14 @@ VARROA_CHOICES = [
     (5, "More than 15 varroa / 300 bees"),
 ]
 
+QUEEN_CELL_CHOICES = [
+    (0, "Not recorded"),
+    (1, "None"),
+    (2, "Swarm cells"),
+    (3, "Supersedure cells"),
+    (4, "Emergency cells"),
+]
+
 EGG_CHOICES = [
     (0, "Not recorded"),
     (1, "Lots of eggs & larvae, good brood pattern"),
@@ -337,6 +345,18 @@ class Inspection(models.Model):
     )
 
     queen_seen = models.BooleanField(default=False)
+    # Queen tracking (card 919): only on the pages when tracking is on
+    queenCells = models.IntegerField(
+        "Queen cells",
+        help_text="Any queen cells, and what kind?",
+        choices=QUEEN_CELL_CHOICES,
+        default=0,
+    )
+    markedQueenSeen = models.BooleanField(
+        "Marked queen seen",
+        default=False,
+        help_text="Was the colony's marked queen seen?",
+    )
     # addDiary = models.BooleanField(default=False, help_text="Add a reminder?")
     # addTreatment = models.BooleanField(
     #    default=False, help_text="Add a reminder?")

@@ -148,6 +148,8 @@ erDiagram
         int temper
         int broodFrames
         bool queen_seen
+        int queenCells
+        bool markedQueenSeen
         int size
     }
     MESSAGE {

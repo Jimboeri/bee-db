@@ -16,7 +16,7 @@ done.
 | 916 | 4 | [Introducing and replacing a queen](#introducing-and-replacing-a-queen) | Done |
 | 917 | 5 | [Colony dies, absconds or is sold](#colony-events) | Done |
 | 918 | 6 | [Combine and split](#colony-events) | Built, not yet merged |
-| 919 | 7 | [Queen fields on inspections](#inspections) | Planned |
+| 919 | 7 | [Queen fields on inspections](#inspections) | Done |
 | 920 | 8 | [Automatic reminders](#reminders) | Planned |
 | 921 | 9 | [Weekly summary email](#weekly-summary-email) | Planned |
 | 922 | 10 | [Reports](#reports) | Planned |
@@ -270,13 +270,27 @@ When a colony changes, its queen follows.
 
 ## Inspections
 
-Card 919, planned.
+Card 919.
 
-- `Inspection.queenCells`: not recorded, none, swarm, supersedure or
-  emergency.
-- `Inspection.markedQueenSeen`.
-- Both are shown on the inspection form, detail and summary **only when
-  tracking is on**, and included in the API's inspection data.
+| Field | Values |
+|---|---|
+| `Inspection.queenCells` | 0 not recorded (the default), 1 none, 2 swarm cells, 3 supersedure cells, 4 emergency cells |
+| `Inspection.markedQueenSeen` | Yes / no, default no. Separate from the existing `queen_seen`, which everyone sees |
+
+- Both are shown on the inspection add and edit form, the inspection
+  detail page and the inspection summary **only when tracking is on**.
+- **Decision (card 919):** with tracking off the fields are left out of the
+  form, not just hidden, so editing an inspection keeps what they hold and
+  nothing posted for them is saved.
+- The tracking setting used is the signed-in beekeeper's. Only the owner
+  can add or edit an inspection; a superuser viewing someone else's
+  inspection sees the fields if their own tracking is on.
+- The API's inspection data always includes `queenCells`,
+  `queenCellsText` and `markedQueenSeen`. With tracking off they hold the
+  defaults. Card 923 decides whether the API hides queen data when
+  tracking is off.
+- Recording queen cells doesn't change the colony's queen or
+  `queenRight`; it's information for the beekeeper (and later reports).
 
 ## Reminders
 

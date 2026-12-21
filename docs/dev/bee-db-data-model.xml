@@ -44,7 +44,7 @@
     </element>
     <element identifier="id-Inspection" xsi:type="DataObject">
       <name xml:lang="en">Inspection</name>
-      <documentation xml:lang="en">A colony inspection: numbers, eggs, varroa, weight, disease, temper, brood frames, queen seen. Gives the health score. Fields: id, colony (link to Colony), dt, notes, numbers, eggs, varroa, weight, disease, temper, broodFrames, queen_seen, size.</documentation>
+      <documentation xml:lang="en">A colony inspection: numbers, eggs, varroa, weight, disease, temper, brood frames, queen seen. Gives the health score. Fields: id, colony (link to Colony), dt, notes, numbers, eggs, varroa, weight, disease, temper, broodFrames, queen_seen, queenCells, markedQueenSeen, size.</documentation>
     </element>
     <element identifier="id-Message" xsi:type="DataObject">
       <name xml:lang="en">Message</name>
