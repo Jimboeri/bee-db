@@ -1,0 +1,229 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<model xmlns="http://www.opengroup.org/xsd/archimate/3.0/"
+       xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:schemaLocation="http://www.opengroup.org/xsd/archimate/3.0/ http://www.opengroup.org/xsd/archimate/3.1/archimate3_Diagram.xsd"
+       identifier="id-beedb-data-model">
+  <name xml:lang="en">Bee-db data model</name>
+  <documentation xml:lang="en">The tables of the bee-db beekeeping records system, made from its Django models by manage.py datamodel. Composition: deleting the parent deletes the child. Association: any other link, pointing from the table that holds the link.</documentation>
+  <elements>
+    <element identifier="id-User" xsi:type="DataObject">
+      <name xml:lang="en">User</name>
+      <documentation xml:lang="en">A beekeeper's login (Django's user). Every beekeeper's data hangs off their user. Fields: id, username, first_name, last_name, email, is_staff.</documentation>
+    </element>
+    <element identifier="id-Apiary" xsi:type="DataObject">
+      <name xml:lang="en">Apiary</name>
+      <documentation xml:lang="en">A site where a beekeeper keeps colonies, with its location. Current or retired. Fields: id, beek (link to User), apiaryID, descr, latitude, longitude, ownerResident, residentPhone, address, location, hazards, status, status_dt.</documentation>
+    </element>
+    <element identifier="id-Audit" xsi:type="DataObject">
+      <name xml:lang="en">Audit</name>
+      <documentation xml:lang="en">The history of colony and queen events (split, combine, transfer, dead, queen introduced ...), by transaction code. Fields: id, dt, beek (link to User), apiary (link to Apiary), colony (link to Colony), colony1 (link to Colony), transaction_cd, detail, transfer (link to Transfer), queen (link to Queen).</documentation>
+    </element>
+    <element identifier="id-Colony" xsi:type="DataObject">
+      <name xml:lang="en">Colony</name>
+      <documentation xml:lang="en">A colony (hive) in an apiary. Current, dead, absconded, sold/given or combined. Fields: id, apiary (link to Apiary), colonyID, descr, notes, status, status_dt, lastAction, queenRight, size.</documentation>
+    </element>
+    <element identifier="id-Config" xsi:type="DataObject">
+      <name xml:lang="en">Config</name>
+      <documentation xml:lang="en">Settings and last-run times for the background process. Fields: id, key, configDt, configValue, lastUpdate.</documentation>
+    </element>
+    <element identifier="id-Diary" xsi:type="DataObject">
+      <name xml:lang="en">Diary</name>
+      <documentation xml:lang="en">A reminder for a colony or apiary, with due and notified dates. Fields: id, beek (link to User), apiary (link to Apiary), colony (link to Colony), createdDt, startDt, dueDt, notifyDt, subject, details, completed.</documentation>
+    </element>
+    <element identifier="id-Extraction" xsi:type="DataObject">
+      <name xml:lang="en">Extraction</name>
+      <documentation xml:lang="en">One honey harvest from an apiary: either a total for mixed honey, or each colony weighed. Fields: id, apiary (link to Apiary), dt, honeyType, totalKg, notes, insertDt.</documentation>
+    </element>
+    <element identifier="id-ExtractionColony" xsi:type="DataObject">
+      <name xml:lang="en">ExtractionColony</name>
+      <documentation xml:lang="en">A colony the honey in an extraction came from, with its weight when weighed separately. Fields: id, extraction (link to Extraction), colony (link to Colony), kg.</documentation>
+    </element>
+    <element identifier="id-Feedback" xsi:type="DataObject">
+      <name xml:lang="en">Feedback</name>
+      <documentation xml:lang="en">Feedback, bug reports and ideas from beekeepers, with the developer's replies. Fields: id, beek (link to User), subject, detail, feedbackType, status, devComment, createdDt, lstStatusDt, lstCommentDt.</documentation>
+    </element>
+    <element identifier="id-Inspection" xsi:type="DataObject">
+      <name xml:lang="en">Inspection</name>
+      <documentation xml:lang="en">A colony inspection: numbers, eggs, varroa, weight, disease, temper, brood frames, queen seen. Gives the health score. Fields: id, colony (link to Colony), dt, notes, numbers, eggs, varroa, weight, disease, temper, broodFrames, queen_seen, size.</documentation>
+    </element>
+    <element identifier="id-Message" xsi:type="DataObject">
+      <name xml:lang="en">Message</name>
+      <documentation xml:lang="en">An email waiting for, or sent by, the background process. Fields: id, beek (link to User), subject, body, html, processed, createdDt, processedDt, attempts, lastTryDt.</documentation>
+    </element>
+    <element identifier="id-Picture" xsi:type="DataObject">
+      <name xml:lang="en">Picture</name>
+      <documentation xml:lang="en">A photo of an apiary, colony or inspection, with its thumbnail. Fields: id, title, img, beek (link to User), apiary (link to Apiary), colony (link to Colony), inspection (link to Inspection), uploadDt, thumbnail.</documentation>
+    </element>
+    <element identifier="id-Profile" xsi:type="DataObject">
+      <name xml:lang="en">Profile</name>
+      <documentation xml:lang="en">A beekeeper's details and preferences: inspection periods, emails, queen tracking. Made automatically for every user. Fields: id, user (link to User), phoneNumber, bkRegistration, address, lastApiary (link to Apiary), inspectPeriodSummer, inspectPeriodAutumn, inspectPeriodWinter, inspectPeriodSpring, inspectHealthIndex, inspectManualIndex, inspectDiaryAdd, commsWeeklySummary, commsInspectionReminder, commsLstWeeklyEmail, trackQueens, queenReplaceYears.</documentation>
+    </element>
+    <element identifier="id-Queen" xsi:type="DataObject">
+      <name xml:lang="en">Queen</name>
+      <documentation xml:lang="en">A queen bee. Belongs to the beekeeper; colony is the colony she heads now. Only used when the beekeeper tracks queens. Fields: id, beek (link to User), colony (link to Colony), ref, year, emergedDt, markColour, clipped, source, supplier, line, mother (link to Queen), introducedDt, status, statusDt, notes.</documentation>
+    </element>
+    <element identifier="id-SizeChoice" xsi:type="DataObject">
+      <name xml:lang="en">SizeChoice</name>
+      <documentation xml:lang="en">The wording for inspection numbers and weights, by colony size. Loaded from sizeChoice.json. Fields: id, size, type, value, text.</documentation>
+    </element>
+    <element identifier="id-Transfer" xsi:type="DataObject">
+      <name xml:lang="en">Transfer</name>
+      <documentation xml:lang="en">Details of a colony coming from or going to another beekeeper, or a split. Fields: id, colony (link to Colony), dt, outgoing, transaction, beek_name, beek_registration, beek_email, beek_phone, beek_address, notes, cost, location, size.</documentation>
+    </element>
+    <element identifier="id-Treatment" xsi:type="DataObject">
+      <name xml:lang="en">Treatment</name>
+      <documentation xml:lang="en">A treatment put into a colony, and when it came out. Fields: id, treatmentType (link to TreatmentType), colony (link to Colony), completed, insertDt, removeDt, trNotes, inspection (link to Inspection), preVarroa, postVarroa.</documentation>
+    </element>
+    <element identifier="id-TreatmentType" xsi:type="DataObject">
+      <name xml:lang="en">TreatmentType</name>
+      <documentation xml:lang="en">A varroa treatment product and how to use it. Fields: id, name, manufacturer, organic, requireRemoval, daysInHive, url, description, instructions.</documentation>
+    </element>
+  </elements>
+  <relationships>
+    <relationship identifier="id-rel-Apiary-beek" source="id-User" target="id-Apiary" xsi:type="Composition">
+      <name xml:lang="en">beek</name>
+    </relationship>
+    <relationship identifier="id-rel-Audit-beek" source="id-User" target="id-Audit" xsi:type="Composition">
+      <name xml:lang="en">beek</name>
+    </relationship>
+    <relationship identifier="id-rel-Audit-apiary" source="id-Audit" target="id-Apiary" xsi:type="Association" isDirected="true">
+      <name xml:lang="en">apiary</name>
+    </relationship>
+    <relationship identifier="id-rel-Audit-colony" source="id-Audit" target="id-Colony" xsi:type="Association" isDirected="true">
+      <name xml:lang="en">colony</name>
+    </relationship>
+    <relationship identifier="id-rel-Audit-colony1" source="id-Audit" target="id-Colony" xsi:type="Association" isDirected="true">
+      <name xml:lang="en">colony1</name>
+    </relationship>
+    <relationship identifier="id-rel-Audit-transfer" source="id-Audit" target="id-Transfer" xsi:type="Association" isDirected="true">
+      <name xml:lang="en">transfer</name>
+    </relationship>
+    <relationship identifier="id-rel-Audit-queen" source="id-Audit" target="id-Queen" xsi:type="Association" isDirected="true">
+      <name xml:lang="en">queen</name>
+    </relationship>
+    <relationship identifier="id-rel-Colony-apiary" source="id-Apiary" target="id-Colony" xsi:type="Composition">
+      <name xml:lang="en">apiary</name>
+    </relationship>
+    <relationship identifier="id-rel-Diary-beek" source="id-User" target="id-Diary" xsi:type="Composition">
+      <name xml:lang="en">beek</name>
+    </relationship>
+    <relationship identifier="id-rel-Diary-apiary" source="id-Diary" target="id-Apiary" xsi:type="Association" isDirected="true">
+      <name xml:lang="en">apiary</name>
+    </relationship>
+    <relationship identifier="id-rel-Diary-colony" source="id-Diary" target="id-Colony" xsi:type="Association" isDirected="true">
+      <name xml:lang="en">colony</name>
+    </relationship>
+    <relationship identifier="id-rel-Extraction-apiary" source="id-Apiary" target="id-Extraction" xsi:type="Composition">
+      <name xml:lang="en">apiary</name>
+    </relationship>
+    <relationship identifier="id-rel-ExtractionColony-extraction" source="id-Extraction" target="id-ExtractionColony" xsi:type="Composition">
+      <name xml:lang="en">extraction</name>
+    </relationship>
+    <relationship identifier="id-rel-ExtractionColony-colony" source="id-Colony" target="id-ExtractionColony" xsi:type="Composition">
+      <name xml:lang="en">colony</name>
+    </relationship>
+    <relationship identifier="id-rel-Feedback-beek" source="id-User" target="id-Feedback" xsi:type="Composition">
+      <name xml:lang="en">beek</name>
+    </relationship>
+    <relationship identifier="id-rel-Inspection-colony" source="id-Colony" target="id-Inspection" xsi:type="Composition">
+      <name xml:lang="en">colony</name>
+    </relationship>
+    <relationship identifier="id-rel-Message-beek" source="id-User" target="id-Message" xsi:type="Composition">
+      <name xml:lang="en">beek</name>
+    </relationship>
+    <relationship identifier="id-rel-Picture-beek" source="id-Picture" target="id-User" xsi:type="Association" isDirected="true">
+      <name xml:lang="en">beek</name>
+    </relationship>
+    <relationship identifier="id-rel-Picture-apiary" source="id-Apiary" target="id-Picture" xsi:type="Composition">
+      <name xml:lang="en">apiary</name>
+    </relationship>
+    <relationship identifier="id-rel-Picture-colony" source="id-Colony" target="id-Picture" xsi:type="Composition">
+      <name xml:lang="en">colony</name>
+    </relationship>
+    <relationship identifier="id-rel-Picture-inspection" source="id-Inspection" target="id-Picture" xsi:type="Composition">
+      <name xml:lang="en">inspection</name>
+    </relationship>
+    <relationship identifier="id-rel-Profile-user" source="id-User" target="id-Profile" xsi:type="Composition">
+      <name xml:lang="en">user</name>
+    </relationship>
+    <relationship identifier="id-rel-Profile-lastApiary" source="id-Profile" target="id-Apiary" xsi:type="Association" isDirected="true">
+      <name xml:lang="en">lastApiary</name>
+    </relationship>
+    <relationship identifier="id-rel-Queen-beek" source="id-User" target="id-Queen" xsi:type="Composition">
+      <name xml:lang="en">beek</name>
+    </relationship>
+    <relationship identifier="id-rel-Queen-colony" source="id-Queen" target="id-Colony" xsi:type="Association" isDirected="true">
+      <name xml:lang="en">colony</name>
+    </relationship>
+    <relationship identifier="id-rel-Queen-mother" source="id-Queen" target="id-Queen" xsi:type="Association" isDirected="true">
+      <name xml:lang="en">mother</name>
+    </relationship>
+    <relationship identifier="id-rel-Transfer-colony" source="id-Transfer" target="id-Colony" xsi:type="Association" isDirected="true">
+      <name xml:lang="en">colony</name>
+    </relationship>
+    <relationship identifier="id-rel-Treatment-treatmentType" source="id-TreatmentType" target="id-Treatment" xsi:type="Composition">
+      <name xml:lang="en">treatmentType</name>
+    </relationship>
+    <relationship identifier="id-rel-Treatment-colony" source="id-Colony" target="id-Treatment" xsi:type="Composition">
+      <name xml:lang="en">colony</name>
+    </relationship>
+    <relationship identifier="id-rel-Treatment-inspection" source="id-Treatment" target="id-Inspection" xsi:type="Association" isDirected="true">
+      <name xml:lang="en">inspection</name>
+    </relationship>
+  </relationships>
+  <views>
+    <diagrams>
+      <view identifier="id-view-data-model" xsi:type="Diagram">
+        <name xml:lang="en">Bee-db data model</name>
+        <node identifier="id-node-User" elementRef="id-User" xsi:type="Element" x="20" y="20" w="150" h="60"/>
+        <node identifier="id-node-Profile" elementRef="id-Profile" xsi:type="Element" x="230" y="20" w="150" h="60"/>
+        <node identifier="id-node-Message" elementRef="id-Message" xsi:type="Element" x="440" y="20" w="150" h="60"/>
+        <node identifier="id-node-Feedback" elementRef="id-Feedback" xsi:type="Element" x="650" y="20" w="150" h="60"/>
+        <node identifier="id-node-Apiary" elementRef="id-Apiary" xsi:type="Element" x="20" y="150" w="150" h="60"/>
+        <node identifier="id-node-Audit" elementRef="id-Audit" xsi:type="Element" x="230" y="150" w="150" h="60"/>
+        <node identifier="id-node-Diary" elementRef="id-Diary" xsi:type="Element" x="440" y="150" w="150" h="60"/>
+        <node identifier="id-node-Picture" elementRef="id-Picture" xsi:type="Element" x="650" y="150" w="150" h="60"/>
+        <node identifier="id-node-Colony" elementRef="id-Colony" xsi:type="Element" x="20" y="280" w="150" h="60"/>
+        <node identifier="id-node-Transfer" elementRef="id-Transfer" xsi:type="Element" x="230" y="280" w="150" h="60"/>
+        <node identifier="id-node-Queen" elementRef="id-Queen" xsi:type="Element" x="440" y="280" w="150" h="60"/>
+        <node identifier="id-node-Extraction" elementRef="id-Extraction" xsi:type="Element" x="650" y="280" w="150" h="60"/>
+        <node identifier="id-node-ExtractionColony" elementRef="id-ExtractionColony" xsi:type="Element" x="860" y="280" w="150" h="60"/>
+        <node identifier="id-node-Inspection" elementRef="id-Inspection" xsi:type="Element" x="20" y="410" w="150" h="60"/>
+        <node identifier="id-node-Treatment" elementRef="id-Treatment" xsi:type="Element" x="230" y="410" w="150" h="60"/>
+        <node identifier="id-node-TreatmentType" elementRef="id-TreatmentType" xsi:type="Element" x="440" y="410" w="150" h="60"/>
+        <node identifier="id-node-Config" elementRef="id-Config" xsi:type="Element" x="20" y="540" w="150" h="60"/>
+        <node identifier="id-node-SizeChoice" elementRef="id-SizeChoice" xsi:type="Element" x="230" y="540" w="150" h="60"/>
+        <connection identifier="id-conn-Apiary-beek" relationshipRef="id-rel-Apiary-beek" xsi:type="Relationship" source="id-node-User" target="id-node-Apiary"/>
+        <connection identifier="id-conn-Audit-beek" relationshipRef="id-rel-Audit-beek" xsi:type="Relationship" source="id-node-User" target="id-node-Audit"/>
+        <connection identifier="id-conn-Audit-apiary" relationshipRef="id-rel-Audit-apiary" xsi:type="Relationship" source="id-node-Audit" target="id-node-Apiary"/>
+        <connection identifier="id-conn-Audit-colony" relationshipRef="id-rel-Audit-colony" xsi:type="Relationship" source="id-node-Audit" target="id-node-Colony"/>
+        <connection identifier="id-conn-Audit-colony1" relationshipRef="id-rel-Audit-colony1" xsi:type="Relationship" source="id-node-Audit" target="id-node-Colony"/>
+        <connection identifier="id-conn-Audit-transfer" relationshipRef="id-rel-Audit-transfer" xsi:type="Relationship" source="id-node-Audit" target="id-node-Transfer"/>
+        <connection identifier="id-conn-Audit-queen" relationshipRef="id-rel-Audit-queen" xsi:type="Relationship" source="id-node-Audit" target="id-node-Queen"/>
+        <connection identifier="id-conn-Colony-apiary" relationshipRef="id-rel-Colony-apiary" xsi:type="Relationship" source="id-node-Apiary" target="id-node-Colony"/>
+        <connection identifier="id-conn-Diary-beek" relationshipRef="id-rel-Diary-beek" xsi:type="Relationship" source="id-node-User" target="id-node-Diary"/>
+        <connection identifier="id-conn-Diary-apiary" relationshipRef="id-rel-Diary-apiary" xsi:type="Relationship" source="id-node-Diary" target="id-node-Apiary"/>
+        <connection identifier="id-conn-Diary-colony" relationshipRef="id-rel-Diary-colony" xsi:type="Relationship" source="id-node-Diary" target="id-node-Colony"/>
+        <connection identifier="id-conn-Extraction-apiary" relationshipRef="id-rel-Extraction-apiary" xsi:type="Relationship" source="id-node-Apiary" target="id-node-Extraction"/>
+        <connection identifier="id-conn-ExtractionColony-extraction" relationshipRef="id-rel-ExtractionColony-extraction" xsi:type="Relationship" source="id-node-Extraction" target="id-node-ExtractionColony"/>
+        <connection identifier="id-conn-ExtractionColony-colony" relationshipRef="id-rel-ExtractionColony-colony" xsi:type="Relationship" source="id-node-Colony" target="id-node-ExtractionColony"/>
+        <connection identifier="id-conn-Feedback-beek" relationshipRef="id-rel-Feedback-beek" xsi:type="Relationship" source="id-node-User" target="id-node-Feedback"/>
+        <connection identifier="id-conn-Inspection-colony" relationshipRef="id-rel-Inspection-colony" xsi:type="Relationship" source="id-node-Colony" target="id-node-Inspection"/>
+        <connection identifier="id-conn-Message-beek" relationshipRef="id-rel-Message-beek" xsi:type="Relationship" source="id-node-User" target="id-node-Message"/>
+        <connection identifier="id-conn-Picture-beek" relationshipRef="id-rel-Picture-beek" xsi:type="Relationship" source="id-node-Picture" target="id-node-User"/>
+        <connection identifier="id-conn-Picture-apiary" relationshipRef="id-rel-Picture-apiary" xsi:type="Relationship" source="id-node-Apiary" target="id-node-Picture"/>
+        <connection identifier="id-conn-Picture-colony" relationshipRef="id-rel-Picture-colony" xsi:type="Relationship" source="id-node-Colony" target="id-node-Picture"/>
+        <connection identifier="id-conn-Picture-inspection" relationshipRef="id-rel-Picture-inspection" xsi:type="Relationship" source="id-node-Inspection" target="id-node-Picture"/>
+        <connection identifier="id-conn-Profile-user" relationshipRef="id-rel-Profile-user" xsi:type="Relationship" source="id-node-User" target="id-node-Profile"/>
+        <connection identifier="id-conn-Profile-lastApiary" relationshipRef="id-rel-Profile-lastApiary" xsi:type="Relationship" source="id-node-Profile" target="id-node-Apiary"/>
+        <connection identifier="id-conn-Queen-beek" relationshipRef="id-rel-Queen-beek" xsi:type="Relationship" source="id-node-User" target="id-node-Queen"/>
+        <connection identifier="id-conn-Queen-colony" relationshipRef="id-rel-Queen-colony" xsi:type="Relationship" source="id-node-Queen" target="id-node-Colony"/>
+        <connection identifier="id-conn-Queen-mother" relationshipRef="id-rel-Queen-mother" xsi:type="Relationship" source="id-node-Queen" target="id-node-Queen"/>
+        <connection identifier="id-conn-Transfer-colony" relationshipRef="id-rel-Transfer-colony" xsi:type="Relationship" source="id-node-Transfer" target="id-node-Colony"/>
+        <connection identifier="id-conn-Treatment-treatmentType" relationshipRef="id-rel-Treatment-treatmentType" xsi:type="Relationship" source="id-node-TreatmentType" target="id-node-Treatment"/>
+        <connection identifier="id-conn-Treatment-colony" relationshipRef="id-rel-Treatment-colony" xsi:type="Relationship" source="id-node-Colony" target="id-node-Treatment"/>
+        <connection identifier="id-conn-Treatment-inspection" relationshipRef="id-rel-Treatment-inspection" xsi:type="Relationship" source="id-node-Treatment" target="id-node-Inspection"/>
+      </view>
+    </diagrams>
+  </views>
+</model>

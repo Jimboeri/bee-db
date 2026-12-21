@@ -38,6 +38,11 @@ docker run --rm -v $PWD:/docs squidfunk/mkdocs-material build --strict -d /tmp/s
 # Docs: rebuild the demo beekeeper and retake user-guide screenshots (stack must be running)
 tools/screenshots/take.sh [name-filter ...]
 
+# Docs: regenerate the data model (Mermaid ERD for docs/erd.md, ArchiMate file) after a model change;
+# test_datamodel fails until they match the models
+docker compose run --rm -T web python manage.py datamodel --format mermaid
+docker compose run --rm -T web python manage.py datamodel --format archimate > docs/dev/bee-db-data-model.xml
+
 # Postgres shell (inside the db container)
 psql -U postgres
 ```
