@@ -294,12 +294,30 @@ Card 919.
 
 ## Reminders
 
-Card 920, planned. When a queen is introduced, add `Diary` reminders:
+Card 920. When a queen is introduced on the Introduce queen page, a `Diary`
+reminder is added for the colony, depending on how she goes in:
 
-- **Caged queen:** check she was released, about 5 days later.
-- **Queen cell or virgin:** check for eggs, about 3 weeks later.
+| She goes in | Reminder | Due |
+|---|---|---|
+| In a cage (`C`) | "Check queen *name* was released" | 5 days after the date introduced |
+| Virgin or queen cell (`V`) | "Check colony *name* for eggs" | 21 days after the date introduced |
+| Mated and laying (`L`) | None | |
 
-The introduce page shows the reminder, with a way to untick it.
+- The rules are in `queens.REMINDERS` and `queens.addQueenReminder()`.
+- The page shows an **Add a reminder** tick box, ticked, with the text for
+  the way she goes in. It is hidden for a laying queen. Unticked, no
+  reminder is added.
+- The reminder's details say which queen went into which colony, and when.
+  It belongs to the colony and its apiary, so it shows on the colony page
+  and is emailed like any other reminder when it falls due.
+- A past date introduced is taken as midday that day, so the due date is
+  counted from then.
+- **Decision (card 920):** if the introduction is back-dated so far that
+  the check is already overdue, no reminder is added. It would only be
+  emailed straight away about a check that should already have happened.
+- This covers the queenless colony after a split, which goes to the
+  Introduce queen page. Splits, combines and the queen's own page add no
+  reminders.
 
 ## Weekly summary email
 

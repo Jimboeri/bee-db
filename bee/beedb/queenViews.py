@@ -12,10 +12,13 @@ from django.urls import reverse  # type: ignore
 from .forms import QueenForm, QueenIntroduceForm
 from .models import Colony, Queen
 from .queens import (
+    REMINDERS,
+    addQueenReminder,
     currentQueen,
     introduceQueen,
     queensEnabled,
     queensOffRedirect,
+    reminderDays,
     setQueenStatus,
 )
 
@@ -121,14 +124,20 @@ def colQueen(request, col_ref):
     if request.method == "POST":
         form = QueenIntroduceForm(request.POST, beek=request.user, current=current)
         if form.is_valid():
+            queen = form.queen()
+            arrival = form.cleaned_data["arrival"]
+            when = form.introducedAt()
             introduceQueen(
                 request.user,
                 col,
-                form.queen(),
-                form.cleaned_data["arrival"],
-                form.introducedAt(),
+                queen,
+                arrival,
+                when,
                 form.cleaned_data.get("oldStatus") or "R",
             )
+            if form.cleaned_data["addReminder"]:
+                # Shown in the colony page's reminders.
+                addQueenReminder(request.user, col, queen, arrival, when)
             return HttpResponseRedirect(colUrl)
     else:
         form = QueenIntroduceForm(beek=request.user, current=current)
@@ -138,5 +147,6 @@ def colQueen(request, col_ref):
         "current": current,
         "heading": "Replace queen" if current else "Introduce a queen",
         "returnUrl": colUrl,
+        "reminderDays": {k: reminderDays(k) for k in REMINDERS},
     }
     return render(request, "beedb/colQueen.html", context)
