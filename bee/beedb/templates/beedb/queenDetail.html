@@ -31,5 +31,28 @@ Queen {{ queen.ref }}
   </table>
 </div>
 
+<div id="queen_colonies" class="bd_content_block">
+  <h4>Colonies she has headed</h4>
+  {% if reigns %}
+    <table class="table table-sm">
+      <thead><tr><th>Colony</th><th>From</th><th>To</th><th>Inspections</th><th>Average health</th></tr></thead>
+      <tbody>
+      {% for r in reigns %}
+        <tr>
+          <td><a href="{% url 'beedb:colDetail' r.colony.id %}" class="text-info">{{ r.colony.colonyID }}</a> <span class="text-muted">({{ r.colony.apiary.apiaryID }})</span></td>
+          <td>{{ r.start|date:"d M Y" }}</td>
+          <td>{% if r.end %}{{ r.end|date:"d M Y" }}{% else %}Now{% endif %}</td>
+          <td>{{ r.inspections }}</td>
+          <td>{% if r.health is not None %}{{ r.health }}%{% if r.scored != r.inspections %} <span class="text-muted">(from {{ r.scored }})</span>{% endif %}{% else %}<span class="text-muted">Not scored</span>{% endif %}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    <p class="small text-muted">Average health is the mean health score (0-100%) of the colony's scored inspections while she headed it.</p>
+  {% else %}
+    <p class="text-muted">She hasn't headed a colony yet.</p>
+  {% endif %}
+</div>
+
 <a href="{% url 'beedb:queenList' %}" class="btn btn-warning" role="button">Back to queens</a>
 {% endblock %}

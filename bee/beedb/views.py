@@ -46,6 +46,8 @@ from .forms import (
 from . import emails, forms, honey  # noqa: F811
 
 from .queens import (
+    QUEEN_AUDIT_CODES,
+    colonyReigns,
     colonyLeaves,
     combineQueens,
     currentQueen,
@@ -1406,6 +1408,11 @@ def colReport(request, col_ref, duration):
     pastInspections = col.inspection_set.filter(dt__gte=startDt)  # type: ignore
     pastAudits = col.audit_set.filter(dt__gte=startDt)  # type: ignore
     otherAudits = Audit.objects.filter(colony1=col).filter(dt__gte=startDt)
+    # Queens (card 922): only for the owner, with queen tracking on.
+    showQueen = usrInfo["isOwner"] and queensEnabled(request.user)
+    if not showQueen:
+        pastAudits = pastAudits.exclude(transaction_cd__in=QUEEN_AUDIT_CODES)
+        otherAudits = otherAudits.exclude(transaction_cd__in=QUEEN_AUDIT_CODES)
 
     events = []
     for tr in pastTreatments:
@@ -1453,6 +1460,8 @@ def colReport(request, col_ref, duration):
         "events": events,
         "healthPoints": healthPoints,
         "honey": honeyInfo,
+        "showQueen": showQueen,
+        "reigns": colonyReigns(col, since=startDt) if showQueen else [],
     }
     return render(request, "beedb/colReport.html", context)
 
