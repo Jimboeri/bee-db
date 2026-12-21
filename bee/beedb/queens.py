@@ -157,3 +157,14 @@ def introduceQueen(beek, colony, queen, status, when, oldStatus="R"):
             f"Queen {queen.ref} introduced to colony {colony.colonyID}: "
             f"{_statusName(status)}",
         )
+
+
+def colonyLeaves(beek, colony, status, why):
+    """A colony died, absconded or was sold: take its current queen out with
+    this status (dead, missing or sold). Done whether or not the beekeeper
+    tracks queens now, so a queen never stays current in a colony that's
+    gone. Returns the queen, or None when none was recorded."""
+    queen = currentQueen(colony)
+    if queen:
+        removeQueen(beek, queen, status, f"Queen {queen.ref} {why}")
+    return queen

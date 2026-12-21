@@ -72,6 +72,7 @@ nav:
       - Overview: dev/overview.md
       - Testing: dev/testing.md
       - API: dev/api-guide.md
+      - Queen tracking: dev/queen-tracking.md
       - Shared helpers: dev/utilities.md
       - Updating screenshots: dev/screenshots.md
       - Data model: erd.md
