@@ -194,13 +194,14 @@ class ColQueenPageTests(QueenColonyBase):
         self._refresh(self.col)
         self.assertFalse(self.col.queenRight)
 
-    def test_new_queen_needs_a_name_and_year(self):
+    def test_new_queen_needs_a_year(self):
+        # No name is fine (card 925 gives her one); no year isn't.
         resp = self.client.post(
             self._url(), {"year": "", "arrival": "L", "introducedDt": "2026-01-10"}
         )
         self.assertEqual(resp.status_code, 200)
         errors = resp.context["form"].errors
-        self.assertIn("ref", errors)
+        self.assertNotIn("ref", errors)
         self.assertIn("year", errors)
 
     def test_date_not_in_future(self):

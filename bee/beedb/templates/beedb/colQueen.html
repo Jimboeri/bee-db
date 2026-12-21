@@ -32,7 +32,8 @@ the beekeeper's queens who isn't in a colony, or enter a new one.
 
     <fieldset id="queen_new" class="border rounded p-2 mb-3">
       <legend class="col-form-label pt-0 w-auto px-1">New queen</legend>
-      <div class="form-group">{{ form.ref.label_tag }} {{ form.ref }} {{ form.ref.errors }}</div>
+      <div class="form-group">{{ form.ref.label_tag }} {{ form.ref }} {{ form.ref.errors }}
+        <small class="form-text text-muted">{{ form.ref.help_text }}</small></div>
       <div class="form-group">{{ form.year.label_tag }} {{ form.year }} {{ form.year.errors }}</div>
       <div class="form-group">{{ form.markColour.label_tag }} {{ form.markColour }} {{ form.markColour.errors }}</div>
       <div class="form-group">{{ form.source.label_tag }} {{ form.source }} {{ form.source.errors }}</div>
@@ -79,4 +80,5 @@ the beekeeper's queens who isn't in a colony, or enter a new one.
     });
   })();
 </script>
+{% include "beedb/_queenNameScript.html" %}
 {% endblock %}

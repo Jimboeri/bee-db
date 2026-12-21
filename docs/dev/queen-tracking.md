@@ -14,7 +14,7 @@ done.
 | 914 | 2 | [The `Queen` model](#data-model) | Done |
 | 915 | 3 | [Queen register pages](#queen-register-pages) | Done |
 | 916 | 4 | [Introducing and replacing a queen](#introducing-and-replacing-a-queen) | Done |
-| 917 | 5 | [Colony dies, absconds or is sold](#colony-events) | Built, not yet merged |
+| 917 | 5 | [Colony dies, absconds or is sold](#colony-events) | Done |
 | 918 | 6 | [Combine and split](#colony-events) | Planned |
 | 919 | 7 | [Queen fields on inspections](#inspections) | Planned |
 | 920 | 8 | [Automatic reminders](#reminders) | Planned |
@@ -22,6 +22,7 @@ done.
 | 922 | 10 | [Reports](#reports) | Planned |
 | 923 | 11 | [API](#api) | Planned |
 | 924 | 12 | [User guide, demo data, screenshots](#documentation) | Planned |
+| 925 | – | [Default names for unnamed queens](#default-names) | Built, not yet merged |
 
 ## Turning queen tracking on and off
 
@@ -60,7 +61,7 @@ banked, sold or dead, so she has to exist without one. Migration `0015`.
 |---|---|
 | `beek` | Owner. Deleting the user deletes their queens. |
 | `colony` | The colony she heads **now**, or empty. Set only by [introducing her](#introducing-and-replacing-a-queen), never on the queen form. Set to empty if the colony is deleted. |
-| `ref` | Name or tag, up to 50 characters. |
+| `ref` | Name or tag, up to 50 characters. Never empty: an unnamed queen gets a [default name](#default-names). |
 | `year` | Year she emerged, 1990 to 2100. Required unless `emergedDt` is given. |
 | `emergedDt` | Date she emerged, optional. When given it sets `year`. |
 | `markColour` | Not marked, white, yellow, red, green, blue or other. |
@@ -101,6 +102,28 @@ The international colour code, by the last digit of the year she emerged:
 `models.markColourForYear(year)` and `Queen.suggestedColour()` give it. The
 colour is **suggested**, never forced: the beekeeper can pick any colour,
 "other" or "not marked".
+
+### Default names
+
+Not every beekeeper names their queens (decision, card 925). A queen
+without a name gets a default one: `#`, the year she emerged, a dash, and a
+number unique among the beekeeper's queens of that year. For example
+`#2026-1`, `#2026-2`, then `#2025-1` for a 2025 queen.
+
+- The number is one more than the highest default-named queen the
+  beekeeper already has for that year. It counts their own queens only,
+  and ignores names that aren't exactly in this pattern.
+- **On the page:** the name box shows the proposed name in grey, and Tab in
+  the empty box accepts it. The proposal follows the year box, including a
+  year set from the date she emerged. A name accepted with Tab also follows
+  the year until the beekeeper types their own.
+- **On save:** an empty name is filled in with the default for her year,
+  after the year has been worked out (from the date she emerged when one is
+  given).
+- **Where:** the queen add and change pages, and the new-queen part of the
+  Introduce / Replace queen page.
+- In code: `Queen.defaultRef(beek, year)` and `Queen.nextDefaultNumbers(beek)`.
+  The page script is `_queenNameScript.html`.
 
 ### Age
 
@@ -196,7 +219,8 @@ recorded.
 - **Introduce / Replace page** (`colQueen`, `/beedb/colony/queen/<id>/`,
   `QueenIntroduceForm`):
   - Pick one of the beekeeper's queens who can be introduced, or enter a new
-    one (name, year, colour, source).
+    one (name, year, colour, source). The name is optional: see
+    [default names](#default-names).
   - **She's going in:** mated and laying, in a cage to be released, or virgin
     queen or queen cell.
   - **Date introduced:** not in the future. Today is stored as now; another

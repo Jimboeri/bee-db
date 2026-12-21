@@ -1,0 +1,33 @@
+{% comment %}
+Card 925: the queen name box shows a proposed default name ("#<year>-<n>")
+and Tab in the empty box accepts it. The proposal follows the year box; a
+name accepted with Tab follows it too, until the beekeeper types their own.
+Needs inputs id_ref (with data-next) and id_year.
+{% endcomment %}
+<script>
+  (function () {
+    var ref = document.getElementById("id_ref");
+    var year = document.getElementById("id_year");
+    if (!ref || !year) { return; }
+    var next = JSON.parse(ref.getAttribute("data-next") || "{}");
+    var accepted = false;
+    function proposal() {
+      var y = parseInt(year.value, 10);
+      return y > 999 ? "#" + y + "-" + (next[y] || 1) : "";
+    }
+    function update() {
+      ref.placeholder = proposal();
+      if (accepted) { ref.value = ref.placeholder; }
+    }
+    year.addEventListener("input", update);
+    year.addEventListener("change", update);
+    ref.addEventListener("keydown", function (e) {
+      if (e.key === "Tab" && !e.shiftKey && ref.value === "" && ref.placeholder) {
+        ref.value = ref.placeholder;  // Tab still moves on to the next box
+        accepted = true;
+      }
+    });
+    ref.addEventListener("input", function () { accepted = false; });
+    update();
+  })();
+</script>

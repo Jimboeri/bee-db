@@ -3,6 +3,7 @@ import decimal
 import io
 import logging
 import posixpath
+import re
 
 from django.contrib.auth.models import User  # type: ignore
 from django.core.files.base import ContentFile  # type: ignore
@@ -477,6 +478,10 @@ class Transfer(models.Model):
 MARK_COLOURS = ["blue", "white", "yellow", "red", "green"]
 
 
+# A default queen name: "#2026-3" (card 925).
+DEFAULT_REF = re.compile(r"^#(\d{4})-(\d+)$")
+
+
 def markColourForYear(year):
     """The marking colour for a queen that emerged in this year."""
     return MARK_COLOURS[year % 5]
@@ -565,6 +570,29 @@ class Queen(models.Model):
 
     def suggestedColour(self):
         return markColourForYear(self.year)
+
+    # Default names (card 925): not every beekeeper names their queens.
+    # "#" + the year she emerged + a number unique among the beekeeper's
+    # queens of that year, e.g. "#2026-3".
+    @staticmethod
+    def nextDefaultNumbers(beek):
+        """{year: next number} for each year the beekeeper already has a
+        default-named queen; any other year starts at 1."""
+        nums = {}
+        refs = Queen.objects.filter(beek=beek, ref__startswith="#").values_list(
+            "ref", flat=True
+        )
+        for ref in refs:
+            m = DEFAULT_REF.match(ref)
+            if m:
+                year, n = int(m.group(1)), int(m.group(2))
+                nums[year] = max(nums.get(year, 1), n + 1)
+        return nums
+
+    @staticmethod
+    def defaultRef(beek, year):
+        """The next default name for a queen of this year, e.g. "#2026-3"."""
+        return f"#{year}-{Queen.nextDefaultNumbers(beek).get(year, 1)}"
 
     def ageYears(self, today=None):
         """Whole years old: from emergedDt when known, else from the year
