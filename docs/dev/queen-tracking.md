@@ -20,7 +20,7 @@ done.
 | 920 | 8 | [Automatic reminders](#reminders) | Planned |
 | 921 | 9 | [Weekly summary email](#weekly-summary-email) | Done |
 | 922 | 10 | [Reports](#reports) | Done |
-| 923 | 11 | [API](#api) | Planned |
+| 923 | 11 | [API](#api) | Done |
 | 924 | 12 | [User guide, demo data, screenshots](#documentation) | Planned |
 | 925 | – | [Default names for unnamed queens](#default-names) | Done |
 
@@ -40,6 +40,8 @@ beekeeper turns on for themselves.
   queen notes on other pages, inspection fields and email sections are all
   hidden. Queen URLs send the beekeeper to Queen preferences with the
   message "Queen tracking is off. Turn it on to see your queens."
+  The read-only API is the exception: it always returns queen data (see
+  [API](#api)).
 - **No data is ever deleted** by turning it off. Turning it back on brings
   everything back.
 - **Checking it in code:**
@@ -287,8 +289,8 @@ Card 919.
   inspection sees the fields if their own tracking is on.
 - The API's inspection data always includes `queenCells`,
   `queenCellsText` and `markedQueenSeen`. With tracking off they hold the
-  defaults. Card 923 decides whether the API hides queen data when
-  tracking is off.
+  defaults. The API doesn't hide them when tracking is off (decided on
+  card 923, see [API](#api)).
 - Recording queen cells doesn't change the colony's queen or
   `queenRight`; it's information for the beekeeper (and later reports).
 
@@ -381,13 +383,25 @@ caged or virgin queen heads a colony as much as a laying one does.
 
 ## API
 
-Card 923, planned.
+Card 923. Reference: [API guide](api-guide.md#your-queens).
 
-- A read-only `api/queens/` endpoint: own queens only, token or session
-  login, the same pattern as `api/extractions/`.
-- The current queen on `api/colonies/`.
-- **To decide in card 923:** what the API returns when tracking is off.
-- Document it in `docs/dev/api-guide.md`.
+- `api/queens/`: the beekeeper's current queens (laying, virgin or caged),
+  newest first; `?status=all` includes past ones. `api/queens/<id>/` adds
+  her notes, the colonies she has headed (from `queens.queenReigns()`, with
+  the colony's average health) and her daughters. Read-only, own queens
+  only (another beekeeper's queen is 404), token or session login, like
+  the other beekeeper endpoints.
+- Each queen has `replacementDue`: a current queen at or past
+  `queenReplaceYears`, the same rule as the weekly email.
+- Colony data (`api/colonies/` and `api/colonies/<id>/`) has `queen`: the
+  current queen in brief, or empty.
+- `api/me/` has `trackQueens`, `queenReplaceYears`, `currentQueenCount`
+  and `queensUrl`.
+- **Decision (Jim, card 923):** the API **always returns queen data,
+  whatever the tracking setting.** It's the beekeeper's data, and
+  `trackQueens` in `api/me/` tells an API user whether the web pages show
+  it. This is the one place queen data is not hidden when tracking is off.
+- The inspection queen fields (card 919) are in the inspection data too.
 
 ## Documentation
 

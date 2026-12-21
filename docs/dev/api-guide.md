@@ -37,6 +37,7 @@ own records gets HTTP 404, the same as one that doesn't exist. `POST`,
 * [Your apiaries](#your-apiaries) and [one apiary](#one-apiary)
 * [Your colonies](#your-colonies) and [one colony](#one-colony)
 * [Honey extractions](#honey-extractions) and [the honey report](#honey-report)
+* [Your queens](#your-queens) and [one queen](#one-queen)
 * [Treatment types](#treatment-types)
 
 ### Your summary
@@ -68,12 +69,19 @@ first apiary, counts, and links to the other addresses:
   },
   "extractionsUrl": "https://beedb.west.net.nz/beedb/api/extractions/",
   "honeyUrl": "https://beedb.west.net.nz/beedb/api/honey/",
+  "trackQueens": true,
+  "queenReplaceYears": 2,
+  "currentQueenCount": 4,
+  "queensUrl": "https://beedb.west.net.nz/beedb/api/queens/",
   "generated": "2026-12-10T08:12:01.188576+13:00"
 }
 ```
 
 `honeyThisSeason` adds up the honey from all your apiaries this season.
 Seasons follow your first apiary; see [Honey report](#honey-report).
+
+`trackQueens` is your queen tracking setting and `queenReplaceYears` the
+replacement age from your Queen preferences. See [Your queens](#your-queens).
 
 ### Your apiaries
 
@@ -116,6 +124,7 @@ past colonies too. The short form of a colony has:
 | `id`, `name`, `description` | |
 | `status`, `statusText`, `statusDate` | `C` Current, `D` Dead, `A` Absconded, `S` Sold/given, `M` Combined |
 | `size`, `sizeText`, `queenRight` | |
+| `queen` | The colony's current queen, or empty: `id`, `name`, `status`, `statusText`, `year`, `markColour`, `introduced` and `apiUrl` |
 | `apiaryId`, `apiaryName` | |
 | `lastInspectionDate`, `daysSinceInspection` | Empty if never inspected |
 | `inspectionCycleDays`, `inspectionOverdue` | Overdue uses the same rule as the weekly summary email; only current colonies are ever overdue |
@@ -144,8 +153,8 @@ An inspection has `id`, `date`, `notes`, `healthScore`, `broodFrames`,
 `eggs`, `varroa`, `disease`, `temper`, `queenCells` and `size` the recorded
 code plus its text (for example
 `"varroa": 2, "varroaText": "1 - 2 varroa / 300 bees"`).
-`markedQueenSeen` and `queenCells` are recorded only by beekeepers with
-queen tracking on; otherwise they are `false` and `0` ("Not recorded").
+`markedQueenSeen` and `queenCells` can only be recorded with queen tracking
+on; otherwise they are `false` and `0` ("Not recorded").
 
 A treatment has `id`, `treatmentType`, `treatmentTypeId`, `organic`,
 `requiresRemoval`, `inserted`, `removeBy`, `removalOverdue`, `completed`,
@@ -204,6 +213,36 @@ An extraction is one of two kinds:
 
 `kg` is always the extraction's total, whichever kind it is. `date` is a
 date without a time. `season` is the apiary's own honey season.
+
+### Your queens
+
+`GET queens/` lists your current queens (laying, virgin or caged, in a
+colony or not), newest first. Add `?status=all` to include past queens
+too. Queens are returned whether or not queen tracking is on in your
+preferences, so an empty list means none are recorded.
+
+| Field | Meaning |
+|---|---|
+| `id`, `name` | `name` is her name or tag, or a default name such as `#2026-1` |
+| `year`, `emerged`, `ageYears` | The year she emerged, the date if known, and her age in whole years |
+| `replacementDue` | True for a current queen at or past your `queenReplaceYears` |
+| `markColour`, `markColourText` | `white`, `yellow`, `red`, `green`, `blue` or `other`; empty if not marked |
+| `clipped` | Wing clipped |
+| `source`, `sourceText`, `supplier`, `line` | Where she came from |
+| `status`, `statusText`, `statusDate`, `current` | `L` Laying, `V` Virgin / not yet mated, `C` Caged or banked, `S` Superseded, `R` Replaced, `D` Dead, `M` Missing, `X` Sold / given away; `current` is true for `L`, `V` and `C` |
+| `colonyId`, `colonyName`, `introduced` | The colony she is in, and when she went in; empty if she isn't in one |
+| `motherId`, `motherName` | Empty if not recorded |
+| `url`, `apiUrl` | |
+
+### One queen
+
+`GET queens/<id>/` gives one queen, with everything above plus:
+
+| Field | Meaning |
+|---|---|
+| `notes` | |
+| `colonies` | The colonies she has headed, oldest first: `colonyId`, `colonyName`, `apiaryName`, `from`, `to` (empty while she's still there), `inspectionCount` and `averageHealthScore` (the average health score, 0-100, of the colony's scored inspections while she headed it; empty if none were scored), and `apiUrl` |
+| `daughters` | `id`, `name` and `apiUrl` of each queen recorded as her daughter |
 
 ### Honey report
 

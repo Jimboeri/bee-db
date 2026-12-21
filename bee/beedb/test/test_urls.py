@@ -147,6 +147,8 @@ ROUTES = {
         apiViews.apiExtractionDetail,
     ),
     "api-honey": ([], "/beedb/api/honey/", apiViews.apiHoney),
+    "api-queen-list": ([], "/beedb/api/queens/", apiViews.apiQueenList),
+    "api-queen-detail": ([3], "/beedb/api/queens/3/", apiViews.apiQueenDetail),
     "api-colony-detail": ([2], "/beedb/api/colonies/2/", apiViews.apiColonyDetail),
     "api-treatementType-list": (
         [],
