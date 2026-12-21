@@ -140,9 +140,12 @@ The short form, plus:
 | `honeyThisSeason` | `season`, `seasonStartYear`, `seasonStart`, `seasonEnd`; `weighedKg` and `weighedExtractionCount` for honey weighed from this colony alone; `sharedExtractionCount` for extractions where its honey was mixed with other colonies'; and every `extractions` it was part of |
 
 An inspection has `id`, `date`, `notes`, `healthScore`, `broodFrames`,
-`queenSeen`, `url`, and for each of `numbers`, `weight`, `eggs`, `varroa`,
-`disease`, `temper` and `size` the recorded code plus its text (for example
+`queenSeen`, `markedQueenSeen`, `url`, and for each of `numbers`, `weight`,
+`eggs`, `varroa`, `disease`, `temper`, `queenCells` and `size` the recorded
+code plus its text (for example
 `"varroa": 2, "varroaText": "1 - 2 varroa / 300 bees"`).
+`markedQueenSeen` and `queenCells` are recorded only by beekeepers with
+queen tracking on; otherwise they are `false` and `0` ("Not recorded").
 
 A treatment has `id`, `treatmentType`, `treatmentTypeId`, `organic`,
 `requiresRemoval`, `inserted`, `removeBy`, `removalOverdue`, `completed`,

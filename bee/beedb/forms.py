@@ -248,6 +248,8 @@ class InspectionForm(forms.ModelForm):
             "temper",
             "broodFrames",
             "queen_seen",
+            "queenCells",
+            "markedQueenSeen",
             "notes",
         ]
         widgets = {
@@ -259,7 +261,11 @@ class InspectionForm(forms.ModelForm):
             ),
         }
 
-    def __init__(self, *args, inColony, **kwargs):
+    QUEEN_FIELDS = ("queenCells", "markedQueenSeen")
+
+    def __init__(self, *args, inColony, trackQueens=False, **kwargs):
+        """trackQueens: the beekeeper has queen tracking on. When off, the
+        queen fields are left out, so saving keeps what they hold."""
         try:
             self.colony = inColony
             super(InspectionForm, self).__init__(*args, **kwargs)
@@ -276,6 +282,9 @@ class InspectionForm(forms.ModelForm):
 
         except Exception as e:
             logging.debug(f"Initialisation error is {e}")
+        if not trackQueens:
+            for name in self.QUEEN_FIELDS:
+                self.fields.pop(name, None)
 
 
 class TransferForm(forms.ModelForm):

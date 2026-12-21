@@ -852,14 +852,21 @@ def inspectMod(request, ins_ref):
         return render(request, "beedb/not_authorised.html")
     if request.method == "POST":
         # print("Post message received")
-        nf = forms.InspectionForm(request.POST, instance=ins, inColony=ins.colony)
+        nf = forms.InspectionForm(
+            request.POST,
+            instance=ins,
+            inColony=ins.colony,
+            trackQueens=queensEnabled(request.user),
+        )
         if nf.is_valid():
             ins.save()
 
             return HttpResponseRedirect(_inspectReturn(request, ins))
     # if a GET (or any other method) we'll create a blank form
     else:
-        nf = forms.InspectionForm(instance=ins, inColony=ins.colony)
+        nf = forms.InspectionForm(
+            instance=ins, inColony=ins.colony, trackQueens=queensEnabled(request.user)
+        )
 
     context = {
         "form": nf,
@@ -882,7 +889,9 @@ def inspectAdd(request, col_ref):
     if col.status != "C":  # dead, absconded, sold or combined: nothing to inspect
         return HttpResponseRedirect(reverse("beedb:colDetail", args=[col.id]))  # type: ignore
     if request.method == "POST":
-        nf = forms.InspectionForm(request.POST, inColony=col)
+        nf = forms.InspectionForm(
+            request.POST, inColony=col, trackQueens=queensEnabled(request.user)
+        )
         if nf.is_valid():
             ins = nf.save(commit=False)
             ins.colony = col
@@ -892,7 +901,7 @@ def inspectAdd(request, col_ref):
                 reverse("beedb:inspectSummary", args=[ins.id])  # type: ignore
             )
     else:
-        nf = forms.InspectionForm(inColony=col)
+        nf = forms.InspectionForm(inColony=col, trackQueens=queensEnabled(request.user))
     context = {"form": nf, "col": col}
     return render(request, "beedb/inspectAdd.html", context)
 
