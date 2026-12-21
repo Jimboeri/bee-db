@@ -1,5 +1,6 @@
 """Card 749: the demo beekeeper used for documentation screenshots."""
 
+import datetime
 import io
 import json
 import shutil
@@ -158,6 +159,38 @@ class DemoDataTests(TestCase):
         hill = models.Apiary.objects.get(beek=_demo(), apiaryID="Hilltop Farm")
         resp = self.client.get(reverse("beedb:apDetail", args=[hill.id]))
         self.assertContains(resp, "Treatment needs removal")
+
+    def test_queens_for_the_screenshots(self):
+        """Card 924: the demo beekeeper tracks queens and has a history."""
+        from beedb.queens import colonyReigns, weeklyQueens
+
+        out = self.tmp / "demo.json"
+        self._run("--session", str(out))
+        ids = json.loads(out.read_text())
+        beek = _demo()
+        self.assertTrue(beek.profile.trackQueens)  # type: ignore
+        kahu = models.Colony.objects.get(pk=ids["colonies"]["kahu"])
+        rata = models.Colony.objects.get(pk=ids["colonies"]["rata"])
+        self.assertEqual(kahu.queen_set.get().ref, "Aroha")
+        self.assertTrue(kahu.queenRight)
+        # Rata has a virgin queen, so it isn't queen-right, with a reminder.
+        self.assertFalse(rata.queenRight)
+        self.assertEqual(len(colonyReigns(rata)), 2)
+        self.assertTrue(
+            models.Diary.objects.filter(colony=rata, subject__contains="eggs").exists()
+        )
+        weekly = weeklyQueens(beek)
+        self.assertEqual([d["colony"] for d in weekly["notQueenRight"]], [rata])
+        self.assertIn("Aroha", [d["queen"].ref for d in weekly["oldQueens"]])
+        # Gone colonies keep their dates, so they don't look recently changed.
+        miro = models.Colony.objects.get(pk=ids["colonies"]["miro"])
+        self.assertLess(miro.lastAction, timezone.now() - datetime.timedelta(days=40))
+        self.client.force_login(beek)
+        for name in ("aroha", "tui", "rata", "hine", "spare"):
+            resp = self.client.get(
+                reverse("beedb:queenDetail", args=[ids["queens"][name]])
+            )
+            self.assertEqual(resp.status_code, 200)
 
     def test_apiaries_for_the_retire_screenshots(self):
         """Card 751: one apiary can be retired, one can be reinstated."""

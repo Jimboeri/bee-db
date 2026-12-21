@@ -55,6 +55,7 @@ user's data is read or changed.
 | Treatments | Apivar due for removal (Kowhai); a completed Bayvarol treatment (Kahu) |
 | Photos | Two apiary photos, two colony photos and one inspection photo. Drawn honeycomb, unless a real photo of the same name is in `tools/screenshots/photos/` (see the README there) |
 | Feedback | One feature request with a reply |
+| Queens | Queen tracking is on. Aroha heads Kahu and is due for replacing; Tui raised its own queen (Aroha's daughter) after the split; Rata's swarm queen was replaced with a queen cell 12 days ago, so Rata is not queen-right and has an egg-check reminder; Hine heads Kowhai; Pohutukawa's queen came with the hive; the queens of Nikau, Miro and Matai were replaced, died and were sold with their colonies; Spare is banked. Kahu's and Kowhai's inspections record the marked queen, and one Kahu inspection found swarm cells |
 
 So that the badges appear in screenshots, Rata shows *Overdue reminder* and
 Kowhai shows *Treatment needs removal*.
@@ -91,7 +92,7 @@ SHOTS = [
 | Field | Meaning |
 |---|---|
 | `name` | File under `docs/img/`, without `.png`. Start with the topic folder |
-| `url` | Page address. `{apiaries[home]}`, `{colonies[kahu]}`, `{inspections[kahu]}`, `{diaries[overdue]}`, `{treatments[dueOut]}`, `{pictures[colony]}` and `{feedback}` are replaced by the demo record's id |
+| `url` | Page address. `{apiaries[home]}`, `{colonies[kahu]}`, `{inspections[kahu]}`, `{diaries[overdue]}`, `{treatments[dueOut]}`, `{pictures[colony]}`, `{queens[aroha]}` and `{feedback}` are replaced by the demo record's id |
 | `anonymous` | Take it signed out, for the sign-in and sign-up pages |
 | `click` | CSS selector to click first, e.g. `ACTIONS` opens a page's Actions menu |
 | `element` | CSS selector: capture only that part of the page |

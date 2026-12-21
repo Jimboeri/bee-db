@@ -35,6 +35,11 @@ number, if you have one: it is up to 10 characters.
     Changing your email address here changes where bee-db sends your
     emails. You still sign in with the email address you registered with.
 
+## Queen preferences
+
+**Queen preferences** turns queen tracking on or off, and sets when queens
+are due for replacing. See [Queens](queens.md#turning-queen-tracking-on).
+
 ## Inspection preferences
 
 Bee-db can warn you when a colony is due for an inspection. You choose how
@@ -79,6 +84,10 @@ yet under **Apiary reminders**. Then, for each colony:
 - **You are overdue for an inspection** if it is overdue (or a note that
   it has no inspections)
 - its reminders that aren't done yet
+
+If you [track queens](queens.md#the-weekly-summary-email), a **Queens**
+section lists colonies that are not queen-right and queens due for
+replacing.
 
 ![The weekly summary email](../img/other/weekly-email.png)
 

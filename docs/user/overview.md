@@ -13,6 +13,8 @@ Bee-db keeps all your beekeeping records in one place, so you can:
 - look back over a colony's inspections to see how it is doing
 - get an email when a reminder falls due
 - keep a history of where each colony came from and what happened to it
+- if you want to, keep track of your queens: their age, marking and which
+  colonies they headed
 - get a weekly summary email, if you want one, that warns you when a
   colony is overdue for an inspection. How often you want to inspect can
   differ by season, and bee-db works out the season from where your
@@ -87,6 +89,7 @@ to help when you report a problem.
 6. [Varroa treatments](treatments.md): adding treatments, mite counts and recording their removal
 7. [Honey extraction](honey.md): recording the honey you extract from an apiary or a colony
 8. [Reminders](reminders.md): adding, completing and editing reminders, and reminder emails
-9. [Reports](reports.md): colony, apiary and honey reports, purchases and sales
-10. [Other features](other.md): your profile, preferences, the weekly summary email, photos and connecting other systems
-11. [Asking for improvements](feedback.md): reporting a problem or asking for a feature
+9. [Queens](queens.md): optional queen tracking: your queens, introducing and replacing them, and queen reminders
+10. [Reports](reports.md): colony, apiary and honey reports, purchases and sales
+11. [Other features](other.md): your profile, preferences, the weekly summary email, photos and connecting other systems
+12. [Asking for improvements](feedback.md): reporting a problem or asking for a feature
