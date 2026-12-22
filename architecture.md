@@ -89,7 +89,7 @@ Hemisphere logic lives in [`seasonCheck(latitude, dt)`](bee/beedb/background.py#
 | **Django REST Framework** + `authtoken` | The `/beedb/api/treatmentType/` endpoints. |
 | **geopy** | Imported in `views.py` (`geopy.distance.distance`) — used for proximity/distance between apiaries. |
 | **Pillow** | Image storage via `Picture.img = ImageField(...)`. |
-| **psycopg2** | Postgres driver (no SQLite fallback — CI also runs against Postgres 16). |
+| **psycopg 3** | Postgres driver (binary wheel); production keeps connections for 60 s (`CONN_MAX_AGE`) (no SQLite fallback — CI also runs against Postgres 16). |
 | **Bootstrap 4.3.1, jQuery 3.7.1, Popper 1** | Page layout and menus, from CDNs with integrity hashes (`webbase.html`). W3.CSS 4.15 is served from `static/beedb/w3.css` for the report pages. |
 | **Matomo** | `MATOMO_SITE_ID` injected into every template by [`beedb.context_processors.global_settings`](bee/beedb/context_processors.py). |
 | **ruff** | Linter + formatter; CI auto-commits fixes via `lint.yml`. |
