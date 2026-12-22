@@ -90,7 +90,7 @@ Hemisphere logic lives in [`seasonCheck(latitude, dt)`](bee/beedb/background.py#
 | **geopy** | Imported in `views.py` (`geopy.distance.distance`) — used for proximity/distance between apiaries. |
 | **Pillow** | Image storage via `Picture.img = ImageField(...)`. |
 | **psycopg2** | Postgres driver (no SQLite fallback — CI also runs against Postgres 16). |
-| **django-mailer** | Installed in `INSTALLED_APPS` but not actively used (Apprise handles sending). |
+| **Bootstrap 4.3.1, jQuery 3.7.1, Popper 1** | Page layout and menus, from CDNs with integrity hashes (`webbase.html`). W3.CSS 4.15 is served from `static/beedb/w3.css` for the report pages. |
 | **Matomo** | `MATOMO_SITE_ID` injected into every template by [`beedb.context_processors.global_settings`](bee/beedb/context_processors.py). |
 | **ruff** | Linter + formatter; CI auto-commits fixes via `lint.yml`. |
 | **MkDocs (material)** | Docs site in [docs/](docs/), deployed to GitHub Pages by `deploy-mkdocs.yml`. |
