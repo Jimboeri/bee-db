@@ -7,6 +7,7 @@
 - **Two Python processes** share the same Postgres DB:
   1. `web` — standard Django (`runserver` or `gunicorn`), built from [Dockerfile](Dockerfile).
   2. `background` — long-running script [bee/beedb/background.py](bee/beedb/background.py) bootstrapped with `django.setup()`, built from [script-dockerfile](script-dockerfile). It owns all outbound email and time-based scheduling.
+- **Images:** both are `python:3.14-slim` plus pip packages, with no compilers or extra system packages; every package installs from a wheel (card 937). [.dockerignore](.dockerignore) keeps `.env`, `bee/media`, database dumps, `.git`, docs and tools out of them.
 
 ## Models ([bee/beedb/models.py](bee/beedb/models.py))
 

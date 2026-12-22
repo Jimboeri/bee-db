@@ -37,9 +37,14 @@ if not SECRET_KEY:
         )
 
 # ALLOWED_HOSTS = [".west.net.nz", "172.105.254.32", ".localhost"]
-ALLOWED_HOSTS = os.environ.get(
-    "DJANGO_ALLOWED_HOSTS", ".west.net.nz, .localhost"
-).split(",")
+# Spaces around the commas are ignored, so ".west.net.nz, .localhost" works.
+ALLOWED_HOSTS = [
+    host.strip()
+    for host in os.environ.get(
+        "DJANGO_ALLOWED_HOSTS", ".west.net.nz, .localhost"
+    ).split(",")
+    if host.strip()
+]
 
 # Application definition
 

@@ -1,36 +1,17 @@
+# Web image: Django served by gunicorn (web-entrypoint.sh).
+# Every Python package installs from a ready-built wheel (Pillow bundles its
+# image libraries, psycopg[binary] bundles libpq), so no compilers or extra
+# system packages are needed (card 937).
 FROM python:3.14.5-slim
-ENV PYTHONDONTWRITEBYTECODE 1 \
-    PYTHONUNBUFFERED 1
-RUN mkdir /code
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1
 WORKDIR /code
+# Security fixes released since the base image was built.
+RUN apt-get update && apt-get -y upgrade && rm -rf /var/lib/apt/lists/*
 COPY requirements.txt /code/
-RUN apt-get update && apt-get -y upgrade && apt-get -y install libpq-dev gcc cmake \
-    curl \
-    ghostscript \
-    git \
-    libffi-dev \
-    libfreetype6-dev \
-    libfribidi-dev \
-    libharfbuzz-dev \
-    libjpeg-turbo-progs \
-#    libjpeg8-dev \
-    liblcms2-dev \
-    libopenjp2-7-dev \
-    libssl-dev \
-    libsqlite3-dev \
-    libtiff5-dev \
-    libwebp-dev \
-    netpbm \
-    ninja-build \
-    sudo \
-    tcl8.6-dev \
-    tk8.6-dev \
-    wget \
-    xvfb \
-    zlib1g-dev \
-    && rm -rf /var/lib/apt/lists/*
 # The base image's pip can lag behind its security fixes (card 933).
-RUN pip install --upgrade pip && pip install -r requirements.txt
+RUN pip install --no-cache-dir --upgrade pip \
+    && pip install --no-cache-dir -r requirements.txt
 COPY . /code/
 COPY web-entrypoint.sh /usr/local/bin/web-entrypoint.sh
 RUN chmod +x /usr/local/bin/web-entrypoint.sh

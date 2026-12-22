@@ -1,0 +1,29 @@
+# Kept out of the images (card 937). docker-compose.yml mounts the repo over
+# /code anyway, but an image must never carry secrets or users' data.
+
+# Secrets and local config
+.env
+.env.*
+.mcp.json
+docker-compose.yml
+
+# Users' data and database dumps
+bee/media/
+db-backup/
+backup/
+db-dump
+*.tar.bz2
+.coverage
+
+# Not needed to run the app
+.git/
+.github/
+docs/
+tools/
+graphify-out/
+.obsidian/
+.claude/
+.vscode/
+.ruff_cache/
+**/__pycache__/
+*.pyc

@@ -1,19 +1,17 @@
-#FROM python:3
+# Background image: runs beedb/background.py (the command is set in
+# docker-compose.yml). Like the web image, it needs no compilers or extra
+# system packages (card 937).
 FROM python:3.14.5-slim
-ENV PYTHONUNBUFFERED 1
-RUN mkdir code
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1
 WORKDIR /code
+# Security fixes released since the base image was built.
+RUN apt-get update && apt-get -y upgrade && rm -rf /var/lib/apt/lists/*
 COPY background-requirements.txt /code/
-RUN apt-get update && apt-get -y upgrade && apt-get -y install libpq-dev gcc cmake \
-    curl \
-    ghostscript \
-    git \
-    && rm -rf /var/lib/apt/lists/*
 # The base image's pip can lag behind its security fixes (card 933).
-RUN pip install --upgrade pip && pip install -r background-requirements.txt
+RUN pip install --no-cache-dir --upgrade pip \
+    && pip install --no-cache-dir -r background-requirements.txt
 COPY . /code/
 COPY entrypoint.sh /usr/local/bin/entrypoint.sh
-ENTRYPOINT ["/usr/local/bin/entrypoint.sh"]
 WORKDIR /code/bee/
-#CMD ["python", "beedb/background.py"]
-
+ENTRYPOINT ["/usr/local/bin/entrypoint.sh"]
