@@ -18,5 +18,8 @@ else
     echo "PRODUCTION mode: starting Gunicorn..."
     # --timeout 120: photo uploads from a phone on weak mobile signal can
     # take longer than Gunicorn's default 30 s (card 775).
-    exec gunicorn bee.wsgi:application --bind 0.0.0.0:8005 --workers 3 --timeout 120
+    # --no-control-socket: Gunicorn 25.1+ opens a local admin socket by
+    # default; nothing here uses it, so leave it closed (card 935).
+    exec gunicorn bee.wsgi:application --bind 0.0.0.0:8005 --workers 3 --timeout 120 \
+        --no-control-socket
 fi
