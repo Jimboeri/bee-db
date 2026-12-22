@@ -25,6 +25,42 @@ described in `architecture.md` at the top of the repository.
 | `docs/img/<topic>/` | User guide screenshots, made by `tools/screenshots/take.sh` |
 | `tools/screenshots/` | The screenshot tool: `take.sh`, `shots.py` and its Dockerfile |
 
+## HTTPS and production settings
+
+In production (`DJANGO_DEBUG` off), Traefik serves the site over HTTPS and
+passes requests to gunicorn over plain HTTP, saying the original request
+was HTTPS in the `X-Forwarded-Proto` header. `settings.py` (card 932) then
+turns on:
+
+| Setting | Production | Environment variable to override |
+|---|---|---|
+| `SESSION_COOKIE_SECURE`, `CSRF_COOKIE_SECURE` | On: cookies only go over HTTPS | `DJANGO_SESSION_COOKIE_SECURE`, `DJANGO_CSRF_COOKIE_SECURE` |
+| `SECURE_SSL_REDIRECT` | On: `http://` redirects to `https://` | `DJANGO_SECURE_SSL_REDIRECT` |
+| `SECURE_HSTS_SECONDS` | 3600 (one hour) | `DJANGO_HSTS_SECONDS` |
+| `SECURE_HSTS_INCLUDE_SUBDOMAINS` | On | `DJANGO_HSTS_INCLUDE_SUBDOMAINS` |
+| `SECURE_PROXY_SSL_HEADER` | Trusts `X-Forwarded-Proto: https` | |
+
+- With `DJANGO_DEBUG=true` (the dev stack) they are all off, so
+  `http://localhost:8005` works.
+- To run production mode locally without Traefik, set
+  `DJANGO_SECURE_SSL_REDIRECT=false`, or every page redirects to HTTPS.
+- `manage.py test` runs with `DEBUG` off but over HTTP, so the redirect and
+  HSTS are off while testing.
+- **HSTS:** browsers remember it for `SECURE_HSTS_SECONDS`, and refuse
+  plain HTTP to the site for that long. Once HTTPS is known to work, raise
+  it to a year (`DJANGO_HSTS_SECONDS=31536000`). Don't turn HTTPS off while
+  it's in force.
+- `security.W021` (HSTS preload) is silenced: preloading needs the whole
+  registered domain (`west.net.nz`).
+- **Trusting `X-Forwarded-Proto`** is only safe when requests come through
+  Traefik. `docker-compose.yml` also publishes port 8005 on the host, so a
+  request sent straight to that port could claim to be HTTPS. Keep 8005
+  firewalled on the server, or stop publishing it there.
+- `DJANGO_SECRET_KEY` must be long and random in production (50 or more
+  characters).
+- `python manage.py check --deploy` should report no issues in production;
+  `test_security_settings` checks that.
+
 ## Photos and thumbnails
 
 Each `Picture` has a `thumbnail`: a JPEG at most 600 pixels on its long
