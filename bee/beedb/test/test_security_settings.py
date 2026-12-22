@@ -72,3 +72,24 @@ class SecuritySettingsTests(SimpleTestCase):
         self.assertEqual(
             settings.SECURE_PROXY_SSL_HEADER, ("HTTP_X_FORWARDED_PROTO", "https")
         )
+
+    def test_allowed_hosts_ignore_spaces(self):
+        # Card 937: ".west.net.nz, .localhost" used to give " .localhost",
+        # which never matched, so localhost got 400 Bad Request.
+        show = "from django.conf import settings as s; print(s.ALLOWED_HOSTS)"
+        env = {k: v for k, v in os.environ.items() if k != "DJANGO_ALLOWED_HOSTS"}
+        with self.subTest("default"):
+            result = subprocess.run(
+                [sys.executable, str(MANAGE), "shell", "-c", show],
+                capture_output=True,
+                text=True,
+                env={**env, "DJANGO_SECRET_KEY": secrets.token_urlsafe(50)},
+                cwd=MANAGE.parent,
+                timeout=60,
+            )
+            self.assertIn("['.west.net.nz', '.localhost']", result.stdout)
+        with self.subTest("from the environment"):
+            result = _run(
+                "shell", "-c", show, DJANGO_ALLOWED_HOSTS=" a.example , b.example,"
+            )
+            self.assertIn("['a.example', 'b.example']", result.stdout)
