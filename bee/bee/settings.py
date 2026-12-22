@@ -91,15 +91,23 @@ WSGI_APPLICATION = "bee.wsgi.application"
 
 
 # Database
-# https://docs.djangoproject.com/en/3.1/ref/settings/#databases
+# https://docs.djangoproject.com/en/5.2/ref/settings/#databases
+# The driver is psycopg 3 (card 936); Django picks it for this ENGINE.
 DATABASES = {
     "default": {
-        "ENGINE": "django.db.backends.postgresql_psycopg2",
+        "ENGINE": "django.db.backends.postgresql",
         "NAME": os.environ.get("POSTGRES_NAME", "postgres"),
         "USER": os.environ.get("POSTGRES_USER", "postgres"),
         "PASSWORD": os.environ.get("POSTGRES_PASSWORD"),
         "HOST": os.environ.get("POSTGRES_HOST", "db"),
         "PORT": os.environ.get("POSTGRES_PORT", 5432),
+        # Each gunicorn worker keeps its connection for up to a minute
+        # instead of opening one per request, and checks it still works
+        # before reusing it. Off with DEBUG: runserver starts a new thread
+        # per request, so it could never reuse one. DJANGO_CONN_MAX_AGE
+        # overrides (seconds; 0 closes after every request).
+        "CONN_MAX_AGE": int(os.environ.get("DJANGO_CONN_MAX_AGE", 0 if DEBUG else 60)),
+        "CONN_HEALTH_CHECKS": True,
     }
 }
 
