@@ -32,10 +32,12 @@ jobs:
         # Each job can have one or more steps
     - name: Checkout
         # need to checkout the code so we can work on it
-      uses: actions/checkout@v4
+      uses: actions/checkout@v7
     - name: Setup python env
         # Need a python environment to work with
-      uses: actions/setup-python@v5
+      uses: actions/setup-python@v7
+      with:
+        python-version: "3.14"  # match the Docker images (python:3.14-slim)
     - name: Install req
         # Install things we need, e.g. docker
       run: pip install --quiet --requirement requirements.txt

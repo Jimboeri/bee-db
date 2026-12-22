@@ -25,7 +25,10 @@ docker compose run --rm web python manage.py test beedb.test.test_workflow.Beeke
 over from an interrupted run.
 
 The GitHub workflow `run-tests.yml` runs the same suite on every push,
-against a Postgres 16 service.
+against a Postgres 16 service and Python 3.14, the same versions as the
+Docker images. When you upgrade Python or Postgres, change the workflows in
+`.github/workflows` too. Dependabot (`.github/dependabot.yml`) opens one pull
+request a month when the GitHub Actions used there have new releases.
 
 !!! note "Rebuild after changing requirements"
     The container uses the packages baked into the image. After editing

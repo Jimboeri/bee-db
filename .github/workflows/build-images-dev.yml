@@ -16,7 +16,7 @@ jobs:
     # Get a postgreas database for testing
     services:
       postgres_main:
-        image: postgres:latest
+        image: postgres:16
         env:
           POSTGRES_DB: test_db
           POSTGRES_USER: test_user
@@ -32,10 +32,12 @@ jobs:
         # Each job can have one or more steps
     - name: Checkout
         # need to checkout the code so we can work on it
-      uses: actions/checkout@v4
+      uses: actions/checkout@v7
     - name: Setup python env
         # Need a python environment to work with
-      uses: actions/setup-python@v5
+      uses: actions/setup-python@v7
+      with:
+        python-version: "3.14"  # match the Docker images (python:3.14-slim)
     - name: Install req
         # Install things we need, e.g. docker
       run: pip install --quiet --requirement requirements.txt
@@ -57,16 +59,16 @@ jobs:
 
     -
         name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v3
+        uses: docker/setup-buildx-action@v4
     -
         name: Login to Docker Hub
-        uses: docker/login-action@v3
+        uses: docker/login-action@v4
         with:
             username: ${{ secrets.DOCKERHUB_USERNAME }}
             password: ${{ secrets.DOCKERHUB_PASSWORD }}
     -
         name: Build and push
-        uses: docker/build-push-action@v6
+        uses: docker/build-push-action@v7
         with:
             context: .
             # platforms: linux/amd64,linux/arm64,linux/arm/v7 
@@ -81,26 +83,28 @@ jobs:
         # Each job can have one or more steps
     - name: Checkout
         # need to checkout the code so we can work on it
-      uses: actions/checkout@v4
+      uses: actions/checkout@v7
     - name: Setup python env
         # Need a python environment to work with
-      uses: actions/setup-python@v5
+      uses: actions/setup-python@v7
+      with:
+        python-version: "3.14"  # match the Docker images (python:3.14-slim)
     - name: Install req
         # Install things we need, e.g. docker
       run: pip install --quiet --requirement background-requirements.txt
 
     -
         name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v3
+        uses: docker/setup-buildx-action@v4
     -
         name: Login to Docker Hub
-        uses: docker/login-action@v3
+        uses: docker/login-action@v4
         with:
             username: ${{ secrets.DOCKERHUB_USERNAME }}
             password: ${{ secrets.DOCKERHUB_PASSWORD }}
     -
         name: Build and push
-        uses: docker/build-push-action@v6
+        uses: docker/build-push-action@v7
         with:
             context: .
             file: script-dockerfile

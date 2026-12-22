@@ -1,0 +1,13 @@
+# Dependabot opens a pull request when a GitHub Action used in
+# .github/workflows has a new release (card 934). All the updates in a month
+# come as one pull request. Python libraries are not included: they are
+# reviewed by hand (see the "Upgrades" cards).
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns: ["*"]
