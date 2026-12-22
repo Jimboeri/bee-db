@@ -15,10 +15,12 @@ jobs:
     # Each job can have one or more steps
     - name: Checkout
       # need to checkout the code so we can work on it
-      uses: actions/checkout@v4
+      uses: actions/checkout@v7
     - name: Setup python env
       # Need a python environment to work with
-      uses: actions/setup-python@v5
+      uses: actions/setup-python@v7
+      with:
+        python-version: "3.14"  # match the Docker images (python:3.14-slim)
     - name: Install req
       # Install things we need, e.g. ruff
       run: pip install --quiet --requirement requirements.txt
@@ -33,6 +35,6 @@ jobs:
       
     - name: Auto commit
       # will auto-commit if fixes or formatting has occured
-      uses: stefanzweifel/git-auto-commit-action@v5
+      uses: stefanzweifel/git-auto-commit-action@v7
       with:
         commit_message: 'Style fixes by ruff'
