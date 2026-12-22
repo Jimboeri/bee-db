@@ -54,7 +54,6 @@ INSTALLED_APPS = [
     "beedb.apps.BeedbConfig",
     "rest_framework",
     "rest_framework.authtoken",
-    "mailer",
 ]
 
 MIDDLEWARE = [

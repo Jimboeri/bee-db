@@ -9,7 +9,8 @@ RUN apt-get update && apt-get -y upgrade && apt-get -y install libpq-dev gcc cma
     ghostscript \
     git \
     && rm -rf /var/lib/apt/lists/*
-RUN pip install -r background-requirements.txt
+# The base image's pip can lag behind its security fixes (card 933).
+RUN pip install --upgrade pip && pip install -r background-requirements.txt
 COPY . /code/
 COPY entrypoint.sh /usr/local/bin/entrypoint.sh
 ENTRYPOINT ["/usr/local/bin/entrypoint.sh"]
