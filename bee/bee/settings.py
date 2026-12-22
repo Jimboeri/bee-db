@@ -12,6 +12,7 @@ https://docs.djangoproject.com/en/3.1/ref/settings/
 
 from pathlib import Path
 import os
+import sys
 
 from django.core.exceptions import ImproperlyConfigured
 
@@ -181,6 +182,39 @@ DEFAULT_FROM_EMAIL = os.environ.get("SMTP_FROM", "auto@west.net.nz")
 DEFAULT_AUTO_FIELD = "django.db.models.AutoField"
 
 CSRF_TRUSTED_ORIGINS = ["https://*.west.net.nz", "http://localhost"]
+
+# --- HTTPS (card 932) ---------------------------------------------------
+# In production (DEBUG off) the site is served over HTTPS by Traefik, which
+# talks to gunicorn over plain HTTP and says the original request was HTTPS
+# in X-Forwarded-Proto. Each setting can be overridden with an environment
+# variable, e.g. DJANGO_SECURE_SSL_REDIRECT=false to run production mode on
+# http://localhost without Traefik.
+
+
+def _envFlag(name, default):
+    value = os.environ.get(name)
+    return default if value is None else value.lower() in ("1", "true", "yes")
+
+
+# `manage.py test` runs with DEBUG off but over plain HTTP.
+TESTING = len(sys.argv) > 1 and sys.argv[1] == "test"
+_https = not DEBUG
+
+SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+SESSION_COOKIE_SECURE = _envFlag("DJANGO_SESSION_COOKIE_SECURE", _https)
+CSRF_COOKIE_SECURE = _envFlag("DJANGO_CSRF_COOKIE_SECURE", _https)
+SECURE_SSL_REDIRECT = _envFlag("DJANGO_SECURE_SSL_REDIRECT", _https and not TESTING)
+# Start with an hour; raise to a year (31536000) once HTTPS is known good.
+# Browsers remember it, so turning HTTPS off later would lock users out.
+SECURE_HSTS_SECONDS = int(
+    os.environ.get("DJANGO_HSTS_SECONDS", 3600 if _https and not TESTING else 0)
+)
+# HSTS set on beedb.west.net.nz covers only names under beedb.west.net.nz,
+# not the other west.net.nz sites, so including subdomains is safe.
+SECURE_HSTS_INCLUDE_SUBDOMAINS = _envFlag("DJANGO_HSTS_INCLUDE_SUBDOMAINS", True)
+# Preloading needs HSTS on the whole registered domain (west.net.nz), which
+# this site doesn't control, so the check for it is silenced.
+SILENCED_SYSTEM_CHECKS = ["security.W021"]
 
 # MEDIA_ROOT = BASE_DIR / "media"
 MEDIA_ROOT = os.path.join(BASE_DIR, "media")
