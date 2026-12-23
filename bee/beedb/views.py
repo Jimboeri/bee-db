@@ -55,7 +55,7 @@ from .queens import (
     removeQueen,
     splitQueen,
 )
-from .utils import isAppAdmin, staff_required, usrCheck
+from .utils import isAppAdmin, localMidnight, staff_required, usrCheck
 
 import datetime
 import logging
@@ -321,7 +321,7 @@ def colAdd(request, ap_ref, col_add_type):
                 tr = Transfer(colony=col, transaction=3)
                 tr.size = nf.cleaned_data["size"]
                 tr.location = nf.cleaned_data["location"]
-                tr.dt = nf.cleaned_data["dt"]
+                tr.dt = localMidnight(nf.cleaned_data["dt"])
                 tr.notes = nf.cleaned_data["notes"]
                 tr.save()
                 audit = Audit(
@@ -354,7 +354,7 @@ def colAdd(request, ap_ref, col_add_type):
                 tr.beek_phone = nf.cleaned_data["beekPhone"]
                 tr.beek_address = nf.cleaned_data["beekAddress"]
                 tr.cost = nf.cleaned_data["cost"]
-                tr.dt = nf.cleaned_data["dt"]
+                tr.dt = localMidnight(nf.cleaned_data["dt"])
                 tr.notes = nf.cleaned_data["notes"]
                 tr.save()
                 audit = Audit(
@@ -1163,7 +1163,7 @@ def colDiaryAdd(request, col_ref):
                 colony=col,
                 beek=request.user,
                 # startDt=nf.cleaned_data["startDt"],
-                dueDt=nf.cleaned_data["dueDt"],
+                dueDt=localMidnight(nf.cleaned_data["dueDt"]),
                 subject=nf.cleaned_data["subject"],
                 details=nf.cleaned_data["details"],
             )
@@ -1201,7 +1201,7 @@ def apDiaryAdd(request, ap_ref):
                 apiary=ap,
                 colony=None,
                 beek=request.user,
-                dueDt=nf.cleaned_data["dueDt"],
+                dueDt=localMidnight(nf.cleaned_data["dueDt"]),
                 subject=nf.cleaned_data["subject"],
                 details=nf.cleaned_data["details"],
             )

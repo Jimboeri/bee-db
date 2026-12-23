@@ -9,6 +9,7 @@ tests are in `bee/beedb/test/test_utils.py`.
 | [`isAppAdmin(user)`](#isappadmin) | Is this user staff or a superuser? |
 | [`@staff_required`](#staff_required) | Protecting app admin pages |
 | [`sizeChoices(size, type)`](#sizechoices) | Inspection numbers/weight choices |
+| [`localMidnight(day)`](#localmidnight) | Saving a form date in a `DateTimeField` |
 
 ## usrCheck
 
@@ -117,3 +118,20 @@ in value order, ready for a `ChoiceField`. The type ignores letter case.
 The rows come from `beedb/sizeChoice.json`, which the background process
 loads each time it starts. An empty list means no rows match. Usually that
 means the background process hasn't run against this database yet.
+
+## localMidnight
+
+```python
+diary.dueDt = localMidnight(form.cleaned_data["dueDt"])
+```
+
+Turns a date from a form's `DateField` into the start of that day in New
+Zealand time (`TIME_ZONE`, Pacific/Auckland), for saving in a
+`DateTimeField`. Saving the plain date stores the same value, but Django
+logs a "received a naive datetime" warning each time, and the test runner
+turns that warning into an error (card 948).
+
+For a form's starting date, use `timezone.localdate` (the New Zealand date),
+never `datetime.date.today`: the server's clock runs on UTC, where it is
+still yesterday until midday.
+

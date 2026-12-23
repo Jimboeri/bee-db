@@ -842,7 +842,8 @@ class Extraction(models.Model):
     """
 
     apiary = models.ForeignKey(Apiary, on_delete=models.CASCADE)
-    dt = models.DateField("Date extracted", default=datetime.date.today)
+    # NZ date, not the server's UTC one (card 948)
+    dt = models.DateField("Date extracted", default=timezone.localdate)
     honeyType = models.CharField(
         "Honey type",
         max_length=100,

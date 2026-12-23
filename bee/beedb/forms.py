@@ -744,7 +744,7 @@ class QueenIntroduceForm(forms.Form):
     )
     introducedDt = forms.DateField(
         label="Date introduced",
-        initial=datetime.date.today,
+        initial=timezone.localdate,  # NZ date, not the server's UTC one
         widget=NativeDateInput(),
     )
     oldStatus = forms.ChoiceField(
