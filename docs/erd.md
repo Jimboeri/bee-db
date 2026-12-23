@@ -155,6 +155,7 @@ erDiagram
     MESSAGE {
         int id PK
         int beek_id FK
+        string toEmail
         string subject
         text body
         text html

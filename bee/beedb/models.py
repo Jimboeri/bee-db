@@ -705,7 +705,12 @@ class Config(models.Model):
 
 
 class Message(models.Model):
+    """An email for background.py to send to the beekeeper."""
+
     beek = models.ForeignKey(User, on_delete=models.CASCADE)
+    # Sent here instead of beek.email when set: confirming a new email
+    # address before it replaces the old one (card 778).
+    toEmail = models.EmailField(blank=True, null=True)
     subject = models.CharField(max_length=100)
     body = models.TextField(blank=True, null=True)
     html = models.TextField(blank=True, null=True)

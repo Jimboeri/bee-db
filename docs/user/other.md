@@ -31,9 +31,29 @@ Press **Update details** to change them, then **Save changes**.
 Your **registration number** is your beekeeper or apiarist registration
 number, if you have one: it is up to 10 characters.
 
+### Changing your email address
+
+Your email address is also your **sign-in name**, the name you sign in
+with. Your profile shows both.
+
+To change it, enter the new address under **Update details** and press
+**Save changes**. Nothing changes straight away:
+
+1. Bee-db emails a link to the new address, and tells your current address
+   that a change was asked for.
+2. Click the link within 3 days. You don't need to be signed in.
+3. Your email address and sign-in name both change to the new address.
+   Sign in with it from then on.
+
+An address that another account already uses can't be chosen. If the link
+has expired, change the address on your profile again to get a new one.
+
 !!! note
-    Changing your email address here changes where bee-db sends your
-    emails. You still sign in with the email address you registered with.
+    If you changed your email address before December 2026, you may still
+    sign in with the address you registered with: your profile shows your
+    sign-in name. To sign in with your current address instead, press
+    **Update details**, then **Save changes** without changing anything,
+    and click the link bee-db emails you.
 
 ## Queen preferences
 

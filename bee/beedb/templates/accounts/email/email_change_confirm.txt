@@ -1,0 +1,7 @@
+Hello {{ beek.first_name|default:"there" }},
+
+You asked to change your Bee database email address to {{ newEmail }}. To confirm, visit this link. From then on, you sign in with {{ newEmail }}.
+
+{{ link }}
+
+The link works for {{ days }} days. If you didn't ask for this, ignore this email and nothing changes.

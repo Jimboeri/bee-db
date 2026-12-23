@@ -1,0 +1,18 @@
+{% extends "beedb/email/email-html-base.html" %}
+
+{% block title %}
+Confirm your new email address
+{% endblock %}
+
+{% block email-body %}
+
+  <p>Hello {{ beek.first_name|default:"there" }},</p>
+
+  <h1>Confirm your new email address</h1>
+
+  <p>You asked to change your Bee database email address to {{ newEmail }}. Click below to confirm. From then on, you sign in with {{ newEmail }}.</p>
+
+  <a class="maillink" href="{{ link }}">Confirm address</a>
+
+  <p class="explain">The link works for {{ days }} days. If you didn't ask for this, ignore this email and nothing changes.</p>
+{% endblock %}

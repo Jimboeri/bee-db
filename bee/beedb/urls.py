@@ -94,6 +94,7 @@ urlpatterns = [
     ),
     path("profile/", profile.profileDetail, name="profileDetail"),
     path("profileMod/", profile.profileMod, name="profileMod"),
+    path("confirmEmail/<str:token>/", profile.confirmEmail, name="confirmEmail"),
     path(
         "passwordMod/",
         auth_views.PasswordChangeView.as_view(

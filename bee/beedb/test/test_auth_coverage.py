@@ -25,6 +25,7 @@ PUBLIC_ROUTES = {
     "logout",
     "signup",
     "activate",
+    "confirmEmail",  # card 778: opened from an email, often signed out; the signed token is the proof
     "password_reset",
     "password_reset_done",
     "password_reset_confirm",
