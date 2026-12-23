@@ -52,6 +52,7 @@ from .queens import (
     combineQueens,
     currentQueen,
     queensEnabled,
+    removeQueen,
     splitQueen,
 )
 from .utils import isAppAdmin, staff_required, usrCheck
@@ -599,6 +600,64 @@ def colDead(request, col_ref):
 
     context = {"form": nf, "col": col, "queen": _queenToShow(request, col)}
     return render(request, "beedb/colDead.html", context)
+
+
+def _eventTime(day):
+    """When to record an event entered with only a date: now if it is
+    today, otherwise midday that day (local time), so it sorts sensibly
+    among the day's other events."""
+    if day == timezone.localdate():
+        return timezone.now()
+    return timezone.make_aware(datetime.datetime.combine(day, datetime.time(12)))
+
+
+@login_required
+def colSwarmed(request, col_ref):
+    """Record that a colony swarmed (card 513).
+
+    An audit event (code 15), shown on the colony report. The colony stays
+    current. A beekeeper who tracks queens says what happened to the
+    colony's queen: if she left with the swarm (the usual case, and the
+    default) she is recorded as missing and the colony as not queen-right.
+    """
+    col = get_object_or_404(Colony, pk=col_ref)
+    if col.apiary.beek != request.user:
+        return render(request, "beedb/not_authorised.html")
+    if col.status != "C":
+        return HttpResponseRedirect(reverse("beedb:colDetail", args=[col.id]))  # type: ignore
+    queen = _queenToShow(request, col)
+    if request.method == "POST":
+        form = forms.ColonySwarmedForm(request.POST, queen=queen)
+        if form.is_valid():
+            when = _eventTime(form.cleaned_data["dt"])
+            notes = form.cleaned_data["notes"].strip()
+            detail = f"Colony {col.colonyID} swarmed."
+            if notes:
+                detail += f" Notes: {notes}"
+            Audit.objects.create(
+                dt=when,
+                transaction_cd=15,
+                beek=request.user,
+                apiary=col.apiary,
+                colony=col,
+                detail=detail,
+            )
+            col.lastAction = timezone.now()
+            col.save(update_fields=["lastAction"])
+            if queen and form.cleaned_data["queenFate"] == "left":
+                removeQueen(
+                    request.user,
+                    queen,
+                    "M",
+                    f"Queen {queen.ref} left with a swarm from colony {col.colonyID}",
+                    when,
+                )
+            return HttpResponseRedirect(reverse("beedb:colDetail", args=[col.id]))  # type: ignore
+    else:
+        form = forms.ColonySwarmedForm(queen=queen)
+
+    context = {"form": form, "col": col, "queen": queen}
+    return render(request, "beedb/colSwarmed.html", context)
 
 
 @login_required

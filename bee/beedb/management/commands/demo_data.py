@@ -435,6 +435,13 @@ class Command(BaseCommand):
         )
         event(miro, 8, 50, "Colony Miro has died. Notes: no stores left.")
         event(nikau, 6, 30, "Colony Nikau combined into Kowhai")
+        event(
+            kahu,
+            15,
+            40,
+            "Colony Kahu swarmed. Notes: Small cast swarm into the hedge; "
+            "Aroha still laying.",
+        )
         Audit.objects.create(
             beek=beek,
             apiary=river,

@@ -121,6 +121,7 @@ Bee-db keeps the queen in step when you [manage a colony](colonies.md):
 | **Combine** two colonies | If both have a queen, you choose which one stays and what happened to the other. If only the colony being combined in has one, she moves across |
 | Record a colony as **dead** or **absconded** | Her status becomes *Dead*, or *Missing* if it absconded |
 | **Sell or give away** a colony | Her status becomes *Sold or given away* |
+| Record that a colony **swarmed** | You choose: she left with the swarm (the default; her status becomes *Missing*), she stayed, or you don't know yet (nothing changes) |
 
 ## Inspections
 

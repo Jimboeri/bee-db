@@ -210,6 +210,40 @@ class ColonyDeadForm(forms.ModelForm):
             self.initial["status"] = "D"
 
 
+class ColonySwarmedForm(forms.Form):
+    """A colony has swarmed (card 513): the date, any notes and, for a
+    beekeeper who tracks queens, what happened to the colony's queen.
+    queen: the colony's current queen to ask about, or None to not ask."""
+
+    dt = forms.DateField(
+        initial=timezone.localdate, label="Date it swarmed", widget=NativeDateInput()
+    )
+    queenFate = forms.ChoiceField(
+        choices=[
+            ("left", "She left with the swarm (recorded as missing)"),
+            ("stayed", "She stayed in the colony"),
+            ("unknown", "Don't know yet"),
+        ],
+        initial="left",
+        widget=forms.RadioSelect,
+    )
+    notes = forms.CharField(widget=forms.Textarea, required=False)
+    notes.widget.attrs.update(rows=3)
+
+    def __init__(self, *args, queen=None, **kwargs):
+        super().__init__(*args, **kwargs)
+        if queen is None:
+            del self.fields["queenFate"]
+        else:
+            self.fields["queenFate"].label = f"Queen {queen}"
+
+    def clean_dt(self):
+        dt = self.cleaned_data["dt"]
+        if dt > timezone.localdate():
+            raise ValidationError("The date can't be in the future.")
+        return dt
+
+
 def colonySizeField(initial):
     """The colony's size, with the same choices as editing a colony (card 752).
 

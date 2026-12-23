@@ -643,6 +643,7 @@ class Audit(models.Model):
     12 - Queen removed or replaced
     13 - Queen died or went missing
     14 - Queen status changed
+    15 - Colony swarmed (it stays current; card 513)
     """
 
     dt = models.DateTimeField(null=True, blank=True, default=timezone.now)

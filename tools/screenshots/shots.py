@@ -174,6 +174,7 @@ SHOTS = [
         "/beedb/colony/combine1/{colonies[kahu]}/{colonies[tui]}/",
     ),
     Shot("colonies/sell", "/beedb/colony/transfer/{colonies[kahu]}/", fullPage=True),
+    Shot("colonies/swarmed", "/beedb/colony/swarmed/{colonies[kahu]}/"),
     Shot("colonies/dead", "/beedb/colony/dead/{colonies[kahu]}/"),
     Shot(
         "colonies/dead-actions",

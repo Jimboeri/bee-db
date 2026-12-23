@@ -1,0 +1,32 @@
+{% extends "beedb/webbase.html" %}
+
+{% block title %}
+Colony swarmed
+{% endblock %}
+
+{% block web-body %}
+<div class="beedb_background">
+  <div id="col-header"><h3>Colony swarmed</h3></div>
+    <div id="ap_detail" class="content_block">
+      <div id="col-swarmed_table">
+        <p>Record that this colony swarmed. It stays one of your colonies, and the swarm shows on its colony report.</p>
+        <form action="{% url 'beedb:colSwarmed' col.id %}" method="POST">
+          {% csrf_token %}
+          {{ form.non_field_errors }}
+          <table>
+            <tr><th>Apiary : </th><th>{{ col.apiary.apiaryID }}</th></tr>
+            <tr><th>Colony : </th><th>{{ col.colonyID }}</th></tr>
+            {{ form.as_table }}
+          </table>
+        {% if queen %}
+          <p id="queen_note" class="mt-2">The old queen usually leaves with the swarm. If you don't know yet, you can change <a href="{% url 'beedb:queenDetail' queen.id %}" class="text-warning">her status</a> on her page later.</p>
+        {% endif %}
+        <input type="submit" value="Submit">
+        <span id="col_cancel_button" class="cancel_button">
+          <a href="{% url 'beedb:colDetail' col.id %}" class="btn btn-link btn-outline-warning" role="button">Cancel</a>
+        </span>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}
