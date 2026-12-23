@@ -2,6 +2,7 @@
 new address is confirmed."""
 
 import re
+import secrets
 from unittest import mock
 
 from django.contrib.auth.models import User  # type: ignore
@@ -12,6 +13,12 @@ from django.urls import reverse  # type: ignore
 from beedb import background, profile
 from beedb.models import Message
 
+# Test passwords are made at run time, so no password is written in the
+# code (GitGuardian flags written ones, even for test accounts).
+OLD_PW = secrets.token_urlsafe(16)
+OTHER_PW = secrets.token_urlsafe(16)
+JIM_PW = secrets.token_urlsafe(16)
+
 
 class EmailChangeTests(TestCase):
     serialized_rollback = True
@@ -19,10 +26,10 @@ class EmailChangeTests(TestCase):
     @classmethod
     def setUpTestData(cls):
         cls.beek = User.objects.create_user(
-            "old@example.com", "old@example.com", "pw-old-123", first_name="Ann"
+            "old@example.com", "old@example.com", OLD_PW, first_name="Ann"
         )
         cls.other = User.objects.create_user(
-            "taken@example.com", "taken@example.com", "pw-other-123"
+            "taken@example.com", "taken@example.com", OTHER_PW
         )
 
     def setUp(self):
@@ -90,13 +97,9 @@ class EmailChangeTests(TestCase):
         self.assertRedirects(
             resp, reverse("beedb:login"), fetch_redirect_response=False
         )
-        self.assertTrue(
-            self.client.login(username="new@example.com", password="pw-old-123")
-        )
+        self.assertTrue(self.client.login(username="new@example.com", password=OLD_PW))
         self.client.logout()
-        self.assertFalse(
-            self.client.login(username="old@example.com", password="pw-old-123")
-        )
+        self.assertFalse(self.client.login(username="old@example.com", password=OLD_PW))
 
     def test_link_used_twice_or_after_another_change_refused(self):
         self._save("first@example.com")
@@ -211,7 +214,7 @@ class PlainSignInNameTests(TestCase):
     @classmethod
     def setUpTestData(cls):
         cls.beek = User.objects.create_user(
-            "plainjim", "jim@example.com", "pw-jim-123", is_staff=True
+            "plainjim", "jim@example.com", JIM_PW, is_staff=True
         )
 
     def setUp(self):
@@ -254,4 +257,4 @@ class PlainSignInNameTests(TestCase):
         self.assertEqual(self.beek.email, "new@example.com")
         self.assertEqual(self.beek.username, "plainjim")
         self.client.logout()
-        self.assertTrue(self.client.login(username="plainjim", password="pw-jim-123"))
+        self.assertTrue(self.client.login(username="plainjim", password=JIM_PW))
