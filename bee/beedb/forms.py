@@ -346,6 +346,21 @@ class PurchaseForm(forms.Form):
     )
 
 
+def bootstrapClass(widget):
+    """The Bootstrap 5 class for a form widget (card 940): form-select for a
+    drop-down, form-check-input for a tick box, form-control otherwise."""
+    if isinstance(widget, forms.CheckboxInput):
+        return "form-check-input"
+    if isinstance(widget, forms.Select):  # includes SelectMultiple
+        return "form-select"
+    return "form-control"
+
+
+def tickBox():
+    """A tick box styled for a <div class="form-check"> in the template."""
+    return forms.CheckboxInput(attrs={"class": "form-check-input"})
+
+
 class DiaryModelForm(forms.ModelForm):
     class Meta:
         model = models.Diary
@@ -359,6 +374,7 @@ class DiaryModelForm(forms.ModelForm):
         widgets = {
             "details": forms.Textarea(attrs={"rows": 3}),
             "dueDt": FengyuanChenDatePickerInput(attrs={"input_formats": ["%Y-%m-%d"]}),
+            "completed": tickBox(),
         }
 
 
@@ -618,9 +634,8 @@ class QueenForm(forms.ModelForm):
             year = timezone.localdate().year
             self.initial.setdefault("year", year)
             self.initial.setdefault("markColour", models.markColourForYear(year))
-        for name, field in self.fields.items():
-            if name != "clipped":
-                field.widget.attrs.setdefault("class", "form-control")
+        for field in self.fields.values():
+            field.widget.attrs.setdefault("class", bootstrapClass(field.widget))
 
     def clean(self):
         data = super().clean()
@@ -711,7 +726,7 @@ class QueenIntroduceForm(forms.Form):
         self.initial.setdefault("year", year)
         self.initial.setdefault("markColour", models.markColourForYear(year))
         for field in self.fields.values():
-            field.widget.attrs.setdefault("class", "form-control")
+            field.widget.attrs.setdefault("class", bootstrapClass(field.widget))
 
     def clean_introducedDt(self):
         dt = self.cleaned_data["introducedDt"]
@@ -826,6 +841,7 @@ class NewTreatmentForm(forms.ModelForm):
                 attrs={"input_formats": ["%Y-%m-%d"]}
             ),
             "trNotes": forms.Textarea(attrs={"rows": 3}),
+            "completed": tickBox(),
         }
 
 
@@ -857,6 +873,7 @@ class ModTreatmentForm(forms.ModelForm):
                 attrs={"input_formats": ["%Y-%m-%d"]}
             ),
             "trNotes": forms.Textarea(attrs={"rows": 3}),
+            "completed": tickBox(),
         }
 
 
@@ -869,6 +886,7 @@ class RemoveTreatmentForm(forms.ModelForm):
                 attrs={"input_formats": ["%Y-%m-%d"]}
             ),
             "trNotes": forms.Textarea(attrs={"rows": 3}),
+            "completed": tickBox(),
         }
 
 
@@ -916,7 +934,9 @@ class ExtractionForm(forms.ModelForm):
         min_value=decimal.Decimal("0.1"),
         required=False,
     )
-    perColony = forms.BooleanField(label="Weigh each colony separately", required=False)
+    perColony = forms.BooleanField(
+        label="Weigh each colony separately", required=False, widget=tickBox()
+    )
 
     class Meta:
         model = models.Extraction
@@ -944,6 +964,7 @@ class ExtractionForm(forms.ModelForm):
             self.fields[tick] = forms.BooleanField(
                 label=col.colonyID,
                 required=False,
+                widget=tickBox(),
                 initial=(col.id in lines) if lines else True,
             )
             self.fields[kg] = forms.DecimalField(
