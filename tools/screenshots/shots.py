@@ -380,7 +380,12 @@ def main(filters):
         sys.exit(f"No screenshots match {filters}")
 
     with sync_playwright() as p:
-        browser = p.chromium.launch()
+        # The date box shows dates in the browser's own language, which
+        # Chromium takes from LANG, not from the page or context locale:
+        # en_NZ gives 30/12/2026 rather than the US 12/30/2026 (card 941).
+        browser = p.chromium.launch(
+            args=["--lang=en-NZ"], env={**os.environ, "LANG": "en_NZ.UTF-8"}
+        )
         cookie = {
             "name": ids["sessionCookie"],
             "value": ids["session"],
@@ -392,7 +397,8 @@ def main(filters):
         for signedIn in (True, False):
             for phone in (True, False):
                 ctx = browser.new_context(
-                    **(PHONE if phone else {"viewport": VIEWPORT})
+                    locale="en-NZ",
+                    **(PHONE if phone else {"viewport": VIEWPORT}),
                 )
                 if signedIn:
                     ctx.add_cookies([cookie])
