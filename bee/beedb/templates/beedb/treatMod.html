@@ -25,46 +25,46 @@ Treatment Update
     {% csrf_token %}
     {{ form.non_field_errors }}
 
-    <div class="form-group" id="tLine1">
+    <div class="mb-3" id="tLine1">
       <label for="id_treatmentType">Treatment type</label>
       {{ form.treatmentType }} {{ form.treatmentType.errors }}
     </div>
-    <div class="form-group" id="tDescr">
+    <div class="mb-3" id="tDescr">
       <div>Description</div>
       <div id="tDescrTxt" class="text-muted">{{ treat.treatmentType.description }}</div>
     </div>
-    <div class="form-group" id="tInstr">
+    <div class="mb-3" id="tInstr">
       <div>Instructions</div>
       <div id="tInstrTxt" class="text-muted">{{ treat.treatmentType.instructions }}</div>
     </div>
-    <div class="form-group" id="tLine3">
+    <div class="mb-3" id="tLine3">
       <label for="id_insertDt">Date put in</label>
       {{ form.insertDt }} {{ form.insertDt.errors }}
     </div>
-    <div class="form-group" id="tRemoveDt">
+    <div class="mb-3" id="tRemoveDt">
       <label for="id_removeDt">Date to remove</label>
       {{ form.removeDt }} {{ form.removeDt.errors }}
     </div>
-    <div class="form-group" id="tLine5">
+    <div class="mb-3" id="tLine5">
       <label for="id_preVarroa">Varroa per 300 bees before treating</label>
       {{ form.preVarroa }} {{ form.preVarroa.errors }}
     </div>
-    <div class="form-group" id="tpostVarroa">
+    <div class="mb-3" id="tpostVarroa">
       <label for="id_postVarroa">Varroa per 300 bees after treating</label>
       {{ form.postVarroa }} {{ form.postVarroa.errors }}
     </div>
-    <div class="form-group" id="tLine2">
+    <div class="mb-3" id="tLine2">
       <label for="id_trNotes">Notes</label>
       {{ form.trNotes }} {{ form.trNotes.errors }}
     </div>
-    <div class="form-group form-check" id="tCompleted">
+    <div class="mb-3 form-check" id="tCompleted">
       {{ form.completed }}
       <label class="form-check-label" for="id_completed">Treatment completed &amp; removed</label>
       {{ form.completed.errors }}
     </div>
 
-    <input type="submit" value="Save changes" class="btn btn-primary btn-lg btn-block">
-    <a href="{% url 'beedb:treatDetail' treat.id %}" class="btn btn-link btn-outline-warning btn-block" role="button">Cancel</a>
+    <input type="submit" value="Save changes" class="btn btn-primary btn-lg w-100">
+    <a href="{% url 'beedb:treatDetail' treat.id %}" class="btn btn-link btn-outline-warning w-100" role="button">Cancel</a>
   </form>
 </div>
 {% endblock %}

@@ -26,7 +26,7 @@ Colony split
               {% if queen %}<p>Queen now: <a href="{% url 'beedb:queenDetail' queen.id %}" class="text-warning">{{ queen }}</a></p>{% endif %}
               {{ queenForm.non_field_errors }}
               {% for field in queenForm %}
-                <fieldset class="form-group">
+                <fieldset class="mb-3">
                   <legend class="col-form-label pt-0">{{ field.label }}</legend>
                   {{ field }} {{ field.errors }}
                 </fieldset>

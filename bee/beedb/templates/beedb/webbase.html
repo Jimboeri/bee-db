@@ -6,14 +6,15 @@
     <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
     <link rel="stylesheet" type="text/css" href="{% static "beedb/style.css" %}">    
     <!-- Libraries from CDNs carry an integrity hash, so a changed file is refused (card 933). -->
-    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/4.3.1/css/bootstrap.min.css" integrity="sha384-ggOyR0iXCbMQv3Xipma34MD+dH/1fQ784/j6cY/iJTQUOhcWr7x9JvoRxT2MZw1T" crossorigin="anonymous">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css" integrity="sha384-yEPZ7jP9S0QKiUQ0m3jjsO4ProIW7wvR9gXkI7JOGa2XVsw53Yke2bsdkBbjmmiX" crossorigin="anonymous">
+    <link rel="stylesheet" href="{% static 'beedb/bs5-compat.css' %}">
     <!-- W3.CSS 4.15, served from here rather than w3schools.com -->
     <link rel="stylesheet" href="{% static 'beedb/w3.css' %}">
 
-    <!-- jQuery and Popper, needed by Bootstrap 4's menus -->
+    <!-- Bootstrap 5.3.9; the bundle includes Popper 2 for the menus (card 939) -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.bundle.min.js" integrity="sha384-WyOxWvTyr1QaMPfiPJSv76iReVthorl5uWlFtZPyK0IEB0hGzo9y5Bp9mYanr8Bu" crossorigin="anonymous"></script>
+    <!-- jQuery is only for the date picker below; it goes with card 941 (native date inputs) -->
     <script src="https://code.jquery.com/jquery-3.7.1.min.js" integrity="sha384-1H217gwSVyLSIfaLxHbE7dRb3v4mYCKbpQvzx0cegeju1MVsGrX5xXxAvs/HgeFs" crossorigin="anonymous"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.14.7/umd/popper.min.js" integrity="sha384-UO2eT0CpHqdSJQ6hJty5KVphtPhzWj9WO1clHTMGa3JDZwrnQq4sF86dIHNDz0W1" crossorigin="anonymous"></script>
-    <script src="https://maxcdn.bootstrapcdn.com/bootstrap/4.3.1/js/bootstrap.min.js" integrity="sha384-JjSmVgyd0p3pXB1rRibZUAYoIIy6OrQ6VrjIEaFf/nJGzIxFDsf4x0xIM+B07jRM" crossorigin="anonymous"></script>
 
     <!-- Fengyuan Chen's Datepicker -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/datepicker/0.6.5/datepicker.min.css" integrity="sha256-b88RdwbRJEzRx95nCuuva+hO5ExvXXnpX+78h8DjyOE=" crossorigin="anonymous" />
@@ -70,45 +71,29 @@
 
       {% block navbar %}
       <nav class="navbar navbar-expand-md bg-dark navbar-dark">
-       
+       <div class="container-fluid">
         <!-- Toggler/collapsibe Button -->
-        <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#collapsibleNavbar">
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#collapsibleNavbar">
           <span class="navbar-toggler-icon"></span>
         </button>
       
         <!-- Navbar links -->
         <div class="collapse navbar-collapse" id="collapsibleNavbar">
           {% if user.is_authenticated %}
-          <ul class="navbar-nav mr-auto">
-            {% if apiaryactive %}
-              <li class="nav-item active">
-            {% else %}
-              <li class="nav-item">
-            {% endif %}
-              <a class="nav-link" href="{% url 'beedb:index' %}">Apiaries</a>
+          <ul class="navbar-nav me-auto">
+            <li class="nav-item">
+              <a class="nav-link{% if apiaryactive %} active" aria-current="page{% endif %}" href="{% url 'beedb:index' %}">Apiaries</a>
             </li>
-            {% if reportactive %}
-              <li class="nav-item active">
-            {% else %}
-              <li class="nav-item">
-            {% endif %}
-              <a class="nav-link" href="{% url 'beedb:reports' %}">Reports</a>
+            <li class="nav-item">
+              <a class="nav-link{% if reportactive %} active" aria-current="page{% endif %}" href="{% url 'beedb:reports' %}">Reports</a>
             </li>
             {% if trackQueens %}
-              {% if queenactive %}
-                <li class="nav-item active">
-              {% else %}
-                <li class="nav-item">
-              {% endif %}
-                <a class="nav-link" href="{% url 'beedb:queenList' %}" id="nav_queens">Queens</a>
+              <li class="nav-item">
+                <a class="nav-link{% if queenactive %} active" aria-current="page{% endif %}" href="{% url 'beedb:queenList' %}" id="nav_queens">Queens</a>
               </li>
             {% endif %}
-            {% if feedbackactive %}
-              <li class="nav-item active">
-            {% else %}
-              <li class="nav-item">
-            {% endif %}
-            <a class="nav-link" href="{% url 'beedb:fbIndex' %}">Feedback & Comments</a>
+            <li class="nav-item">
+              <a class="nav-link{% if feedbackactive %} active" aria-current="page{% endif %}" href="{% url 'beedb:fbIndex' %}">Feedback & Comments</a>
             </li>
             {% if user.is_staff or user.is_superuser %}
               <li class="nav-item">
@@ -119,10 +104,10 @@
           {# Account menu (card 783): the usual place, the right of the menu bar. #}
           <ul class="navbar-nav" id="account_menu">
             <li class="nav-item dropdown">
-              <a class="nav-link dropdown-toggle account-toggle" href="#" id="account_toggle" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" title="Your account: profile, preferences and sign out">
+              <a class="nav-link dropdown-toggle account-toggle" href="#" id="account_toggle" role="button" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false" title="Your account: profile, preferences and sign out">
                 <span class="account-badge" aria-hidden="true">{{ user|initials }}</span>{{ user|shortName }}
               </a>
-              <div class="dropdown-menu dropdown-menu-right account-dropdown" aria-labelledby="account_toggle">
+              <div class="dropdown-menu dropdown-menu-end account-dropdown" aria-labelledby="account_toggle">
                 <div class="dropdown-header">
                   <strong class="text-dark">{% firstof user.get_full_name user.username %}</strong><br>
                   <span class="small">{{ user.email|default:user.username }}</span>
@@ -140,12 +125,13 @@
             </li>
           </ul>
           {% else %}
-          <div class="navbar-nav ml-auto" id="account_menu">
-            <a class="btn btn-outline-light btn-sm mr-2 my-1" href="{% url 'beedb:signup' %}">Sign up</a>
+          <div class="navbar-nav ms-auto" id="account_menu">
+            <a class="btn btn-outline-light btn-sm me-2 my-1" href="{% url 'beedb:signup' %}">Sign up</a>
             <a class="btn btn-warning btn-sm my-1" href="{% url 'beedb:login' %}">Sign in</a>
           </div>
           {% endif %}
         </div>
+       </div>
       </nav>
       {% endblock %}
 

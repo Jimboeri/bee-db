@@ -12,13 +12,13 @@ Colony Details
     <div id="col_detail" class="bd_content_block">
       <div id="col_det_table">
         <table>
-          <div class="text-right">
+          <div class="text-end">
             {% if usrInfo.isOwner %}
               <div class="btn-group">
                 {% if col.status == "C" %}{# only current colonies are inspected #}
                   <a class="btn btn-info" href="{% url 'beedb:inspectAdd' col.id %}">Inspect</a>
                 {% endif %}
-                <button type="button" class="btn btn-warning dropdown-toggle" data-toggle="dropdown">
+                <button type="button" class="btn btn-warning dropdown-toggle" data-bs-toggle="dropdown">
                   Other actions
                 </button>
                 {% if col.status == "C" %}
@@ -45,7 +45,7 @@ Colony Details
             {% else %}
               <tr><th>Beekeeper: </th><th>{{ usrInfo.procBeek.username }}</th></tr>
               <div class="btn-group">
-                <button type="button" class="btn btn-warning dropdown-toggle" data-toggle="dropdown">
+                <button type="button" class="btn btn-warning dropdown-toggle" data-bs-toggle="dropdown">
                   Other actions
                 </button>
                 <div class="dropdown-menu">
@@ -62,7 +62,7 @@ Colony Details
           <tr class="d-flex">
             <th class="col">Colony Name : </th>
             <th class="col">{{ col.colonyID }}
-              {% if col.status != "C" %}<span class="badge badge-secondary">{{ col.get_status_display }}{% if col.status_dt %} {{ col.status_dt|date:"j M Y" }}{% endif %}</span>{% endif %}
+              {% if col.status != "C" %}<span class="badge text-bg-secondary">{{ col.get_status_display }}{% if col.status_dt %} {{ col.status_dt|date:"j M Y" }}{% endif %}</span>{% endif %}
             </th>
           </tr>
           {% if showQueen %}
@@ -75,9 +75,9 @@ Colony Details
                 {% else %}
                   <span class="text-muted">No queen recorded</span>
                 {% endif %}
-                {% if not col.queenRight %}<span class="badge badge-warning" id="col_not_queenright">Not queen-right</span>{% endif %}
+                {% if not col.queenRight %}<span class="badge text-bg-warning" id="col_not_queenright">Not queen-right</span>{% endif %}
                 {% if col.status == "C" %}
-                  <a class="btn btn-sm btn-outline-info ml-2" href="{% url 'beedb:colQueen' col.id %}" id="col_queen_action">{% if queen %}Replace queen{% else %}Introduce queen{% endif %}</a>
+                  <a class="btn btn-sm btn-outline-info ms-2" href="{% url 'beedb:colQueen' col.id %}" id="col_queen_action">{% if queen %}Replace queen{% else %}Introduce queen{% endif %}</a>
                 {% endif %}
               </td>
             </tr>
@@ -90,7 +90,7 @@ Colony Details
             <tr class="d-flex" id="col_health">
               <td class="col">Health at last inspection : </td>
               <td class="col">{% with h=lst_inspect.scoredHealth %}{% if h is not None %}{{ h }}%{% else %}Not scored{% endif %}{% endwith %}
-                <a class="text-warning small ml-2" href="{% url 'beedb:colReport' col.id 3 %}{{usrInfo.getParams}}#health_chart">Health over the year</a>
+                <a class="text-warning small ms-2" href="{% url 'beedb:colReport' col.id 3 %}{{usrInfo.getParams}}#health_chart">Health over the year</a>
               </td>
             </tr>
             <tr class="d-flex">
@@ -111,7 +111,7 @@ Colony Details
                 <td><a href="{% url 'beedb:diaryDetail' d.id %}{{usrInfo.getParams}}" class="text-warning">{{d.dueDt|date:"D d/m/Y"}}</a></td>
                 <td>{{ d.subject }}</td>
                 {% if d.dueDt < today %}
-                  <td><span class = "badge badge-warning">Overdue</span></td>
+                  <td><span class = "badge text-bg-warning">Overdue</span></td>
                 {% endif %}
               </tr>
             {% endfor %}
@@ -125,7 +125,7 @@ Colony Details
                 <td><a href="{% url 'beedb:treatDetail' t.id %}{{usrInfo.getParams}}" class="text-warning">{{t.treatmentType.name}}</a></td>
                 <td>Remove on: {{ t.removeDt|date:"D d/m/Y" }}</td>
                 {% if t.removeDt < today %}
-                  <td><span class = "badge badge-warning">Overdue for removal</span></td>
+                  <td><span class = "badge text-bg-warning">Overdue for removal</span></td>
                 {% endif %}
               </tr>
             {% endfor %}
@@ -142,7 +142,7 @@ Colony Details
             <td><a href="{% url 'beedb:inspectDetail' ins.id %}{{usrInfo.getParams}}" class="text-warning">{{ins.dt|date:"D d/m/Y"}}</a></td>
             <td class="text-nowrap" title="Health score">{% with h=ins.scoredHealth %}{% if h is not None %}{{ h }}%{% endif %}{% endwith %}</td>
             <td>{{ ins.notes }}</td>
-            <td class="col-thumb-cell text-right ml-auto">
+            <td class="col-thumb-cell text-end ms-auto">
               {% if ins.thumb %}
                 <a href="{% url 'beedb:inspectDetail' ins.id %}{{usrInfo.getParams}}">
                   <img class="col-thumb" width="60" height="60" style="width:60px;height:60px;max-width:none;object-fit:cover;" src="{{ ins.thumb.thumbnailUrl }}" alt="{{ ins.thumb.title }}" title="{{ ins.thumb.title }}">

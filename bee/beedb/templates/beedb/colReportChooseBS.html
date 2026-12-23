@@ -13,7 +13,7 @@ Colony report choice
     {{ form }}
     {% for ap in apList %}
       <div>
-        <button type="button" class="btn btn-warning" data-toggle="collapse" data-target="#apID{{ap.apiary.id}}">Show {{ ap.apiary.apiaryID }} colonies</button><br>
+        <button type="button" class="btn btn-warning" data-bs-toggle="collapse" data-bs-target="#apID{{ap.apiary.id}}">Show {{ ap.apiary.apiaryID }} colonies</button><br>
         <div id="apID{{ap.apiary.id}}" class="collapse">
             {% for col in ap.colonies %}
               <a href="javascript: submitform({{col.id}})" class="list-group-item list-group-item-action list-group-item-warning">{{col.colonyID}}</a>

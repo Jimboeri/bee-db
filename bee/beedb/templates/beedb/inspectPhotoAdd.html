@@ -19,20 +19,20 @@ Inspection Add Photo
   <form action="{% url 'beedb:inspectPhotoAdd' ins.id %}{% if fromSummary %}?from=summary{% endif %}" method="POST" enctype="multipart/form-data" data-shrink-photos>
     {% csrf_token %}
     {{ form.non_field_errors }}
-    <div class="form-group">
+    <div class="mb-3">
       <label for="id_img">Photos</label>
       {{ form.img }}
       <small class="form-text text-muted">{{ form.img.help_text }}</small>
       {% for e in form.img.errors %}<div class="text-danger">{{ e }}</div>{% endfor %}
     </div>
-    <div class="form-group">
+    <div class="mb-3">
       <label for="id_title">Title</label>
       {{ form.title }}
       <small class="form-text text-muted">{{ form.title.help_text }}</small>
       {{ form.title.errors }}
     </div>
-    <input type="submit" value="Upload" class="btn btn-primary btn-lg btn-block">
-    <a href="{{ returnUrl }}" class="btn btn-link btn-outline-warning btn-block" role="button">Cancel</a>
+    <input type="submit" value="Upload" class="btn btn-primary btn-lg w-100">
+    <a href="{{ returnUrl }}" class="btn btn-link btn-outline-warning w-100" role="button">Cancel</a>
   </form>
 </div>
 {% endblock %}

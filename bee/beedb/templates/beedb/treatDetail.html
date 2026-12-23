@@ -13,7 +13,7 @@ Treatment Details
   <div id="treat_det_table">
     <table>
       {% if usrInfo.isOwner %}
-        <div class="text-right">
+        <div class="text-end">
             <div class="btn-group">
             <a class="btn btn-info" href="{% url 'beedb:treatMod' treat.id %}">Update</a>
             {% if treat.completed is not True %}

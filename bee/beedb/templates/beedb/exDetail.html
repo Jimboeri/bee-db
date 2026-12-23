@@ -10,7 +10,7 @@ Honey extraction
 <div id="ex_detail" class="bd_content_block">
   <table>
     {% if usrInfo.isOwner %}
-      <div class="text-right">
+      <div class="text-end">
         <div class="btn-group">
           <a class="btn btn-info" href="{% url 'beedb:exMod' ex.id %}">Change</a>
           <a class="btn btn-outline-danger" href="{% url 'beedb:exDel' ex.id %}">Delete</a>

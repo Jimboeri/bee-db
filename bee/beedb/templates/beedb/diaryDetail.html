@@ -12,7 +12,7 @@ Reminder entry Details
       <div id="diary_det_table">
         <table>
           {% if usrInfo.isOwner %}
-          <div class="text-right">
+          <div class="text-end">
             <div class="btn-group">
               <a class="btn btn-info" href="{% url 'beedb:diaryMod' diary.id %}">Update</a>
               <a class="btn btn-warning" href="{% url 'beedb:colDiaryComplete' diary.id %}">Mark completed</a>

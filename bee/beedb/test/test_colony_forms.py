@@ -83,10 +83,10 @@ class ColonyStatusBadgeTests(TestCase):
                     apiary=self.apiary, colonyID=f"B{status}", status=status
                 )
                 resp = self.client.get(reverse("beedb:colDetail", args=[col.id]))
-                self.assertContains(resp, f'badge-secondary">{label} ')
+                self.assertContains(resp, f'text-bg-secondary">{label} ')
         col = models.Colony.objects.create(apiary=self.apiary, colonyID="BC")
         resp = self.client.get(reverse("beedb:colDetail", args=[col.id]))
-        self.assertNotContains(resp, "badge-secondary")
+        self.assertNotContains(resp, "text-bg-secondary")
 
 
 class ColonySizeAndDatesTests(TestCase):

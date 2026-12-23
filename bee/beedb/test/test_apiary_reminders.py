@@ -80,7 +80,7 @@ class ApDetailRemindersTests(ApiaryReminderBase):
         self.assertContains(resp, reverse("beedb:diaryDetail", args=[ap.id]))
         self.assertContains(resp, reverse("beedb:diaryDetail", args=[col.id]))
         # One reminder overdue (the colony row also gets "Overdue reminder").
-        self.assertContains(resp, 'badge-warning">Overdue</span>', count=1)
+        self.assertContains(resp, 'text-bg-warning">Overdue</span>', count=1)
 
     def test_owner_sees_add_reminder_action(self):
         url = reverse("beedb:apDiaryAdd", args=[self.apiary.id])

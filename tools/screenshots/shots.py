@@ -134,7 +134,7 @@ SHOTS = [
     Shot(
         "apiaries/retired-list",
         "/beedb/",
-        click="button[data-target='#retired_list']",
+        click="button[data-bs-target='#retired_list']",
         element="#retired_apiaries",
     ),
     Shot(

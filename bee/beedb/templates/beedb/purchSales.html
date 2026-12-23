@@ -13,36 +13,36 @@ Purchases & Sales
             <H1>Purchases</H1>
             <ul>
             {% for p in pList%}
-              <div class="row font-weight-bold">
+              <div class="row fw-bold">
                 <div class="col-sm-2">Colony name</div>
                 <div class="col-sm-3">{{p.colony.colonyID}}</div>
               </div>
 
               <div class="row">
-                <div class="col-sm-2 font-italic">Beekeeper's name</div>
+                <div class="col-sm-2 fst-italic">Beekeeper's name</div>
                 <div class="col-sm-3">{{p.beek_name|default_if_none:""}}</div>
-                <div class="col-sm-2 font-italic">Registration ID</div>
+                <div class="col-sm-2 fst-italic">Registration ID</div>
                 <div class="col-sm-3">{{p.beek_registration|default_if_none:""}}</div> 
               </div>
 
               <div class="row">
-                <div class="col-sm-2 font-italic">Date</div>
+                <div class="col-sm-2 fst-italic">Date</div>
                 <div class="col-sm-3">{{p.dt|date:"D d M Y"}}</div>
-                <div class="col-sm-2 font-italic">Value</div>
+                <div class="col-sm-2 fst-italic">Value</div>
                 <div class="col-sm-3">${{p.cost}}</div>
               </div>
 
               <div class="row">
-                <div class="col-sm-2 font-italic">Email</div>
+                <div class="col-sm-2 fst-italic">Email</div>
                 <div class="col-sm-3">{{p.beek_email|default_if_none:""}}</div>
-                <div class="col-sm-2 font-italic">Phone</div>
+                <div class="col-sm-2 fst-italic">Phone</div>
                 <div class="col-sm-3">{{p.beek_phone|default_if_none:""}}</div>
               </div>
 
               <div class="row">
-                <div class="col-sm-2 font-italic">Beekeeper's address</div>
+                <div class="col-sm-2 fst-italic">Beekeeper's address</div>
                 <div class="col-sm-3">{{p.beek_address|default_if_none:""}}</div>
-                <div class="col-sm-2 font-italic">Notes</div>
+                <div class="col-sm-2 fst-italic">Notes</div>
                 <div class="col-sm-3">{{p.notes|default_if_none:""}}</div>
               </div>
 
@@ -54,36 +54,36 @@ Purchases & Sales
             <H1>Sales</H1>
             <ul>
             {% for s in sList%}
-              <div class="row font-weight-bold">
+              <div class="row fw-bold">
                 <div class="col-sm-2">Colony name</div>
                 <div class="col-sm-3">{{s.colony.colonyID}}</div>
               </div>
 
               <div class="row">
-                <div class="col-sm-2 font-italic">Beekeeper's name</div>
+                <div class="col-sm-2 fst-italic">Beekeeper's name</div>
                 <div class="col-sm-3">{{s.beek_name|default_if_none:""}}</div>
-                <div class="col-sm-2 font-italic">Registration ID</div>
+                <div class="col-sm-2 fst-italic">Registration ID</div>
                 <div class="col-sm-3">{{s.beek_registration|default_if_none:""}}</div> 
               </div>
 
               <div class="row">
-                <div class="col-sm-2 font-italic">Date</div>
+                <div class="col-sm-2 fst-italic">Date</div>
                 <div class="col-sm-3">{{s.dt|date:"D d M Y"}}</div>
-                <div class="col-sm-2 font-italic">Value</div>
+                <div class="col-sm-2 fst-italic">Value</div>
                 <div class="col-sm-3">${{s.cost}}</div>
               </div>
 
               <div class="row">
-                <div class="col-sm-2 font-italic">Email</div>
+                <div class="col-sm-2 fst-italic">Email</div>
                 <div class="col-sm-3">{{s.beek_email|default_if_none:""}}</div>
-                <div class="col-sm-2 font-italic">Phone</div>
+                <div class="col-sm-2 fst-italic">Phone</div>
                 <div class="col-sm-3">{{s.beek_phone|default_if_none:""}}</div>
               </div>
 
               <div class="row">
-                <div class="col-sm-2 font-italic">Beekeeper's address</div>
+                <div class="col-sm-2 fst-italic">Beekeeper's address</div>
                 <div class="col-sm-3">{{s.beek_address|default_if_none:""}}</div>
-                <div class="col-sm-2 font-italic">Notes</div>
+                <div class="col-sm-2 fst-italic">Notes</div>
                 <div class="col-sm-3">{{s.notes|default_if_none:""}}</div>
               </div>
 

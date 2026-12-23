@@ -23,24 +23,24 @@ Treatment removal
   <form action="{% url 'beedb:treatComplete' treat.id %}{% if ins %}?ins={{ ins.id }}{% endif %}" method="POST">
     {% csrf_token %}
     {{ form.non_field_errors }}
-    <div class="form-group" id="tRemoveLine">
+    <div class="mb-3" id="tRemoveLine">
       <label for="id_removeDt">Date taken out</label>
       {{ form.removeDt }} {{ form.removeDt.errors }}
     </div>
-    <div class="form-group" id="tpostVarroa">
+    <div class="mb-3" id="tpostVarroa">
       <label for="id_postVarroa">Varroa per 300 bees after treating</label>
       {{ form.postVarroa }} {{ form.postVarroa.errors }}
     </div>
-    <div class="form-group" id="tLine2">
+    <div class="mb-3" id="tLine2">
       <label for="id_trNotes">Notes</label>
       {{ form.trNotes }} {{ form.trNotes.errors }}
     </div>
-    <div class="form-group form-check" id="tLine7">
+    <div class="mb-3 form-check" id="tLine7">
       {{ form.completed }} <label class="form-check-label" for="id_completed">{{ form.completed.label }}</label>
       {{ form.completed.errors }}
     </div>
-    <input type="submit" value="Save" class="btn btn-primary btn-lg btn-block">
-    <a href="{{ returnUrl }}" class="btn btn-link btn-outline-warning btn-block" role="button">Cancel</a>
+    <input type="submit" value="Save" class="btn btn-primary btn-lg w-100">
+    <a href="{{ returnUrl }}" class="btn btn-link btn-outline-warning w-100" role="button">Cancel</a>
   </form>
 </div>
 {% endblock %}
