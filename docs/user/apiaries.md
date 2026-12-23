@@ -5,7 +5,7 @@ apiary. Your home page lists your apiaries and shows them on a map.
 
 ![The home page: the apiary list and map](../img/apiaries/list.jpg)
 
-Click an apiary's name to open it.
+Click an apiary's name in the list, or its pin or name on the map, to open it.
 
 ## Adding an apiary
 

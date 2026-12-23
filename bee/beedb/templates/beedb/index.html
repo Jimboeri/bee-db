@@ -10,6 +10,11 @@
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
     integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
     crossorigin="anonymous"></script>
+  <style>
+    /* Apiary labels on the map open the apiary (card 944) */
+    .map-apiary-link { cursor: pointer; }
+    .map-apiary-link:hover { text-decoration: underline; }
+  </style>
 {% endblock %}
 
 {% block title %}
@@ -66,12 +71,23 @@ Apiary list
         zoomOffset: -1,
         accessToken: 'pk.eyJ1IjoiamltYm9lcmkiLCJhIjoiY2wxeWNwcDgyMGJkdTNscXJqNGg0aG5pZSJ9.6SfYYNY5tPWRyJjBWGdbvw'
       }).addTo(map);
+      // Each marker and its label open the apiary (card 944). The label is
+      // set as text, so an apiary name can't add HTML to the page.
       var markers = new Object();
-      {% for ap in apList %}
-        markers["{{ap.id}}"] = L.marker([ {{ ap.latitude }}, {{ ap.longitude }} ])
-          .bindTooltip("{{ ap.apiaryID }}", {permanent: true})
+      function apiaryMarker(id, lat, lng, name, url) {
+        var label = document.createElement("span");
+        label.textContent = name;
+        var marker = L.marker([lat, lng], {title: "Open " + name})
+          .bindTooltip(label, {permanent: true, interactive: true, className: "map-apiary-link"})
+          .on("click", function () { window.location.href = url; })
           .addTo(map);
-      {% endfor %}
+        marker.getTooltip().on("click", function () { window.location.href = url; });
+        markers[id] = marker;
+      }
+      {% for ap in apList %}{% if ap.latitude and ap.longitude %}
+        apiaryMarker("{{ ap.id }}", {{ ap.latitude|stringformat:".7f" }}, {{ ap.longitude|stringformat:".7f" }},
+          "{{ ap.apiaryID|escapejs }}", "{% url 'beedb:apDetail' ap.id %}{{ usrInfo.getParams|escapejs }}");
+      {% endif %}{% endfor %}
   </script>
 {% endif %}
 
