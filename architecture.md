@@ -5,7 +5,7 @@
 - **Project:** [bee/bee/](bee/bee/) (Django settings, root URLconf, ASGI/WSGI). `ROOT_URLCONF = "bee.urls"` mounts everything under `/beedb/`.
 - **Single app:** `beedb` ([bee/beedb/](bee/beedb/)) — there is no per-feature app split. ~3,000 lines of Python across `views.py`, `forms.py`, `models.py`, `background.py`.
 - **Two Python processes** share the same Postgres DB:
-  1. `web` — standard Django (`runserver` or `gunicorn`), built from [Dockerfile](Dockerfile).
+  1. `web` — standard Django (`runserver` or `gunicorn`), built from [Dockerfile](Dockerfile). [`HeadNoBodyMiddleware`](bee/beedb/middleware.py), first in `MIDDLEWARE`, sends no body in answer to a HEAD request (as runserver does), so Gunicorn doesn't log "sent body bytes on a no-body response" for uptime monitors (card 947).
   2. `background` — long-running script [bee/beedb/background.py](bee/beedb/background.py) bootstrapped with `django.setup()`, built from [script-dockerfile](script-dockerfile). It owns all outbound email and time-based scheduling.
 - **Images:** both are `python:3.14-slim` plus pip packages, with no compilers or extra system packages; every package installs from a wheel (card 937). [.dockerignore](.dockerignore) keeps `.env`, `bee/media`, database dumps, `.git`, docs and tools out of them.
 
