@@ -85,6 +85,7 @@ ROUTES = {
     # Profile and preferences
     "profileDetail": ([], "/beedb/profile/", profile.profileDetail),
     "profileMod": ([], "/beedb/profileMod/", profile.profileMod),
+    "confirmEmail": (["abc:def"], "/beedb/confirmEmail/abc:def/", profile.confirmEmail),
     "change_password": (
         [],
         "/beedb/passwordMod/",

@@ -1,5 +1,6 @@
 from django import forms  # type: ignore
 from django.db import transaction  # type: ignore
+from django.db.models import Q  # type: ignore
 from django.utils import timezone  # type: ignore
 from django.contrib.auth import password_validation  # type: ignore
 from django.contrib.auth.forms import PasswordResetForm  # type: ignore
@@ -540,7 +541,26 @@ class ProfileForm(forms.Form):
     address = forms.CharField(
         widget=forms.Textarea(attrs={"rows": 4}), label="Physical address:"
     )
-    email = forms.EmailField(label="Email address")
+    email = forms.EmailField(
+        label="Email address",
+        help_text="You also sign in with this. A new address only replaces the "
+        "old one once you click the link we email to it.",
+    )
+
+    def __init__(self, *args, user=None, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.user = user
+
+    def clean_email(self):
+        """A new address can't be another account's email or sign-in name
+        (card 778)."""
+        email = self.cleaned_data["email"].strip()
+        others = User.objects.all()
+        if self.user is not None:
+            others = others.exclude(pk=self.user.pk)
+        if others.filter(Q(username__iexact=email) | Q(email__iexact=email)).exists():
+            raise ValidationError("That email address is used by another account.")
+        return email
 
 
 class InspectPreferenceModelForm(forms.ModelForm):

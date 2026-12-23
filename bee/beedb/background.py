@@ -126,6 +126,11 @@ def loadSizeChoices():
 
 
 # ******************************************************************
+def _recipient(msg):
+    """Where msg goes: its toEmail if set (card 778), else the beekeeper."""
+    return msg.toEmail or msg.beek.email
+
+
 def _mailUrl(msg):
     """The apprise URL that sends msg to its beekeeper by email.
 
@@ -145,7 +150,7 @@ def _mailUrl(msg):
             "SMTP_USER must be an email address (user@domain); "
             "it is empty or not an address, so no email can be sent"
         )
-    return f"mailtos://{cUsr}:{smtp_password}@{cDomain}/{msg.beek.email}/?smtp={smtp_host}&from={smtp_from}&name={smtp_from_name}&user={smtp_user}"
+    return f"mailtos://{cUsr}:{smtp_password}@{cDomain}/{_recipient(msg)}/?smtp={smtp_host}&from={smtp_from}&name={smtp_from_name}&user={smtp_user}"
 
 
 def sendMessage(msg):
@@ -177,11 +182,11 @@ def sendMessage(msg):
     msg.save()
     if msg.attempts >= MESSAGE_MAX_ATTEMPTS:
         logging.error(
-            f"Message {msg.id} to {msg.beek.email} failed after {msg.attempts} attempts; giving up ({reason})"
+            f"Message {msg.id} to {_recipient(msg)} failed after {msg.attempts} attempts; giving up ({reason})"
         )
     else:
         logging.warning(
-            f"Message {msg.id} to {msg.beek.email} send failed (attempt {msg.attempts}/{MESSAGE_MAX_ATTEMPTS}): {reason}"
+            f"Message {msg.id} to {_recipient(msg)} send failed (attempt {msg.attempts}/{MESSAGE_MAX_ATTEMPTS}): {reason}"
         )
 
 

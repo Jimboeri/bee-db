@@ -48,7 +48,7 @@
     </element>
     <element identifier="id-Message" xsi:type="DataObject">
       <name xml:lang="en">Message</name>
-      <documentation xml:lang="en">An email waiting for, or sent by, the background process. Fields: id, beek (link to User), subject, body, html, processed, createdDt, processedDt, attempts, lastTryDt.</documentation>
+      <documentation xml:lang="en">An email waiting for, or sent by, the background process. Fields: id, beek (link to User), toEmail, subject, body, html, processed, createdDt, processedDt, attempts, lastTryDt.</documentation>
     </element>
     <element identifier="id-Picture" xsi:type="DataObject">
       <name xml:lang="en">Picture</name>

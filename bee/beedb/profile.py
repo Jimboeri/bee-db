@@ -1,5 +1,9 @@
-from django.shortcuts import render
+from django.contrib.auth.models import User
+from django.core import signing
+from django.db.models import Q
+from django.shortcuts import redirect, render
 from django.http import HttpResponseRedirect
+from django.template.loader import render_to_string
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 
@@ -12,7 +16,7 @@ from rest_framework.authtoken.models import Token
 # from django.utils.encoding import force_bytes, force_text
 
 
-from .models import Config
+from .models import Config, Message
 from .forms import (
     ProfileForm,
     InspectPreferenceModelForm,
@@ -38,17 +42,26 @@ def profileDetail(request):
 @login_required
 def profileMod(request):
     if request.method == "POST":
-        # print("Post message received")
-        nf = ProfileForm(request.POST)
+        nf = ProfileForm(request.POST, user=request.user)
         if nf.is_valid():
             request.user.first_name = nf.cleaned_data["firstName"]
             request.user.last_name = nf.cleaned_data["surName"]
             request.user.profile.phoneNumber = nf.cleaned_data["phoneNumber"]
             request.user.profile.bkRegistration = nf.cleaned_data["bkRegistration"]
             request.user.profile.address = nf.cleaned_data["address"]
-            request.user.email = nf.cleaned_data["email"]
             request.user.save()
             request.user.profile.save()
+            newEmail = nf.cleaned_data["email"]
+            # Also when only the sign-in name differs (an email changed before
+            # card 778): confirming makes the address the sign-in name too.
+            if newEmail != request.user.email or newEmail != request.user.username:
+                _askToConfirmEmail(request, newEmail)
+                messages.info(
+                    request,
+                    f"We've emailed a link to {newEmail}. Your email address and "
+                    "sign-in name change to it when you click the link (within "
+                    f"{EMAIL_CHANGE_DAYS} days). Until then, nothing changes.",
+                )
             return HttpResponseRedirect(reverse("beedb:profileDetail"))
     else:
         nf = ProfileForm(
@@ -63,6 +76,88 @@ def profileMod(request):
         )
     context = {"form": nf}
     return render(request, "beedb/profile/profileMod.html", context)
+
+
+# Changing the email address (card 778). The username is the sign-in name,
+# set to the email address at sign-up, so the two change together, and only
+# once the beekeeper clicks a link sent to the new address. The link is a
+# signed token: nothing is stored until then.
+EMAIL_CHANGE_SALT = "beedb.profile.emailChange"
+EMAIL_CHANGE_DAYS = 3
+
+
+def _askToConfirmEmail(request, newEmail):
+    """Email a confirmation link to newEmail, and tell the current address."""
+    user = request.user
+    token = signing.dumps(
+        {"u": user.pk, "old": user.email, "new": newEmail}, salt=EMAIL_CHANGE_SALT
+    )
+    context = {
+        "beek": user,
+        "newEmail": newEmail,
+        "link": request.build_absolute_uri(reverse("beedb:confirmEmail", args=[token])),
+        "days": EMAIL_CHANGE_DAYS,
+    }
+    Message.objects.create(
+        beek=user,
+        toEmail=newEmail,
+        subject="Confirm your new email address for the Bee database",
+        body=render_to_string("accounts/email/email_change_confirm.txt", context),
+        html=render_to_string("accounts/email/email_change_confirm.html", context),
+    )
+    if user.email and user.email != newEmail:
+        Message.objects.create(
+            beek=user,
+            subject="Your Bee database email address is being changed",
+            body=render_to_string("accounts/email/email_change_notice.txt", context),
+            html=render_to_string("accounts/email/email_change_notice.html", context),
+        )
+
+
+def confirmEmail(request, token):
+    """The link from _askToConfirmEmail: make the new address the email and
+    sign-in name. Works signed out too (the link is often opened on a phone);
+    the signed token is the proof. Refused if it has expired, the email has
+    changed since, or the address is now someone else's."""
+    expired = (
+        "That link has expired or has already been used. Change your email "
+        "address on your profile again to get a new one."
+    )
+    try:
+        data = signing.loads(
+            token, salt=EMAIL_CHANGE_SALT, max_age=EMAIL_CHANGE_DAYS * 24 * 3600
+        )
+        user = User.objects.get(pk=data["u"], is_active=True)
+    except (signing.BadSignature, KeyError, TypeError, User.DoesNotExist):
+        messages.error(request, expired)
+        return redirect(
+            "beedb:profileDetail" if request.user.is_authenticated else "beedb:login"
+        )
+
+    if request.user.is_authenticated and request.user != user:
+        messages.error(request, "That link is for another account.")
+        return redirect("beedb:profileDetail")
+    if user.email != data["old"]:
+        messages.error(request, expired)
+    elif (
+        User.objects.exclude(pk=user.pk)
+        .filter(Q(username__iexact=data["new"]) | Q(email__iexact=data["new"]))
+        .exists()
+    ):
+        messages.error(
+            request,
+            f"{data['new']} is now used by another account, so it can't be yours.",
+        )
+    else:
+        user.email = user.username = data["new"]
+        user.save(update_fields=["email", "username"])
+        messages.success(
+            request,
+            f"Your email address is now {user.email}. Sign in with it from now on.",
+        )
+    return redirect(
+        "beedb:profileDetail" if request.user.is_authenticated else "beedb:login"
+    )
 
 
 @login_required
