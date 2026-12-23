@@ -10,7 +10,7 @@ Confirm your new email address
 
   <h1>Confirm your new email address</h1>
 
-  <p>You asked to change your Bee database email address to {{ newEmail }}. Click below to confirm. From then on, you sign in with {{ newEmail }}.</p>
+  <p>You asked to change your Bee database email address to {{ newEmail }}. Click below to confirm.{% if signInFollows %} From then on, you sign in with {{ newEmail }}.{% endif %}</p>
 
   <a class="maillink" href="{{ link }}">Confirm address</a>
 

@@ -1,5 +1,5 @@
 Hello {{ beek.first_name|default:"there" }},
 
-Someone signed in to your Bee database account asked to change its email address to {{ newEmail }}. We've sent a link there to confirm it. Until it is confirmed, your email address and sign-in name stay {{ beek.email }}.
+Someone signed in to your Bee database account asked to change its email address to {{ newEmail }}. We've sent a link there to confirm it. Until it is confirmed, nothing changes.
 
 If this was you, there's nothing more to do here. If it wasn't, change your password straight away: the change only happens if someone clicks the link sent to {{ newEmail }}.

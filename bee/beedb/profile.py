@@ -52,15 +52,23 @@ def profileMod(request):
             request.user.save()
             request.user.profile.save()
             newEmail = nf.cleaned_data["email"]
-            # Also when only the sign-in name differs (an email changed before
-            # card 778): confirming makes the address the sign-in name too.
-            if newEmail != request.user.email or newEmail != request.user.username:
+            follows = signInFollowsEmail(request.user)
+            # Also when only an email-style sign-in name differs (an email
+            # changed before card 778): confirming brings the two into line.
+            if newEmail != request.user.email or (
+                follows and newEmail != request.user.username
+            ):
                 _askToConfirmEmail(request, newEmail)
+                what = (
+                    "Your email address and sign-in name change"
+                    if follows
+                    else "Your email address changes"
+                )
                 messages.info(
                     request,
-                    f"We've emailed a link to {newEmail}. Your email address and "
-                    "sign-in name change to it when you click the link (within "
-                    f"{EMAIL_CHANGE_DAYS} days). Until then, nothing changes.",
+                    f"We've emailed a link to {newEmail}. {what} to it when you "
+                    f"click the link (within {EMAIL_CHANGE_DAYS} days). Until "
+                    "then, nothing changes.",
                 )
             return HttpResponseRedirect(reverse("beedb:profileDetail"))
     else:
@@ -86,6 +94,13 @@ EMAIL_CHANGE_SALT = "beedb.profile.emailChange"
 EMAIL_CHANGE_DAYS = 3
 
 
+def signInFollowsEmail(user):
+    """True when the sign-in name is an email address, as every sign-up
+    makes it, so it changes with the email. A name like "jim" (an admin
+    made with createsuperuser) is left alone."""
+    return "@" in user.username
+
+
 def _askToConfirmEmail(request, newEmail):
     """Email a confirmation link to newEmail, and tell the current address."""
     user = request.user
@@ -97,6 +112,7 @@ def _askToConfirmEmail(request, newEmail):
         "newEmail": newEmail,
         "link": request.build_absolute_uri(reverse("beedb:confirmEmail", args=[token])),
         "days": EMAIL_CHANGE_DAYS,
+        "signInFollows": signInFollowsEmail(user),
     }
     Message.objects.create(
         beek=user,
@@ -149,12 +165,14 @@ def confirmEmail(request, token):
             f"{data['new']} is now used by another account, so it can't be yours.",
         )
     else:
-        user.email = user.username = data["new"]
+        user.email = data["new"]
+        if signInFollowsEmail(user):
+            user.username = data["new"]
+            note = "Sign in with it from now on."
+        else:
+            note = f"You still sign in as {user.username}."
         user.save(update_fields=["email", "username"])
-        messages.success(
-            request,
-            f"Your email address is now {user.email}. Sign in with it from now on.",
-        )
+        messages.success(request, f"Your email address is now {user.email}. {note}")
     return redirect(
         "beedb:profileDetail" if request.user.is_authenticated else "beedb:login"
     )

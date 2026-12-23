@@ -200,3 +200,58 @@ class RecipientTests(TestCase):
             "n@example.com",
         )
         self.assertEqual(background._recipient(Message(beek=beek)), "rcpt@example.com")
+
+
+class PlainSignInNameTests(TestCase):
+    """A sign-in name that isn't an email address (e.g. an admin made with
+    createsuperuser) stays as it is; only the email changes."""
+
+    serialized_rollback = True
+
+    @classmethod
+    def setUpTestData(cls):
+        cls.beek = User.objects.create_user(
+            "plainjim", "jim@example.com", "pw-jim-123", is_staff=True
+        )
+
+    def setUp(self):
+        self.client.force_login(self.beek)
+
+    def _msgs(self):
+        return Message.objects.filter(beek=self.beek)
+
+    def _save(self, email, phone="021 000"):
+        return self.client.post(
+            reverse("beedb:profileMod"),
+            {
+                "firstName": "Jim",
+                "surName": "Bee",
+                "phoneNumber": phone,
+                "bkRegistration": "J1",
+                "address": "1 Hive Lane",
+                "email": email,
+            },
+        )
+
+    def test_other_changes_send_nothing(self):
+        self._save("jim@example.com", phone="021 999")
+        self.assertFalse(self._msgs().exists())
+        self.beek.refresh_from_db()
+        self.assertEqual(self.beek.profile.phoneNumber, "021 999")  # type: ignore
+
+    def test_new_email_confirmed_but_sign_in_name_kept(self):
+        resp = self._save("new@example.com")
+        page = self.client.get(resp["Location"])
+        self.assertContains(page, "Your email address changes to it")
+        confirm = self._msgs().get(toEmail="new@example.com")
+        self.assertNotIn("you sign in with", confirm.body)
+        link = re.search(
+            r"http://testserver(/beedb/confirmEmail/[^/]+/)", confirm.body
+        )[1]
+        page = self.client.get(link, follow=True)
+        self.assertContains(page, "You still sign in as plainjim.")
+        self.beek.refresh_from_db()
+        self.assertEqual(self.beek.email, "new@example.com")
+        self.assertEqual(self.beek.username, "plainjim")
+        self.client.logout()
+        self.assertTrue(self.client.login(username="plainjim", password="pw-jim-123"))

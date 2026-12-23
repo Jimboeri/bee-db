@@ -1,6 +1,6 @@
 Hello {{ beek.first_name|default:"there" }},
 
-You asked to change your Bee database email address to {{ newEmail }}. To confirm, visit this link. From then on, you sign in with {{ newEmail }}.
+You asked to change your Bee database email address to {{ newEmail }}. To confirm, visit this link.{% if signInFollows %} From then on, you sign in with {{ newEmail }}.{% endif %}
 
 {{ link }}
 

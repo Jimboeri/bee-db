@@ -45,6 +45,9 @@ To change it, enter the new address under **Update details** and press
 3. Your email address and sign-in name both change to the new address.
    Sign in with it from then on.
 
+If your sign-in name isn't an email address (some admin accounts have a
+plain name), it stays the same: only your email address changes.
+
 An address that another account already uses can't be chosen. If the link
 has expired, change the address on your profile again to get a new one.
 
