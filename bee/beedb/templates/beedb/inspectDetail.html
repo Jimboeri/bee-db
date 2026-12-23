@@ -12,9 +12,9 @@ Inspection Details
       <div id="ins_det_table">
         <table>
           {% if usrInfo.isOwner %}
-            <div class="dropdown text-right">
+            <div class="dropdown text-end">
               <a class="btn btn-info" href="{% url 'beedb:inspectMod' ins.id %}">Edit</a>
-              <button type="button" class="btn btn-warning dropdown-toggle" data-toggle="dropdown">
+              <button type="button" class="btn btn-warning dropdown-toggle" data-bs-toggle="dropdown">
                 Actions
               </button>
               <div class="dropdown-menu">
@@ -58,7 +58,7 @@ Inspection Details
           <div class="desc">{{picture.title}}
             {% if usrInfo.isOwner %}
               <div class="mt-2"><a href="{% url 'beedb:photoEdit' picture.id %}?next={% url 'beedb:inspectDetail' ins.id %}" class="btn btn-sm btn-warning" role="button">Edit</a>
-              <a href="{% url 'beedb:photoDelete' picture.id %}?next={% url 'beedb:inspectDetail' ins.id %}" class="btn btn-sm btn-outline-danger ml-1" role="button">Delete</a></div>
+              <a href="{% url 'beedb:photoDelete' picture.id %}?next={% url 'beedb:inspectDetail' ins.id %}" class="btn btn-sm btn-outline-danger ms-1" role="button">Delete</a></div>
             {% endif %}
           </div>
         </div>

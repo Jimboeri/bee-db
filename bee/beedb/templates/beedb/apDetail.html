@@ -21,8 +21,8 @@ Apiary Details
   <div id="ap_det_table">
     <table>
       {% if usrInfo.isOwner %}
-      <div class="dropdown text-right">
-        <button type="button" class="btn btn-warning dropdown-toggle" data-toggle="dropdown">
+      <div class="dropdown text-end">
+        <button type="button" class="btn btn-warning dropdown-toggle" data-bs-toggle="dropdown">
           Actions
         </button>
         <div class="dropdown-menu">
@@ -49,7 +49,7 @@ Apiary Details
         <tr><th>Beekeeper: </th><th>{{ usrInfo.procBeek.username }}</th></tr>
       {% endif %}
       <tr><th>Apiary Name: </th><th>{{ ap.apiaryID }}
-        {% if ap.isRetired %}<span class="badge badge-secondary">Retired {{ ap.status_dt|date:"j M Y" }}</span>{% endif %}</th></tr>
+        {% if ap.isRetired %}<span class="badge text-bg-secondary">Retired {{ ap.status_dt|date:"j M Y" }}</span>{% endif %}</th></tr>
       <tr><td>Description: </td><td class = "wrap_cell">{{ ap.descr }}</td></tr>
     </table>
   </div>
@@ -64,10 +64,10 @@ Apiary Details
           <td>{{colony.colony.descr}}</td>
           <td>
             {% for badge in colony.badges %}
-              <span class = "badge badge-warning">{{badge}}</span>
+              <span class = "badge text-bg-warning">{{badge}}</span>
             {% endfor %}
           </td>
-          <td class="col-thumb-cell text-right">
+          <td class="col-thumb-cell text-end">
             {% if colony.thumb %}
               <a href="{% url 'beedb:colDetail' colony.colony.id %}{{usrInfo.getParams}}">
                 <img class="col-thumb" width="60" height="60" style="width:60px;height:60px;max-width:none;object-fit:cover;" src="{{ colony.thumb.thumbnailUrl }}" alt="{{ colony.thumb.title }}" title="{{ colony.thumb.title }}">
@@ -89,7 +89,7 @@ Apiary Details
         <td>{% if d.colony %}{{ d.colony.colonyID }}{% else %}<em>Apiary</em>{% endif %}</td>
         <td>{{ d.subject }}</td>
         {% if d.dueDt < today %}
-          <td><span class="badge badge-warning">Overdue</span></td>
+          <td><span class="badge text-bg-warning">Overdue</span></td>
         {% endif %}
       </tr>
     {% endfor %}

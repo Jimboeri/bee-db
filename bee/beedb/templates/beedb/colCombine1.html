@@ -15,7 +15,7 @@ Colony Combine Confirmation
       {% csrf_token %}
       {% comment %}The queens (card 918), for a beekeeper who tracks queens.{% endcomment %}
       {% if queen1 and queen2 %}
-        <fieldset class="form-group" id="combine_queens">
+        <fieldset class="mb-3" id="combine_queens">
           <legend class="col-form-label pt-0">Both colonies have a queen. Which one stays?</legend>
           <div class="form-check">
             <input class="form-check-input" type="radio" name="keepQueen" id="keep_q1" value="{{ queen1.id }}" checked>
@@ -26,7 +26,7 @@ Colony Combine Confirmation
             <label class="form-check-label" for="keep_q2">{{ queen2 }}, from {{ col2.colonyID }}</label>
           </div>
         </fieldset>
-        <div class="form-group" style="max-width: 24rem;">
+        <div class="mb-3" style="max-width: 24rem;">
           <label for="id_otherStatus">What happened to the other queen</label>
           <select name="otherStatus" id="id_otherStatus" class="form-control">
             {% for code, label in oldChoices %}<option value="{{ code }}">{{ label }}</option>{% endfor %}

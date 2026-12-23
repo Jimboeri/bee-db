@@ -13,12 +13,12 @@ Apiary report
       <p><strong>{{ honey.kg }} kg</strong> from {{ honey.extractions|length }} extraction{{ honey.extractions|length|pluralize }} in this period</p>
       {% include "beedb/_honeyByType.html" with byType=honey.byType %}
       <table class="table table-sm">
-        <thead><tr><th>Date</th><th class="text-right">kg</th><th>Honey type</th><th>Colonies</th></tr></thead>
+        <thead><tr><th>Date</th><th class="text-end">kg</th><th>Honey type</th><th>Colonies</th></tr></thead>
         <tbody>
           {% for ex in honey.extractions %}
             <tr>
               <td><a class="text-warning" href="{% url 'beedb:exDetail' ex.id %}{{usrInfo.getParams}}">{{ ex.dt|date:"D d/m/y" }}</a></td>
-              <td class="text-right">{{ ex.kg }}</td>
+              <td class="text-end">{{ ex.kg }}</td>
               <td>{{ ex.honeyType }}</td>
               <td>{% for line in ex.lines.all %}{{ line.colony.colonyID }}{% if line.kg is not None %} ({{ line.kg }}){% endif %}{% if not forloop.last %}, {% endif %}{% endfor %}{% if ex.isMixed %} <span class="text-muted">mixed</span>{% endif %}</td>
             </tr>

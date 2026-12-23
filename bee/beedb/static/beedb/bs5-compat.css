@@ -1,0 +1,275 @@
+/* Bootstrap 5 defaults put back the way the pages looked with Bootstrap 4
+   (card 939). Loaded straight after bootstrap.min.css. Card 940 (forms
+   and pages) can remove rules here as it updates the templates. */
+
+/* Links are underlined only on hover, as before. */
+a,
+.btn-link {
+  text-decoration: none;
+}
+a:hover,
+.btn-link:hover {
+  text-decoration: underline;
+}
+.btn:hover,
+.dropdown-item:hover,
+.nav-link:hover,
+.navbar-brand:hover {
+  text-decoration: none;
+}
+
+/* Full-width buttons (was btn-block) keep a gap when stacked. */
+.btn.w-100 + .btn.w-100 {
+  margin-top: 0.5rem;
+}
+
+/* Labels keep a small gap below them, except next to a checkbox. */
+label {
+  margin-bottom: 0.5rem;
+}
+.form-check-label {
+  margin-bottom: 0;
+}
+
+/* Help text under a field sits on its own line. */
+.form-text {
+  display: block;
+  font-size: 80%;
+}
+
+/* A fieldset's legend sits on its border instead of floating inside. */
+legend {
+  float: none;
+}
+
+/* Cancel buttons ("btn btn-link btn-outline-warning", 32 of them): a
+   blue link in a yellow outline, as with Bootstrap 4, where btn-link no
+   longer hides the outline. */
+.btn-link.btn-outline-warning {
+  --bs-btn-color: #007bff;
+  --bs-btn-border-color: #ffc107;
+  --bs-btn-hover-color: #212529;
+  --bs-btn-hover-bg: #ffc107;
+  --bs-btn-hover-border-color: #ffc107;
+  --bs-btn-active-color: #212529;
+  --bs-btn-active-bg: #ffc107;
+  --bs-btn-active-border-color: #ffc107;
+  --bs-btn-focus-shadow-rgb: 255, 193, 7;
+}
+.btn-link.btn-outline-warning:hover {
+  text-decoration: none;
+}
+
+/* A <select> with form-control keeps its arrow (Bootstrap 5 wants
+   form-select instead; see card 940). */
+select.form-control {
+  appearance: auto;
+}
+
+/* Bootstrap 4's spacing: 15px either side of the page and columns
+   (Bootstrap 5 uses 12px). */
+.container,
+.container-fluid,
+.row {
+  --bs-gutter-x: 30px;
+}
+
+/* Bootstrap 4's colours for primary, success and info, and for links.
+   Bootstrap 5's info is a pale cyan that is hard to read on the cream
+   background. Warning, danger and secondary did not change. */
+:root {
+  --bs-primary: #007bff;
+  --bs-primary-rgb: 0, 123, 255;
+  --bs-success: #28a745;
+  --bs-success-rgb: 40, 167, 69;
+  --bs-info: #17a2b8;
+  --bs-info-rgb: 23, 162, 184;
+  --bs-link-color: #007bff;
+  --bs-link-color-rgb: 0, 123, 255;
+  --bs-link-hover-color: #0056b3;
+  --bs-link-hover-color-rgb: 0, 86, 179;
+}
+.btn-primary {
+  --bs-btn-color: #fff;
+  --bs-btn-bg: #007bff;
+  --bs-btn-border-color: #007bff;
+  --bs-btn-hover-color: #fff;
+  --bs-btn-hover-bg: #0069d9;
+  --bs-btn-hover-border-color: #0062cc;
+  --bs-btn-active-color: #fff;
+  --bs-btn-active-bg: #0062cc;
+  --bs-btn-active-border-color: #005cbf;
+  --bs-btn-disabled-color: #fff;
+  --bs-btn-disabled-bg: #007bff;
+  --bs-btn-disabled-border-color: #007bff;
+  --bs-btn-focus-shadow-rgb: 38, 143, 255;
+}
+.btn-outline-primary {
+  --bs-btn-color: #007bff;
+  --bs-btn-border-color: #007bff;
+  --bs-btn-hover-color: #fff;
+  --bs-btn-hover-bg: #007bff;
+  --bs-btn-hover-border-color: #007bff;
+  --bs-btn-active-color: #fff;
+  --bs-btn-active-bg: #007bff;
+  --bs-btn-active-border-color: #007bff;
+  --bs-btn-disabled-color: #007bff;
+  --bs-btn-disabled-border-color: #007bff;
+  --bs-btn-focus-shadow-rgb: 0, 123, 255;
+}
+.btn-success {
+  --bs-btn-color: #fff;
+  --bs-btn-bg: #28a745;
+  --bs-btn-border-color: #28a745;
+  --bs-btn-hover-color: #fff;
+  --bs-btn-hover-bg: #218838;
+  --bs-btn-hover-border-color: #1e7e34;
+  --bs-btn-active-color: #fff;
+  --bs-btn-active-bg: #1e7e34;
+  --bs-btn-active-border-color: #1c7430;
+  --bs-btn-disabled-color: #fff;
+  --bs-btn-disabled-bg: #28a745;
+  --bs-btn-disabled-border-color: #28a745;
+  --bs-btn-focus-shadow-rgb: 72, 180, 97;
+}
+.btn-outline-success {
+  --bs-btn-color: #28a745;
+  --bs-btn-border-color: #28a745;
+  --bs-btn-hover-color: #fff;
+  --bs-btn-hover-bg: #28a745;
+  --bs-btn-hover-border-color: #28a745;
+  --bs-btn-active-color: #fff;
+  --bs-btn-active-bg: #28a745;
+  --bs-btn-active-border-color: #28a745;
+  --bs-btn-disabled-color: #28a745;
+  --bs-btn-disabled-border-color: #28a745;
+  --bs-btn-focus-shadow-rgb: 40, 167, 69;
+}
+.btn-info {
+  --bs-btn-color: #fff;
+  --bs-btn-bg: #17a2b8;
+  --bs-btn-border-color: #17a2b8;
+  --bs-btn-hover-color: #fff;
+  --bs-btn-hover-bg: #138496;
+  --bs-btn-hover-border-color: #117a8b;
+  --bs-btn-active-color: #fff;
+  --bs-btn-active-bg: #117a8b;
+  --bs-btn-active-border-color: #10707f;
+  --bs-btn-disabled-color: #fff;
+  --bs-btn-disabled-bg: #17a2b8;
+  --bs-btn-disabled-border-color: #17a2b8;
+  --bs-btn-focus-shadow-rgb: 58, 176, 195;
+}
+.btn-outline-info {
+  --bs-btn-color: #17a2b8;
+  --bs-btn-border-color: #17a2b8;
+  --bs-btn-hover-color: #fff;
+  --bs-btn-hover-bg: #17a2b8;
+  --bs-btn-hover-border-color: #17a2b8;
+  --bs-btn-active-color: #fff;
+  --bs-btn-active-bg: #17a2b8;
+  --bs-btn-active-border-color: #17a2b8;
+  --bs-btn-disabled-color: #17a2b8;
+  --bs-btn-disabled-border-color: #17a2b8;
+  --bs-btn-focus-shadow-rgb: 23, 162, 184;
+}
+
+/* Menu bar: Bootstrap 4's grey, and the page you are on keeps the
+   brown highlight from style.css (Bootstrap 5 marks the link, not the
+   list item, and clears its background). */
+.navbar.bg-dark {
+  background-color: #343a40 !important;
+}
+.navbar-nav .nav-link.active {
+  background-color: rgb(121, 88, 19);
+}
+
+/* Tables: no white cell backgrounds, and Bootstrap 4's cell padding. */
+.table {
+  --bs-table-bg: transparent;
+  --bs-table-color: inherit;
+}
+.table > :not(caption) > * > * {
+  padding: 0.75rem;
+}
+
+/* Bootstrap 4 gave every column 15px each side, even outside a .row
+   (many detail panels use <tr class="d-flex"> with .col cells).
+   Bootstrap 5 only pads columns inside a .row. These are the column
+   classes the templates use. */
+.col,
+.col-6,
+.col-sm-2,
+.col-sm-3,
+.col-sm-6,
+.col-md-3,
+.col-md-6,
+.col-md-9,
+.col-lg-6 {
+  padding-right: 15px;
+  padding-left: 15px;
+}
+
+/* List groups: Bootstrap 4's padding and colours (the apiary list). In
+   Bootstrap 5 a linked item takes grey text instead of the item colour. */
+.list-group {
+  --bs-list-group-item-padding-y: 0.75rem;
+  --bs-list-group-item-padding-x: 1.25rem;
+}
+.list-group-item-warning {
+  --bs-list-group-color: #856404;
+  --bs-list-group-bg: #ffeeba;
+  --bs-list-group-action-color: #856404;
+  --bs-list-group-action-hover-color: #856404;
+  --bs-list-group-action-hover-bg: #ffe8a1;
+  --bs-list-group-action-active-color: #fff;
+  --bs-list-group-action-active-bg: #856404;
+}
+.list-group-item-secondary {
+  --bs-list-group-color: #383d41;
+  --bs-list-group-bg: #d6d8db;
+  --bs-list-group-action-color: #383d41;
+  --bs-list-group-action-hover-color: #383d41;
+  --bs-list-group-action-hover-bg: #c8cbcf;
+}
+
+/* Alerts: Bootstrap 4's padding and colours. */
+.alert {
+  --bs-alert-padding-x: 1.25rem;
+  --bs-alert-padding-y: 0.75rem;
+}
+.alert-info {
+  --bs-alert-color: #0c5460;
+  --bs-alert-bg: #d1ecf1;
+  --bs-alert-border-color: #bee5eb;
+}
+.alert-success {
+  --bs-alert-color: #155724;
+  --bs-alert-bg: #d4edda;
+  --bs-alert-border-color: #c3e6cb;
+}
+.alert-danger {
+  --bs-alert-color: #721c24;
+  --bs-alert-bg: #f8d7da;
+  --bs-alert-border-color: #f5c6cb;
+}
+
+/* Compact tables keep their smaller padding, and headers keep Bootstrap
+   4's thicker line underneath. */
+.table-sm > :not(caption) > * > * {
+  padding: 0.3rem;
+}
+.table > thead > tr > th {
+  vertical-align: bottom;
+  border-bottom-width: 2px;
+}
+
+/* Tabs (nav-pills): links take the text colour, as W3.CSS made them do
+   with Bootstrap 4, and the selected tab is Bootstrap 4's blue. */
+.nav {
+  --bs-nav-link-color: inherit;
+  --bs-nav-link-hover-color: #0056b3;
+}
+.nav-pills {
+  --bs-nav-pills-link-active-bg: #007bff;
+}

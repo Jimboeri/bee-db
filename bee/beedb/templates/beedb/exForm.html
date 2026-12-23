@@ -31,11 +31,11 @@ treatment forms, labels above the fields.
     {% csrf_token %}
     {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors|join:" " }}</div>{% endif %}
 
-    <div class="form-group">
+    <div class="mb-3">
       <label for="id_dt">Date extracted</label>
       {{ form.dt }} {{ form.dt.errors }}
     </div>
-    <div class="form-group">
+    <div class="mb-3">
       <label for="id_honeyType">Honey type</label>
       {{ form.honeyType }} {{ form.honeyType.errors }}
       <small class="form-text text-muted">Optional, e.g. Manuka, clover, bush</small>
@@ -43,28 +43,28 @@ treatment forms, labels above the fields.
 
     {% if form.single %}
       {% with row=form.colonyRows.0 %}
-        <div class="form-group">
+        <div class="mb-3">
           <label for="{{ row.kg.id_for_label }}">Honey (kg)</label>
           {{ row.kg }} {{ row.kg.errors }}
         </div>
       {% endwith %}
     {% else %}
-      <div class="form-group form-check">
+      <div class="mb-3 form-check">
         {{ form.perColony }}
         <label class="form-check-label" for="id_perColony">Weigh each colony separately</label>
         <small class="form-text text-muted">Leave this off when the colonies' honey was mixed and weighed together.</small>
       </div>
-      <div class="form-group" id="ex_total">
+      <div class="mb-3" id="ex_total">
         <label for="id_totalKg">Total honey (kg)</label>
         {{ form.totalKg }} {{ form.totalKg.errors }}
       </div>
-      <fieldset class="form-group" id="ex_colonies">
+      <fieldset class="mb-3" id="ex_colonies">
         <legend class="col-form-label pt-0">Colonies extracted from</legend>
         {% for row in form.colonyRows %}
           <div class="ex-colony d-flex align-items-center mb-1">
-            <div class="form-check mr-3" style="min-width: 10rem;">
+            <div class="form-check me-3" style="min-width: 10rem;">
               {{ row.tick }}
-              <label class="form-check-label" for="{{ row.tick.id_for_label }}">{{ row.colony.colonyID }}{% if row.colony.status != "C" %} <span class="badge badge-secondary">{{ row.colony.get_status_display }}</span>{% endif %}</label>
+              <label class="form-check-label" for="{{ row.tick.id_for_label }}">{{ row.colony.colonyID }}{% if row.colony.status != "C" %} <span class="badge text-bg-secondary">{{ row.colony.get_status_display }}</span>{% endif %}</label>
             </div>
             <div class="ex-kg">
               {{ row.kg }} <span class="text-muted">kg</span>
@@ -75,13 +75,13 @@ treatment forms, labels above the fields.
       </fieldset>
     {% endif %}
 
-    <div class="form-group">
+    <div class="mb-3">
       <label for="id_notes">Notes</label>
       {{ form.notes }} {{ form.notes.errors }}
     </div>
 
-    <input type="submit" value="Save" class="btn btn-primary btn-lg btn-block">
-    <a href="{{ returnUrl }}" class="btn btn-link btn-outline-warning btn-block" role="button">Cancel</a>
+    <input type="submit" value="Save" class="btn btn-primary btn-lg w-100">
+    <a href="{{ returnUrl }}" class="btn btn-link btn-outline-warning w-100" role="button">Cancel</a>
   </form>
 
   {% if not form.single %}
