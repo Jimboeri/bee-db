@@ -1,6 +1,7 @@
 /* Bootstrap 5 defaults put back the way the pages looked with Bootstrap 4
-   (card 939). Loaded straight after bootstrap.min.css. Card 940 (forms
-   and pages) can remove rules here as it updates the templates. */
+   (cards 939 and 940). Loaded straight after bootstrap.min.css.
+   These rules keep the site's look; they are not temporary. Remove one
+   only when you mean to change how the pages look. */
 
 /* Links are underlined only on hover, as before. */
 a,
@@ -58,12 +59,6 @@ legend {
 }
 .btn-link.btn-outline-warning:hover {
   text-decoration: none;
-}
-
-/* A <select> with form-control keeps its arrow (Bootstrap 5 wants
-   form-select instead; see card 940). */
-select.form-control {
-  appearance: auto;
 }
 
 /* Bootstrap 4's spacing: 15px either side of the page and columns

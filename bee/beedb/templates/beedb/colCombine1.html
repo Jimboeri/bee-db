@@ -28,7 +28,7 @@ Colony Combine Confirmation
         </fieldset>
         <div class="mb-3" style="max-width: 24rem;">
           <label for="id_otherStatus">What happened to the other queen</label>
-          <select name="otherStatus" id="id_otherStatus" class="form-control">
+          <select name="otherStatus" id="id_otherStatus" class="form-select">
             {% for code, label in oldChoices %}<option value="{{ code }}">{{ label }}</option>{% endfor %}
           </select>
         </div>
