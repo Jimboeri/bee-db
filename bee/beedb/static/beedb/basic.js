@@ -78,11 +78,17 @@ async function TreatRemoveDt(inDtID)
     const insDt = new Date(insDtTxt);
     //console.log(insDt);
 
+    // The date box is empty, or not a whole date yet, while someone types
+    // (card 941): leave the removal date alone until it is.
+    if (!insDtTxt || isNaN(insDt.getTime())) {
+      return;
+    }
+
     // newT is new date in ms
     newT = insDt.getTime() + addMs;
     // newDt is today plus days in hive
     nextDt = new Date(newT)
-    // create date in correct format
+    // create date in the date box's format, YYYY-MM-DD
     formDt = nextDt.getFullYear() + "-" + pad(nextDt.getMonth()+1) + "-" + pad(nextDt.getDate())
     // update form field
     document.getElementById("id_removeDt").value = formDt;

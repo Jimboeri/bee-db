@@ -9,10 +9,9 @@ from django.contrib.auth.tokens import default_token_generator  # type: ignore
 from django.utils.encoding import force_bytes  # type: ignore
 from django.utils.http import urlsafe_base64_encode  # type: ignore
 from django.template.loader import render_to_string  # type: ignore
-from django.contrib.admin.widgets import AdminDateWidget  # type: ignore
 
 from .utils import sizeChoices
-from .widgets import FengyuanChenDatePickerInput
+from .widgets import NativeDateInput
 
 from . import models
 import os
@@ -256,9 +255,7 @@ class InspectionForm(forms.ModelForm):
             "notes": forms.Textarea(
                 attrs={"rows": 3, "cols": 20, "style": "width: 100%; max-width: 30em"}
             ),
-            "dt": FengyuanChenDatePickerInput(
-                attrs={"onchange": "TreatRemoveDt('id_dt')"}
-            ),
+            "dt": NativeDateInput(attrs={"onchange": "TreatRemoveDt('id_dt')"}),
         }
 
     QUEEN_FIELDS = ("queenCells", "markedQueenSeen")
@@ -303,7 +300,7 @@ class TransferForm(forms.ModelForm):
         widgets = {
             "notes": forms.Textarea(attrs={"rows": 3}),
             "beek_address": forms.Textarea(attrs={"rows": 3}),
-            "dt": forms.DateInput,
+            "dt": NativeDateInput(),
         }
         labels = {
             "dt": "Date",
@@ -321,7 +318,9 @@ class SwarmForm(forms.Form):
     descr = forms.CharField(widget=forms.Textarea, label="Description", required=False)
     descr.widget.attrs.update(rows=3)
     location = forms.CharField(max_length=200, label="Where it was caught")
-    dt = forms.DateField(initial=timezone.now, label="Date caught")
+    dt = forms.DateField(
+        initial=timezone.localdate, label="Date caught", widget=NativeDateInput()
+    )
     size = colonySizeField(initial=2)
     notes = forms.CharField(widget=forms.Textarea, required=False)
     notes.widget.attrs.update(rows=3)
@@ -337,7 +336,9 @@ class PurchaseForm(forms.Form):
     beekPhone = forms.CharField(max_length=100, label="Seller's phone number")
     beekAddress = forms.CharField(widget=forms.Textarea, label="Seller's address")
     beekAddress.widget.attrs.update(rows=3)
-    dt = forms.DateField(initial=timezone.now, label="Date")
+    dt = forms.DateField(
+        initial=timezone.localdate, label="Date", widget=NativeDateInput()
+    )
     size = colonySizeField(initial=3)
     notes = forms.CharField(widget=forms.Textarea, required=False)
     notes.widget.attrs.update(rows=3)
@@ -373,7 +374,7 @@ class DiaryModelForm(forms.ModelForm):
         }
         widgets = {
             "details": forms.Textarea(attrs={"rows": 3}),
-            "dueDt": FengyuanChenDatePickerInput(attrs={"input_formats": ["%Y-%m-%d"]}),
+            "dueDt": NativeDateInput(),
             "completed": tickBox(),
         }
 
@@ -389,11 +390,8 @@ class DiaryForm(forms.Form):
         # started (card 755).
         initial=lambda: timezone.localdate() + datetime.timedelta(weeks=1),
         label="Due:",
+        widget=NativeDateInput(),
     )
-
-    widgets = {
-        "dueDt": AdminDateWidget,
-    }
 
     def clean(self):
         cleaned_data = super().clean()
@@ -613,7 +611,7 @@ class QueenForm(forms.ModelForm):
             "notes",
         ]
         widgets = {
-            "emergedDt": FengyuanChenDatePickerInput(),
+            "emergedDt": NativeDateInput(),
             "notes": forms.Textarea(attrs={"rows": 3}),
         }
 
@@ -696,7 +694,7 @@ class QueenIntroduceForm(forms.Form):
     introducedDt = forms.DateField(
         label="Date introduced",
         initial=datetime.date.today,
-        widget=FengyuanChenDatePickerInput(),
+        widget=NativeDateInput(),
     )
     oldStatus = forms.ChoiceField(
         label="What happened to the queen there now", choices=OLD_CHOICES, initial="R"
@@ -831,15 +829,12 @@ class NewTreatmentForm(forms.ModelForm):
                 attrs={"onchange": "TreatRemoveDt('id_insertDt')"}
             ),
             # Insert dt also uses the javascript function
-            "insertDt": FengyuanChenDatePickerInput(
+            "insertDt": NativeDateInput(
                 attrs={
-                    "input_formats": ["%Y-%m-%d"],
                     "onchange": "TreatRemoveDt('id_insertDt')",
                 }
             ),
-            "removeDt": FengyuanChenDatePickerInput(
-                attrs={"input_formats": ["%Y-%m-%d"]}
-            ),
+            "removeDt": NativeDateInput(),
             "trNotes": forms.Textarea(attrs={"rows": 3}),
             "completed": tickBox(),
         }
@@ -863,15 +858,12 @@ class ModTreatmentForm(forms.ModelForm):
             "treatmentType": forms.Select(
                 attrs={"onchange": "TreatRemoveDt('id_insertDt')"}
             ),
-            "insertDt": FengyuanChenDatePickerInput(
+            "insertDt": NativeDateInput(
                 attrs={
-                    "input_formats": ["%Y-%m-%d"],
                     "onchange": "TreatRemoveDt('id_insertDt')",
                 }
             ),
-            "removeDt": FengyuanChenDatePickerInput(
-                attrs={"input_formats": ["%Y-%m-%d"]}
-            ),
+            "removeDt": NativeDateInput(),
             "trNotes": forms.Textarea(attrs={"rows": 3}),
             "completed": tickBox(),
         }
@@ -882,9 +874,7 @@ class RemoveTreatmentForm(forms.ModelForm):
         model = models.Treatment
         fields = ["removeDt", "postVarroa", "trNotes", "completed"]
         widgets = {
-            "removeDt": FengyuanChenDatePickerInput(
-                attrs={"input_formats": ["%Y-%m-%d"]}
-            ),
+            "removeDt": NativeDateInput(),
             "trNotes": forms.Textarea(attrs={"rows": 3}),
             "completed": tickBox(),
         }
@@ -942,7 +932,7 @@ class ExtractionForm(forms.ModelForm):
         model = models.Extraction
         fields = ["dt", "honeyType", "totalKg", "notes"]
         widgets = {
-            "dt": FengyuanChenDatePickerInput(),
+            "dt": NativeDateInput(),
             "notes": forms.Textarea(attrs={"rows": 3}),
         }
 

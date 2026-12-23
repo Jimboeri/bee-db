@@ -50,7 +50,8 @@ introducing her to a colony, not here.
       if (!picked && y > 999) { colour.value = colours[y % 5]; }
     }
     year.addEventListener("input", suggest);
-    // A date she emerged sets the year (the datepicker fires "change").
+    // A date she emerged sets the year. The date box's value is always
+    // YYYY-MM-DD, whatever style the browser shows it in.
     var emerged = document.getElementById("id_emergedDt");
     function fromDate() {
       var m = /^(\d{4})-/.exec(emerged.value);
@@ -58,8 +59,6 @@ introducing her to a colony, not here.
     }
     emerged.addEventListener("input", fromDate);
     emerged.addEventListener("change", fromDate);
-    // The datepicker's pick event comes before it fills in the box.
-    $(emerged).on("pick.datepicker", function () { setTimeout(fromDate, 0); });
   })();
 </script>
 {% include "beedb/_queenNameScript.html" %}
