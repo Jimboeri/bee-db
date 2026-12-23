@@ -46,6 +46,7 @@ The **Inspect** button starts a new inspection. Everything else is in the
 | Combine colonies | Combine another colony into this one |
 | Sell/give colony | Record that it was sold or given away |
 | 6 month report | The colony's report for the last 6 months |
+| Colony swarmed | Record that it swarmed |
 | Colony Dead | Record that it died or absconded |
 
 ## Adding a colony
@@ -144,6 +145,28 @@ owner's details and, if it was sold, the price. Click **Submit**.
 ![Recording a sale](../img/colonies/sell.png)
 
 The colony is marked **Sold/given** and leaves your colony lists.
+
+## When a colony swarms
+
+Click **Other actions**, then **Colony swarmed**. Enter the date it
+swarmed (today to start with), add any notes (where the swarm went, or
+whether queen cells were left, for example), then click **Submit**.
+The old queen usually leaves with the swarm.
+
+![Recording a swarm](../img/colonies/swarmed.png)
+
+The colony stays one of your colonies. The swarm shows on its
+[colony report](reports.md#colony-report). If you caught the swarm, add it
+as a new colony with **Swarm** (see [Adding a colony](#adding-a-colony)).
+
+If you [track queens](queens.md) and the colony has a queen, the page also
+asks what happened to her:
+
+| Choice | What happens |
+|---|---|
+| She left with the swarm (the default) | Her status becomes *Missing*, and the colony has no queen until you introduce one or record a new one |
+| She stayed in the colony | Nothing changes |
+| Don't know yet | Nothing changes. You can change her status on her page later |
 
 ## When a colony dies or absconds
 

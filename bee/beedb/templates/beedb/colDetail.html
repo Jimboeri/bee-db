@@ -33,6 +33,7 @@ Colony Details
                     <a class="dropdown-item" href="{% url 'beedb:colCombine' col.id %}">Combine colonies</a>
                     <a class="dropdown-item" href="{% url 'beedb:colTransfer' col.id %}">Sell/give colony</a>
                     <a class="dropdown-item" href="{% url 'beedb:colReport' col.id 2 %}">6 month report</a>
+                    <a class="dropdown-item" href="{% url 'beedb:colSwarmed' col.id %}">Colony swarmed</a>
                     <a class="dropdown-item" href="{% url 'beedb:colDead' col.id %}">Colony Dead</a>
                   </div>
                 {% else %}
