@@ -161,7 +161,6 @@ TIME_ZONE = "Pacific/Auckland"
 
 USE_I18N = True
 
-USE_L10N = True
 
 USE_TZ = True
 
@@ -183,13 +182,10 @@ STORAGES = {
 
 LOGIN_URL = "/beedb/login"
 
-# Email parameters
-EMAIL_HOST = os.environ.get("SMTP_HOST", "smtp.gmail.com")
-EMAIL_PORT = os.environ.get("SMTP_PORT", 465)
-EMAIL_HOST_USER = os.environ.get("SMTP_USER", "auto@west.net.nz")
-EMAIL_HOST_PASSWORD = os.environ.get("SMTP_PASSWORD")
-EMAIL_USE_SSL = True
-DEFAULT_FROM_EMAIL = os.environ.get("SMTP_FROM", "auto@west.net.nz")
+# Email: Django never sends mail here. The web app writes Message rows and
+# background.py sends them with apprise, reading the SMTP_* environment
+# variables itself, so there are no EMAIL_* settings (Django 6.1 deprecates
+# them in favour of MAILERS; card 942).
 
 DEFAULT_AUTO_FIELD = "django.db.models.AutoField"
 

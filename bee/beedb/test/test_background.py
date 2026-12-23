@@ -401,7 +401,7 @@ class SendMessageTests(TestCase):
         msg = self._msg()
         password = secrets.token_urlsafe(16)  # made at run time (GitGuardian)
         with (
-            mock.patch.object(background.settings, "EMAIL_HOST_PASSWORD", password),
+            mock.patch.dict(background.os.environ, {"SMTP_PASSWORD": password}),
             mock.patch.object(background.apprise, "Apprise") as Apprise,
         ):
             Apprise.return_value.add.side_effect = ValueError("bad url")

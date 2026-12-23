@@ -137,6 +137,7 @@ def _mailUrl(msg):
     smtp_user = os.environ.get("SMTP_USER") or ""
     smtp_from = os.environ.get("SMTP_FROM") or smtp_user
     smtp_from_name = "Bee database system"
+    smtp_password = os.environ.get("SMTP_PASSWORD") or ""
 
     cUsr, at, cDomain = smtp_user.partition("@")
     if not (cUsr and at and cDomain):
@@ -144,7 +145,7 @@ def _mailUrl(msg):
             "SMTP_USER must be an email address (user@domain); "
             "it is empty or not an address, so no email can be sent"
         )
-    return f"mailtos://{cUsr}:{settings.EMAIL_HOST_PASSWORD}@{cDomain}/{msg.beek.email}/?smtp={smtp_host}&from={smtp_from}&name={smtp_from_name}&user={smtp_user}"
+    return f"mailtos://{cUsr}:{smtp_password}@{cDomain}/{msg.beek.email}/?smtp={smtp_host}&from={smtp_from}&name={smtp_from_name}&user={smtp_user}"
 
 
 def sendMessage(msg):

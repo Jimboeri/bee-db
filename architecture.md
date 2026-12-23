@@ -86,7 +86,8 @@ Hemisphere logic lives in [`seasonCheck(latitude, dt)`](bee/beedb/background.py#
 
 | Package | Purpose |
 |---|---|
-| **Apprise** | Outbound email transport in `background.py` (the only sender). |
+| **Django 6.1** | The web framework (requirements.txt and background-requirements.txt; card 942). 6.1 gets security fixes only until about December 2027, so move to Django 6.2 LTS (due April 2027, supported to 2030) before then. |
+| **Apprise** | Outbound email transport in `background.py` (the only sender). It reads the `SMTP_*` environment variables itself; there are no Django `EMAIL_*` settings, because Django's mail is never used (card 942). |
 | **Django REST Framework** + `authtoken` | The `/beedb/api/treatmentType/` endpoints. |
 | **geopy** | Imported in `views.py` (`geopy.distance.distance`) — used for proximity/distance between apiaries. |
 | **Pillow** | Image storage via `Picture.img = ImageField(...)`. |

@@ -478,7 +478,6 @@ class CustomUserCreationForm(forms.Form):
         user.save()
 
         context = {
-            # 'from_email': settings.DEFAULT_FROM_EMAIL,
             "request": request,
             "protocol": request.scheme,
             "username": self.cleaned_data.get("email"),
@@ -495,8 +494,6 @@ class CustomUserCreationForm(forms.Form):
 
         msg = models.Message(beek=user, subject=subject, body=email, html=html_msg)
         msg.save()
-
-        # send_mail(subject, email, settings.DEFAULT_FROM_EMAIL, [user.email])
 
         return user
 
