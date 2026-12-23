@@ -1,3 +1,5 @@
+import warnings
+
 from django.apps import apps
 from django.contrib.auth.management import create_permissions
 from django.contrib.auth.models import Permission
@@ -12,6 +14,16 @@ class FixtureOnceRunner(DiscoverRunner):
 
     # names without path if they're in app fixtures or FIXTURE_DIRS
     preload_fixtures = ("fixture3.json",)
+
+    def setup_test_environment(self, **kwargs):
+        super().setup_test_environment(**kwargs)
+        # A plain date or naive datetime saved in a DateTimeField is an error
+        # in tests, not just a log line (card 948): use utils.localMidnight.
+        warnings.filterwarnings(
+            "error",
+            message=r"DateTimeField .* received a naive datetime",
+            category=RuntimeWarning,
+        )
 
     def setup_databases(self, **kwargs):
         db_cfg = super().setup_databases(**kwargs)

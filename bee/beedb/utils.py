@@ -3,14 +3,26 @@
 See docs/dev/utilities.md for how and when to use each one.
 """
 
+import datetime
 import functools
 import logging
 
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.models import User
 from django.shortcuts import render
+from django.utils import timezone
 
 from .models import SizeChoice
+
+
+def localMidnight(day):
+    """The start of day in the project's time zone (Pacific/Auckland), as an
+    aware datetime, for a form date saved in a DateTimeField (card 948).
+
+    Saving a plain date there stores the same value, but Django logs a
+    "received a naive datetime" warning each time.
+    """
+    return timezone.make_aware(datetime.datetime.combine(day, datetime.time.min))
 
 
 def sizeChoices(inSize, inType):
