@@ -6,7 +6,8 @@ Apiary report
 
 {% block web-body %}
 <div class="bd_bee_background">
-  <h3>Apiary report - {{ ap.apiaryID }}</h3>
+  <h1 class="bd-page-title">Apiary report</h1>
+  <p class="bd-page-subtitle">{{ ap.apiaryID }}</p>
   <div id="report_honey" class="mb-4">
     <h4>Honey extracted</h4>
     {% if honey.extractions %}

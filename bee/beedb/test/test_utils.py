@@ -100,7 +100,7 @@ class StaffRequiredTests(TestCase):
     def test_normal_user_refused(self):
         resp = self._call(self.normal)
         self.assertEqual(resp.status_code, 403)
-        self.assertContains(resp, "Unauthorised", status_code=403)
+        self.assertContains(resp, "Not authorised", status_code=403)
 
     def test_staff_get_the_page(self):
         resp = self._call(self.staff)

@@ -6,7 +6,7 @@ Complete reminder
 
 {% block web-body %}
 <div style="max-width: 32rem;">
-  <h3>Mark reminder done</h3>
+  <h1 class="bd-page-title">Mark reminder done</h1>
   <ul class="list-group mb-3">
     {% if diary.apiary %}<li class="list-group-item d-flex justify-content-between"><span>Apiary</span><span>{{ diary.apiary.apiaryID }}</span></li>{% endif %}
     {% if diary.colony %}<li class="list-group-item d-flex justify-content-between"><span>Colony</span><span>{{ diary.colony.colonyID }}</span></li>{% endif %}

@@ -6,7 +6,7 @@ Inspection Update
 
 {% block web-body %}
 <div class="beedb_background">
-  <div id="ins-header"><h3>Update Inspection</h3></div>
+  <div id="ins-header"><h1 class="bd-page-title">Update inspection</h1></div>
     <div id="ins_detail" class="content_block">
       <div id="ins_det_table">
         <form action="{% url 'beedb:inspectMod' ins.id %}{% if fromSummary %}?from=summary{% endif %}" method="POST">

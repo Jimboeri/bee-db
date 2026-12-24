@@ -6,7 +6,7 @@ Photos
 
 {% block web-body %}
 <div class="bee_background">
-  <h2>{{ heading }}</h2>
+  <h1 class="bd-page-title">{{ heading }}</h1>
   <p>Newest first.</p>
   {% if pics %}
     {% include "beedb/_photoGallery.html" with pics=pics galleryId="all_pictures" %}

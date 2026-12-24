@@ -238,7 +238,12 @@ class ApiarySeasonListTests(HoneyReportBase):
         )
         self.assertEqual(resp.context["season"]["extractions"], [inSeason])
         self.assertContains(resp, "40.0 kg</strong> from 1 extraction")
-        self.assertContains(resp, f"Honey {self.season['label']}: HrHome")
+        self.assertContains(
+            resp,
+            f'<h1 class="bd-page-title">Honey {self.season["label"]}</h1>',
+            html=True,
+        )
+        self.assertContains(resp, '<p class="bd-page-subtitle">HrHome &middot;')
 
     def test_other_beekeeper_refused(self):
         self.client.force_login(self.other)

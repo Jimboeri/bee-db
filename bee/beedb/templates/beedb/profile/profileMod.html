@@ -6,6 +6,7 @@ Profile
 
 {% block profile-body %}
 <div class="bd_bee_background">
+  <h1 class="bd-page-title">Update personal details</h1>
   <div id="profile">
     <form action="{% url 'beedb:profileMod' %}" method="POST">
       {% csrf_token %}

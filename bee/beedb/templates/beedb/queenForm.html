@@ -11,7 +11,7 @@ introducing her to a colony, not here.
 
 {% block web-body %}
 <div class="queen-form" style="max-width: 32rem;">
-  <h3>{{ heading }}</h3>
+  <h1 class="bd-page-title">{{ heading }}</h1>
   <form action="{{ actionUrl }}" method="POST" id="queen_form">
     {% csrf_token %}
     {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors|join:" " }}</div>{% endif %}

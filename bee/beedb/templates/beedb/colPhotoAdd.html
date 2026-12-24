@@ -6,7 +6,7 @@ Colony Add Photo
 
 {% block web-body %}
 <div class="beedb_background">
-  <div id="col-header"><h3>Add a photo</h3></div>
+  <div id="col-header"><h1 class="bd-page-title">Add a photo</h1></div>
     <div id="col_detail" class="bd_content_block">
       <div id="col-transfer_table">
         <form action="{% url 'beedb:colPhotoAdd' colony.id %}" method="POST" enctype="multipart/form-data" data-shrink-photos>

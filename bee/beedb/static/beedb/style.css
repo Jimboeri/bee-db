@@ -218,3 +218,19 @@
 .landing_actions { margin: 1em 0 0; }
 .landing_shot { margin-top: 0.5em; border: 1px solid #c9b48a; }
 .landing_phone { max-height: 560px; border: 1px solid #c9b48a; }
+
+/* Page titles (card 956): every page starts with one
+   <h1 class="bd-page-title">, and can have a grey line under it naming
+   what the page is about (<p class="bd-page-subtitle">). */
+.bd-page-title {
+  font-size: clamp(1.4rem, 2.5vw, 1.75rem);
+  font-weight: 500;
+  margin: 0.5rem 0 0.75rem;
+}
+.bd-page-title + .bd-page-subtitle {
+  margin-top: -0.5rem;
+}
+.bd-page-subtitle {
+  color: var(--bs-secondary-color);
+  margin-bottom: 1rem;
+}

@@ -17,10 +17,10 @@ treatment forms, labels above the fields.
   .extraction-form .ex-colony input[type=number] { width: 7rem; }
 </style>
 <div class="extraction-form" style="max-width: 32rem;">
-  <h3 class="mb-1">{{ heading }}</h3>
-  <p class="text-muted">
-    <a href="{% url 'beedb:apDetail' ap.id %}" class="text-info">{{ ap.apiaryID }}</a>
-    {% if col %}&middot; <a href="{% url 'beedb:colDetail' col.id %}" class="text-info">{{ col.colonyID }}</a>{% endif %}
+  <h1 class="bd-page-title">{{ heading }}</h1>
+  <p class="bd-page-subtitle">
+    <a href="{% url 'beedb:apDetail' ap.id %}">{{ ap.apiaryID }}</a>
+    {% if col %}&middot; <a href="{% url 'beedb:colDetail' col.id %}">{{ col.colonyID }}</a>{% endif %}
   </p>
 
   {% if noColonies %}

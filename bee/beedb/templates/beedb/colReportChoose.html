@@ -6,14 +6,15 @@ Colony report choice
 
 {% block web-body %}
 <div class="beedb_background">
-  <h2>Select a time frame for the report and then a colony to report on</h2>
+  <h1 class="bd-page-title">Colony report</h1>
+  <p class="bd-page-subtitle">Choose a time frame, then a colony.</p>
   <form action="{% url 'beedb:colReportChoose' %}{{usrInfo.getParams}}" method="POST" name="selectForm">
     {% csrf_token %}
     {{ form.non_field_errors}}
     {{ form }}
     {% for ap in apList %}
       <div class="w3-panel">
-        <h2>{{ ap.apiary.apiaryID }} colonies{% if ap.apiary.isRetired %} <small class="text-muted">(retired {{ ap.apiary.status_dt|date:"j M Y" }})</small>{% endif %}</h2>
+        <h4>{{ ap.apiary.apiaryID }} colonies{% if ap.apiary.isRetired %} <small class="text-muted">(retired {{ ap.apiary.status_dt|date:"j M Y" }})</small>{% endif %}</h4>
       </div>
       <ul class="w3-ul w3-border">
         {% for col in ap.colonies %}
