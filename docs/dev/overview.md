@@ -50,6 +50,28 @@ about (the apiary, the colony, a date), rather than putting that in the
 title. Sections of the page take `<h4>`. The styles are in `style.css`, and
 `test_page_titles` checks that every page has exactly one title.
 
+## Report pages
+
+The apiary and colony reports set the layout for every report (card 958):
+
+- the title, with the subject and the period under it:
+  `Kahu · Home Orchard · Last 6 months, since 14 Jun 2026`.
+  `views.reportPeriod(duration)` gives the start date and that wording;
+- one `<section id="report_…">` per part of the report, each with an `<h4>`;
+- tables are `table table-sm` inside `table-responsive`;
+- lists of events are Bootstrap rows (`row g-2`), with the date and type in a
+  narrow first column that sits on its own line on a phone. Details stay
+  visible on a phone, in small text. An inspection's photos show as 60px
+  thumbnails under its notes (prefetch them: `prefetch_related("picture_set")`);
+- `{% include "beedb/_reportBack.html" %}` at the end, for the
+  "Back to reports" button.
+
+`test_report_layout` checks both reports follow it.
+
+Write new layout in plain Bootstrap 5. `bs5-compat.css` no longer changes
+`.row` gutters or pads columns inside a row, so `g-*` classes work as
+documented; card 961 replaces the rest of that file with a theme.
+
 ## The user guide at /docs/
 
 The user guide is also served by the app at `/docs/` (card 952), so it

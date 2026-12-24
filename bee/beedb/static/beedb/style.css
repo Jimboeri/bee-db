@@ -240,3 +240,8 @@
 .bd-report-duration {
   max-width: 20rem;
 }
+
+/* Inspection photo thumbnails in the colony report's timeline (card 958). */
+.bd-report-thumbs img {
+  max-width: none;
+}
