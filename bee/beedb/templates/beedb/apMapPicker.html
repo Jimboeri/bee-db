@@ -1,0 +1,12 @@
+{% load static %}
+{# The map under the add / change apiary forms (card 946). #}
+<div id="ap_map_block">
+  <h5>Apiary location</h5>
+  <p class="ap_map_help">Click the map where the hives are to fill in the latitude and longitude.
+    Drag the pin to adjust it, or type the numbers in and the pin moves.</p>
+  <p><button type="button" id="ap_map_here" class="btn btn-sm btn-outline-secondary">Use my location</button>
+    <span id="ap_map_here_msg" role="status"></span></p>
+  <div id="ap_map_picker"></div>
+  {{ mapStart|json_script:"map-start" }}
+  <script src="{% static 'beedb/apiaryMapPicker.js' %}" defer></script>
+</div>

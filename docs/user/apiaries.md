@@ -19,9 +19,13 @@ Only the **Apiary name** is required, but it is worth filling in:
   your first current apiary's latitude to work out whether it is spring,
   summer, autumn or winter where you are, which sets how often your
   colonies are due for an inspection. Left at 0, the apiary sits on the
-  equator, so do fill these in. You can copy them from a map app: in
-  Google Maps, press and hold on the spot and the numbers appear at the
-  top (latitude first; it is negative in New Zealand).
+  equator, so do fill these in. The easiest way is the satellite map
+  under the form: click where the hives are and the numbers are filled
+  in for you. Drag the pin to move it, or zoom in with **+** to place it
+  more exactly. If you are standing at the apiary with your phone, click
+  **Use my location** instead (your browser asks first whether bee-db may
+  use your location). You can also type the numbers in, and the pin
+  moves to them.
 - **Name of owner / occupier and phone**: who to contact about the site.
 - **Address, location and hazards**: how to get there, where the hives
   are, and anything to watch out for.
@@ -47,7 +51,7 @@ The **Actions** button lets you:
 
 | Action | What it does |
 |---|---|
-| Update apiary details | Change the name, location and other details (the same form as adding an apiary) |
+| Update apiary details | Change the name, location and other details (the same form as adding an apiary, with the map showing where it is now) |
 | Add colony | Add a colony: a swarm, a purchase, or a new colony |
 | Add reminder | Add a [reminder](reminders.md) for the whole apiary, not one colony. Not shown for a retired apiary |
 | Record honey extraction | Record [honey extracted](honey.md) from the apiary's colonies. Not shown for a retired apiary |

@@ -179,6 +179,39 @@ def apDetail(request, ap_ref):
     return render(request, "beedb/apDetail.html", context)
 
 
+# Where the apiary map starts when no location is set: New Zealand.
+MAP_DEFAULT = {"lat": -41.0, "lng": 174.0, "zoom": 5, "pin": False}
+
+
+def _mapStart(beek, form):
+    """Where the location map on the add / change apiary form starts (card 946).
+
+    On the form's own latitude and longitude, with a pin, if they are set
+    (0, 0 means not set). Otherwise over the beekeeper's first apiary that
+    has a location, without a pin, or over New Zealand.
+    """
+    try:
+        lat = float(form["latitude"].value())
+        lng = float(form["longitude"].value())
+    except (TypeError, ValueError):
+        lat = lng = 0
+    if (lat or lng) and abs(lat) <= 90 and abs(lng) <= 180:
+        return {"lat": lat, "lng": lng, "zoom": 17, "pin": True}
+    other = (
+        beek.apiary_set.exclude(latitude=0, longitude=0)
+        .order_by("status", "apiaryID")
+        .first()
+    )
+    if other:
+        return {
+            "lat": float(other.latitude),
+            "lng": float(other.longitude),
+            "zoom": 13,
+            "pin": False,
+        }
+    return MAP_DEFAULT
+
+
 @login_required
 def apAdd(request):
     usrInfo = usrCheck(request)
@@ -198,7 +231,7 @@ def apAdd(request):
     else:
         nf = forms.ApiaryAddForm()
 
-    context = {"form": nf}
+    context = {"form": nf, "mapStart": _mapStart(request.user, nf)}
     return render(request, "beedb/apAdd.html", context)
 
 
@@ -218,7 +251,7 @@ def apMod(request, ap_ref):
     else:
         nf = forms.ApiaryAddForm(instance=ap)
 
-    context = {"form": nf, "ap": ap}
+    context = {"form": nf, "ap": ap, "mapStart": _mapStart(ap.beek, nf)}
     return render(request, "beedb/apMod.html", context)
 
 
