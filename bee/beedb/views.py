@@ -1510,7 +1510,6 @@ def colReportChoose(request):
         # print("Post message received")
         rf = forms.ColonyReportForm(request.POST)
         if rf.is_valid():
-            print(rf.cleaned_data)
             logging.debug(f"Form keys = {rf.cleaned_data}")
 
             return HttpResponseRedirect(

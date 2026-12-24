@@ -1,5 +1,4 @@
 {% extends "beedb/webbase.html" %}
-<!-- This template uses W3.CSS -->
 {% block title %}
 Apiary report choice
 {% endblock %}
@@ -8,19 +7,15 @@ Apiary report choice
 <div class="beedb_background">
   <h1 class="bd-page-title">Apiary report</h1>
   <p class="bd-page-subtitle">Choose a time frame, then an apiary.</p>
-  <form action="{% url 'beedb:apReportChoose' %}{{usrInfo.getParams}}" method="POST" name="selectApForm">
+  <form action="{% url 'beedb:apReportChoose' %}{{usrInfo.getParams}}" method="POST">
     {% csrf_token %}
-    {{ form.non_field_errors}}
-    {{ form }}
-    <br>
-    {% for ap in apList %}
-      <li class="w3-button w3-block w3-left-align w3-amber">
-        <a href="javascript:submitApReportform({{ ap.id }})">{{ap.apiaryID}}</a>{% if ap.isRetired %} <small class="text-muted">(retired {{ ap.status_dt|date:"j M Y" }})</small>{% endif %}
-      </li>
-        
-    {% endfor %}
+    {{ form.non_field_errors }}
+    {% include "beedb/_reportDuration.html" %}
+    <div id="report_apiaries" class="list-group">
+      {% for ap in apList %}
+        <button type="submit" name="apID" value="{{ ap.id }}" class="list-group-item list-group-item-action {% if ap.isRetired %}list-group-item-secondary{% else %}list-group-item-warning{% endif %}">{{ap.apiaryID}}{% if ap.isRetired %} <small>(retired {{ ap.status_dt|date:"j M Y" }})</small>{% endif %}</button>
+      {% endfor %}
+    </div>
   </form>
 </div>
-
-
 {% endblock %}
