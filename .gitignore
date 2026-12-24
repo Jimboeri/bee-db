@@ -23,3 +23,7 @@ tools/screenshots/.emails/
 tools/screenshots/photos/.originals/
 # Obsidian per-user window state, changes whenever the vault is used
 .obsidian/workspace.json
+
+# Zensical's build output and cache (card 954)
+/site/
+/.cache/

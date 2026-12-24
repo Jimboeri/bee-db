@@ -5,14 +5,16 @@
 
 # The user guide (card 952): built from docs/ here, and served by the web
 # app at /docs/ (WhiteNoise), so it always matches the running version.
-# mkdocs-app.yml leaves out the developer notes (card 953).
+# mkdocs-app.yml leaves out the developer notes (card 953). Built with
+# Zensical (card 954), pinned while it is before 1.0; keep the version the
+# same as in .github/workflows/deploy-mkdocs.yml.
 FROM python:3.14.5-slim AS docs
-RUN pip install --no-cache-dir "mkdocs>=1.6,<2" "mkdocs-material>=9.6,<10"
+RUN pip install --no-cache-dir "zensical==0.1.8"
 WORKDIR /src
 COPY mkdocs.yml mkdocs-app.yml ./
 COPY docs/ docs/
 COPY overrides/ overrides/
-RUN mkdocs build --strict --config-file mkdocs-app.yml --site-dir /site
+RUN zensical build --strict --config-file mkdocs-app.yml && mv site /site
 
 FROM python:3.14.5-slim
 ENV PYTHONDONTWRITEBYTECODE=1 \

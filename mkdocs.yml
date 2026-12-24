@@ -8,11 +8,14 @@ site_url: https://beedb.west.net.nz/docs/
 repo_url: https://github.com/jimboeri/bee-db
 repo_name: jimboeri/bee-db
 
+# Built with Zensical (card 954), which reads this file as it is; the theme
+# is Zensical's "modern" look. Zensical has no --site-dir: it builds into
+# site/ and keeps a cache in .cache/ (both ignored by git).
 theme:
   name: material
   custom_dir: overrides  # the GitHub Pages banner (overrides/main.html)
-  logo: assets/logo.svg
-  favicon: assets/logo.svg
+  logo: assets/bee.png  # the app's bee icon
+  favicon: assets/bee.png
   features:
     - navigation.instant
     - navigation.tracking
