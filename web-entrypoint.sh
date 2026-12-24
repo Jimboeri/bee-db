@@ -14,7 +14,9 @@ if [ "${DJANGO_DEBUG:-}" = "True" ] || [ "${DJANGO_DEBUG:-}" = "true" ]; then
     exec python manage.py runserver 0.0.0.0:8005
 else
     echo "PRODUCTION mode: collecting static files..."
-    python manage.py collectstatic --noinput
+    # --clear: start from an empty folder, so no stale copy of a file can
+    # be kept in place of the current one (card 950).
+    python manage.py collectstatic --noinput --clear
     echo "PRODUCTION mode: starting Gunicorn..."
     # --timeout 120: photo uploads from a phone on weak mobile signal can
     # take longer than Gunicorn's default 30 s (card 775).

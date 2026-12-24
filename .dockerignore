@@ -16,6 +16,8 @@ db-dump
 .coverage
 
 # Not needed to run the app
+# collectstatic output: made when the web container starts (card 950)
+bee/static/
 .git/
 .github/
 docs/
