@@ -7,6 +7,10 @@ line saying what it covers.
 
 ![The reports menu](../img/reports/menu.png)
 
+The line under each report's title says what it covers: the colony or
+apiary, and the period, such as *Last 6 months, since 14 Jun 2026*.
+**Back to reports** at the end takes you back to this menu.
+
 ## Colony report
 
 A colony report lists everything recorded for one colony over a period,
@@ -45,7 +49,9 @@ period, oldest on the left. Point at a dot to see its date and score.
 Inspections with nothing scored are left out, and the chart needs at
 least two scored inspections.
 
-Each inspection shows its health score, its notes and what you recorded. Each treatment shows
+Below them, the **Timeline** lists each event, newest first.
+Each inspection shows its health score, its notes, what you recorded and
+its photos; click a photo to see it full size. Each treatment shows
 whether it has been removed and the mite counts before and after. Each
 honey extraction shows its weight and honey type. Click **Inspection**,
 **Treatment** or **Honey** to open it.

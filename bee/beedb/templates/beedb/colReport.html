@@ -1,6 +1,5 @@
 {% extends "beedb/webbase.html" %}
 {% load static %}
-<!-- This template uses W3.CSS, boot strap depeciated here -->
 {% block title %}
 Colony report
 {% endblock %}
@@ -15,192 +14,134 @@ Colony report
 {% block web-body %}
 <div class="bd_bee_background">
   <h1 class="bd-page-title">Colony report</h1>
-  <p class="bd-page-subtitle">{{ col.colonyID }} &middot; {{ col.apiary.apiaryID }}</p>
-  <div id="report_honey" class="w3-margin">
+  <p class="bd-page-subtitle">{{ col.colonyID }} &middot; {{ col.apiary.apiaryID }} &middot; {{ period }}</p>
+  <section id="report_honey" class="mb-4">
     <h4>Honey extracted</h4>
     {% if honey.extractions %}
       {% if honey.weighed %}<p><strong>{{ honey.kg }} kg</strong> weighed from this colony in {{ honey.weighed }} extraction{{ honey.weighed|pluralize }}</p>{% endif %}
       {% if honey.shared %}<p>Also part of {{ honey.shared|length }} mixed extraction{{ honey.shared|length|pluralize }}, where the honey from several colonies was weighed together. Those are listed below with their whole totals.</p>{% endif %}
     {% else %}
-      <p class="text-muted">No honey extracted in this period.</p>
+      <p class="text-body-secondary">No honey extracted in this period.</p>
     {% endif %}
-  </div>
-  <div id="health_chart" class="w3-margin">
+  </section>
+  <section id="health_chart" class="mb-4">
     <h4>Colony health</h4>
     {% if healthPoints|length > 1 %}
       {{ healthPoints|json_script:"health-data" }}
       <div class="health-chart-box">
         <canvas id="health_canvas" role="img" aria-label="Colony health score at each of {{ healthPoints|length }} inspections; the scores are listed with each inspection below"></canvas>
       </div>
-      <p class="small text-muted">Health score (0-100%) worked out from bee numbers, eggs, varroa, weight, disease and temper at each inspection. Each inspection's score is also listed below.</p>
+      <p class="small text-body-secondary">Health score (0-100%) worked out from bee numbers, eggs, varroa, weight, disease and temper at each inspection. Each inspection's score is also listed below.</p>
     {% elif healthPoints %}
       <p>Only one scored inspection in this period: health {{ healthPoints.0.score }}% on {{ healthPoints.0.date }}. The chart needs at least two.</p>
     {% else %}
       <p>No scored inspections in this period.</p>
     {% endif %}
-  </div>
+  </section>
   {% if showQueen %}
-  <div id="report_queens" class="w3-margin">
+  <section id="report_queens" class="mb-4">
     <h4>Queens</h4>
     {% if reigns %}
       <ul class="list-unstyled">
       {% for r in reigns %}
         <li><a href="{% url 'beedb:queenDetail' r.queen.id %}">{{ r.queen.ref }}</a>:
           {{ r.start|date:"d M Y" }} to {% if r.end %}{{ r.end|date:"d M Y" }}{% else %}now{% endif %}
-          <span class="text-muted">({{ r.queen.get_status_display|lower }})</span></li>
+          <span class="text-body-secondary">({{ r.queen.get_status_display|lower }})</span></li>
       {% endfor %}
       </ul>
     {% else %}
-      <p class="text-muted">No queen recorded in this colony in this period.</p>
+      <p class="text-body-secondary">No queen recorded in this colony in this period.</p>
     {% endif %}
-  </div>
+  </section>
   {% endif %}
-  {% for event in events %}
-    <div class="w3-row-padding w3-margin">
-      <div class="w3-col l1 m2 s3" >{{ event.dt|date:"D d/m/y" }}</div>
-      {% if event.type == "I" %}
-        <div class="w3-col l1 m2 s3"><a href="{% url 'beedb:inspectDetail' event.obj.id %}{{usrInfo.getParams}}">Inspection</a></div>
-        <div class="w3-col l5 m4 s4">
-          {% with h=event.obj.scoredHealth %}{% if h is not None %}<span class="text-nowrap">Health: {{ h }}%</span><br>{% endif %}{% endwith %}
-          {{ event.obj.notes }}
+  <section id="report_timeline" class="mb-4">
+    <h4>Timeline</h4>
+    {% for event in events %}
+      <div class="row g-2 py-2 border-bottom bd-report-event">
+        <div class="col-12 col-md-3 col-lg-2">
+          <span class="text-nowrap">{{ event.dt|date:"D d/m/y" }}</span>
+          <span class="d-md-block ms-2 ms-md-0 fw-medium">{% if event.type == "I" %}<a href="{% url 'beedb:inspectDetail' event.obj.id %}{{usrInfo.getParams}}">Inspection</a>{% elif event.type == "H" %}<a href="{% url 'beedb:exDetail' event.obj.id %}{{usrInfo.getParams}}">Honey</a>{% elif event.type == "T" %}<a href="{% url 'beedb:treatDetail' event.obj.id %}{{usrInfo.getParams}}">Treatment</a>{% elif event.obj.transaction_cd >= 11 and event.obj.transaction_cd <= 14 %}{% if event.obj.queen %}<a href="{% url 'beedb:queenDetail' event.obj.queen.id %}">Queen</a>{% else %}Queen{% endif %}{% elif event.obj.transaction_cd == 1 %}Sell / gift{% elif event.obj.transaction_cd == 2 %}Split{% elif event.obj.transaction_cd == 3 %}Collect swarm{% elif event.obj.transaction_cd == 4 %}Purchase / acquire{% elif event.obj.transaction_cd == 5 %}Initial setup{% elif event.obj.transaction_cd == 6 %}Combine{% elif event.obj.transaction_cd == 7 %}Move{% elif event.obj.transaction_cd == 8 %}Dead / absconded{% elif event.obj.transaction_cd == 15 %}Swarmed{% endif %}</span>
         </div>
-        {% if event.obj.numbers or event.obj.eggs or event.obj.varroa or event.obj.weight or event.obj.disease or event.obj.temper %}
-          <div class="w3-rest w3-hide-small w3-hide-medium">
-            <div class="w3-row">
-              <div class="w3-half">Bee numbers: {{ event.obj.numChoiceDisplay }}</div>
-              <div class="w3-half">Eggs: {{ event.obj.eggChoiceDisplay }}</div>
-            </div>
-            <div class="w3-row">
-              <div class="w3-half">Varroa: {{ event.obj.varroaChoiceDisplay }}</div>
-              <div class="w3-half">Weight: {{ event.obj.weightChoiceDisplay }}</div>
-            </div>
-            <div class="w3-row">
-              <div class="w3-half">Disease: {{ event.obj.diseaseChoiceDisplay }}</div>
-              <div class="w3-half">Temper: {{ event.obj.temperChoiceDisplay }}</div>
-            </div>
-          </div>
-        {% endif %}
-      {% elif event.type == "H" %}
-        <div class="w3-col l1 m2 s3"><a href="{% url 'beedb:exDetail' event.obj.id %}{{usrInfo.getParams}}">Honey</a></div>
-        <div class="w3-col l5 m4 s4">
-          {% if event.obj.isMixed %}
-            Shared: {{ event.obj.kg }} kg from {{ event.obj.apiary.apiaryID }}, {{ event.obj.lines.all|length }} colon{{ event.obj.lines.all|length|pluralize:"y,ies" }}
-          {% else %}
-            {{ event.line.kg }} kg
-          {% endif %}
-          {% if event.obj.honeyType %}<br>{{ event.obj.honeyType }}{% endif %}
-          {% if event.obj.notes %}<br>Notes: {{ event.obj.notes }}{% endif %}
-        </div>
-      {% elif event.type == "T" %}
-        <div class="w3-col l1 m2 s3"><a href="{% url 'beedb:treatDetail' event.obj.id %}{{usrInfo.getParams}}">Treatment</a></div>
-        <div class="w3-col l5 m4 s4">
-          {{ event.obj.treatmentType.name }}<br>
-          Notes: {{ event.obj.trNotes|default_if_none:"" }}
-        </div>
-        <div class="w3-rest w3-hide-small w3-hide-medium">
-          {% if event.obj.treatmentType.requireRemoval %}
-            <div class="w3-row">
-              <div class="w3-half">Treatment removed: {{event.obj.completed|yesno:"Yes,No"}}</div>
-              <div class="w3-half">Removal date: {{event.obj.removeDt|date:"d/m/y"}}</div>
-            </div>
-          {% endif %}
-          {% if event.obj.preVarroa or event.obj.postVarroa %}
-            <div class="w3-row">
-              <div class="w3-half">Varroa before: {{event.obj.preVarroaChoiceDisplay}}</div>
-              <div class="w3-half">Varroa after: {{event.obj.postVarroaChoiceDisplay}}</div>
-            </div>
-          {% endif %}
-        </div>
-      {% elif event.type == "A" %}
-        {% if event.obj.transaction_cd == 1 %}
-          <div class="w3-col l1 m2 s3">Sell / Gift</div>
-          <div class="w3-col l5 m4 s5">{{event.obj.detail}}
-            {% if event.obj.transfer.notes%}
-              <br>Notes: {{event.obj.transfer.notes}}
-            {% endif %}
-          </div>
-          <div class="w3-rest w3-hide-small w3-hide-medium">
-            <div class="w3-row">
-              <div class="w3-half">To: {{event.obj.transfer.beek_name}}</div>
-              <div class="w3-half">Reg: {{event.obj.transfer.beek_registration}}</div>
-            </div>
-            <div class="w3-row">
-              <div class="w3-half">Email: {{event.obj.transfer.beek_email}}</div>
-              <div class="w3-half">Phone: {{event.obj.transfer.beek_phone}}</div>
-            </div>
-            <div class="w3-row">
-              Cost: ${{event.obj.transfer.cost}}
-            </div>
-            {% if event.obj.transfer.beek_address%}
-              <div class="w3-row">
-                Address:<br>
-                {{event.obj.transfer.beek_address}}
+        {% if event.type == "I" %}
+          <div class="col-12 col-md-4 col-lg-5">
+            {% with h=event.obj.scoredHealth %}{% if h is not None %}<span class="text-nowrap">Health: {{ h }}%</span><br>{% endif %}{% endwith %}
+            {{ event.obj.notes }}
+            {% with pics=event.obj.picture_set.all %}{% if pics %}
+              <div class="d-flex flex-wrap gap-1 mt-1 bd-report-thumbs">
+                {% for picture in pics %}
+                  <a href="{{ picture.img.url }}"><img class="col-thumb" width="60" height="60" src="{{ picture.thumbnailUrl }}" alt="{{ picture.title }}" title="{{ picture.title }}" loading="lazy"></a>
+                {% endfor %}
               </div>
-            {% endif %}
+            {% endif %}{% endwith %}
           </div>
-        {% elif event.obj.transaction_cd == 2 %}
-          <div class="w3-col l1 m2 s3">Split</div>
-          <div class="w3-col l5 m4 s5">{{event.obj.detail}}</div>
-          <div class="w3-rest w3-hide-small w3-hide-medium">{{event.obj.transfer.notes}}</div>
-
-        {% elif event.obj.transaction_cd == 3 %}
-          <div class="w3-col l1 m2 s3">Collect swarm</div>
-          <div class="w3-col l5 m4 s5">{{event.obj.detail}}</div>
-          <div class="w3-rest w3-hide-small w3-hide-medium">{{event.obj.transfer.notes}}</div>
-
-        {% elif event.obj.transaction_cd == 4 %}
-          <div class="w3-col l1 m2 s3">Purchase / acquire</div>
-          <div class="w3-col l5 m4 s5">{{event.obj.detail}}
-            {% if event.obj.transfer.notes%}
-              <br>Notes: {{event.obj.transfer.notes}}
-            {% endif %}
-          </div>
-          <div class="w3-rest w3-hide-small w3-hide-medium">
-            <div class="w3-row">
-              <div class="w3-half">From: {{event.obj.transfer.beek_name}}</div>
-              <div class="w3-half">Reg: {{event.obj.transfer.beek_registration}}</div>
-            </div>
-            <div class="w3-row">
-              <div class="w3-half">Email: {{event.obj.transfer.beek_email}}</div>
-              <div class="w3-half">Phone: {{event.obj.transfer.beek_phone}}</div>
-            </div>
-            <div class="w3-row">
-              Cost: ${{event.obj.transfer.cost}}
-            </div>
-            {% if event.obj.transfer.beek_address%}
-              <div class="w3-row">
-                Address:<br>
-                {{event.obj.transfer.beek_address}}
+          {% if event.obj.numbers or event.obj.eggs or event.obj.varroa or event.obj.weight or event.obj.disease or event.obj.temper %}
+            <div class="col-12 col-md-5 small">
+              <div class="row row-cols-2 gx-3 gy-0">
+                <div class="col">Bee numbers: {{ event.obj.numChoiceDisplay }}</div>
+                <div class="col">Eggs: {{ event.obj.eggChoiceDisplay }}</div>
+                <div class="col">Varroa: {{ event.obj.varroaChoiceDisplay }}</div>
+                <div class="col">Weight: {{ event.obj.weightChoiceDisplay }}</div>
+                <div class="col">Disease: {{ event.obj.diseaseChoiceDisplay }}</div>
+                <div class="col">Temper: {{ event.obj.temperChoiceDisplay }}</div>
               </div>
+            </div>
+          {% endif %}
+        {% elif event.type == "H" %}
+          <div class="col-12 col-md-9 col-lg-10">
+            {% if event.obj.isMixed %}
+              Shared: {{ event.obj.kg }} kg from {{ event.obj.apiary.apiaryID }}, {{ event.obj.lines.all|length }} colon{{ event.obj.lines.all|length|pluralize:"y,ies" }}
+            {% else %}
+              {{ event.line.kg }} kg
             {% endif %}
+            {% if event.obj.honeyType %}<br>{{ event.obj.honeyType }}{% endif %}
+            {% if event.obj.notes %}<br>Notes: {{ event.obj.notes }}{% endif %}
           </div>
-        {% elif event.obj.transaction_cd == 5 %}
-          <div class="w3-col l1 m2 s3">Initial setup</div>
-          <div class="w3-col l5 m4 s5">{{event.obj.detail}}</div>
-          <div class="w3-rest w3-hide-small w3-hide-medium">{{event.obj.transfer.notes}}</div>
-
-        {% elif event.obj.transaction_cd == 6 %}
-          <div class="w3-col l1 m2 s3">Combine</div>
-          <div class="w3-rest">{{event.obj.detail}}</div>
-
-        {% elif event.obj.transaction_cd == 7 %}
-          <div class="w3-col l1 m2 s3">Move</div>
-          <div class="w3-rest">{{event.obj.detail}}</div>
-        
-        {% elif event.obj.transaction_cd >= 11 and event.obj.transaction_cd <= 14 %}
-          <div class="w3-col l1 m2 s3">{% if event.obj.queen %}<a href="{% url 'beedb:queenDetail' event.obj.queen.id %}">Queen</a>{% else %}Queen{% endif %}</div>
-          <div class="w3-col l5 m4 s5">{{event.obj.detail}}</div>
-        {% elif event.obj.transaction_cd == 8 %}
-          <div class="w3-col l1 m2 s3">Dead / absconded</div>
-          <div class="w3-rest">{{event.obj.detail}}</div>
-
-        {% elif event.obj.transaction_cd == 15 %}
-          <div class="w3-col l1 m2 s3">Swarmed</div>
-          <div class="w3-rest">{{event.obj.detail}}</div>
-
+        {% elif event.type == "T" %}
+          <div class="col-12 col-md-4 col-lg-5">
+            {{ event.obj.treatmentType.name }}
+            {% if event.obj.trNotes %}<br>Notes: {{ event.obj.trNotes }}{% endif %}
+          </div>
+          {% if event.obj.treatmentType.requireRemoval or event.obj.preVarroa or event.obj.postVarroa %}
+            <div class="col-12 col-md-5 small">
+              <div class="row row-cols-2 gx-3 gy-0">
+                {% if event.obj.treatmentType.requireRemoval %}
+                  <div class="col">Treatment removed: {{ event.obj.completed|yesno:"Yes,No" }}</div>
+                  <div class="col">Removal date: {{ event.obj.removeDt|date:"d/m/y" }}</div>
+                {% endif %}
+                {% if event.obj.preVarroa or event.obj.postVarroa %}
+                  <div class="col">Varroa before: {{ event.obj.preVarroaChoiceDisplay }}</div>
+                  <div class="col">Varroa after: {{ event.obj.postVarroaChoiceDisplay }}</div>
+                {% endif %}
+              </div>
+            </div>
+          {% endif %}
+        {% elif event.obj.transaction_cd == 1 or event.obj.transaction_cd == 4 %}
+          <div class="col-12 col-md-4 col-lg-5">
+            {{ event.obj.detail }}
+            {% if event.obj.transfer.notes %}<br>Notes: {{ event.obj.transfer.notes }}{% endif %}
+          </div>
+          <div class="col-12 col-md-5 small">
+            <div class="row row-cols-2 gx-3 gy-0">
+              <div class="col">{% if event.obj.transaction_cd == 1 %}To{% else %}From{% endif %}: {{ event.obj.transfer.beek_name }}</div>
+              <div class="col">Reg: {{ event.obj.transfer.beek_registration }}</div>
+              <div class="col text-break">Email: {{ event.obj.transfer.beek_email }}</div>
+              <div class="col">Phone: {{ event.obj.transfer.beek_phone }}</div>
+              <div class="col">Cost: ${{ event.obj.transfer.cost }}</div>
+            </div>
+            {% if event.obj.transfer.beek_address %}<div>Address: {{ event.obj.transfer.beek_address|linebreaksbr }}</div>{% endif %}
+          </div>
+        {% elif event.obj.transaction_cd == 2 or event.obj.transaction_cd == 3 or event.obj.transaction_cd == 5 %}
+          <div class="col-12 col-md-4 col-lg-5">{{ event.obj.detail }}</div>
+          {% if event.obj.transfer.notes %}<div class="col-12 col-md-5 small">{{ event.obj.transfer.notes }}</div>{% endif %}
+        {% else %}
+          <div class="col-12 col-md-9 col-lg-10">{{ event.obj.detail }}</div>
         {% endif %}
-      {% endif %}
-    </div>
-  {% endfor %}
+      </div>
+    {% empty %}
+      <p class="text-body-secondary">Nothing recorded in this period.</p>
+    {% endfor %}
+  </section>
+
+  {% include "beedb/_reportBack.html" %}
 </div>
 {% endblock %}

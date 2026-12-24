@@ -1,0 +1,23 @@
+{# One of the apiary report's colony tables (card 958). #}
+<section id="{{ sectionId }}" class="mb-4">
+  <h4>{{ heading }}</h4>
+  <div class="table-responsive">
+    <table class="table table-sm">
+      <thead>
+        <tr><th>Name</th><th>Description</th><th>Notes</th><th>Status</th></tr>
+      </thead>
+      <tbody>
+        {% for colony in colonies %}
+          <tr>
+            <td><a href="{% url 'beedb:colReport' colony.id duration %}{{ usrInfo.getParams }}">{{ colony.colonyID }}</a></td>
+            <td>{{ colony.descr|default_if_none:"" }}</td>
+            <td>{{ colony.notes|default_if_none:"" }}</td>
+            <td>{{ colony.statusDisplay }}</td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="4" class="text-body-secondary">None.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>

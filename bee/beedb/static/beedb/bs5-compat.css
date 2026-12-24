@@ -61,11 +61,10 @@ legend {
   text-decoration: none;
 }
 
-/* Bootstrap 4's spacing: 15px either side of the page and columns
-   (Bootstrap 5 uses 12px). */
+/* Bootstrap 4's spacing: 15px either side of the page (Bootstrap 5 uses
+   12px). Rows use Bootstrap 5's own gutters, so g-* classes work (card 958). */
 .container,
-.container-fluid,
-.row {
+.container-fluid {
   --bs-gutter-x: 30px;
 }
 
@@ -209,19 +208,12 @@ body .alert a {
   padding: 0.75rem;
 }
 
-/* Bootstrap 4 gave every column 15px each side, even outside a .row
-   (many detail panels use <tr class="d-flex"> with .col cells).
-   Bootstrap 5 only pads columns inside a .row. These are the column
-   classes the templates use. */
-.col,
-.col-6,
-.col-sm-2,
-.col-sm-3,
-.col-sm-6,
-.col-md-3,
-.col-md-6,
-.col-md-9,
-.col-lg-6 {
+/* Bootstrap 4 gave every column 15px each side, even outside a .row.
+   The apiary, colony and extraction detail panels still use
+   <tr class="d-flex"> with .col cells (card 964 replaces them). Columns in a
+   real .row use Bootstrap 5's gutters (card 958). */
+tr.d-flex > .col,
+tr.d-flex > .col-6 {
   padding-right: 15px;
   padding-left: 15px;
 }

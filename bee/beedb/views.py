@@ -1526,6 +1526,27 @@ def colReportChoose(request):
     return render(request, "beedb/colReportChoose.html", context)
 
 
+# How far back each report time frame reaches (forms.REPORT_DURATIONS).
+REPORT_SPANS = {
+    1: datetime.timedelta(days=30),
+    2: datetime.timedelta(weeks=27),
+    3: datetime.timedelta(weeks=52),
+    4: datetime.timedelta(weeks=260),
+}
+
+
+def reportPeriod(duration):
+    """The start of a report's time frame, and how the report's subtitle
+    describes it (card 958): "Last 6 months, since 14 Jun 2026"."""
+    span = REPORT_SPANS.get(duration)
+    if span is None:  # All information
+        return timezone.now() - datetime.timedelta(weeks=1000), "All records"
+    startDt = timezone.now() - span
+    label = dict(forms.REPORT_DURATIONS)[duration]
+    since = timezone.localtime(startDt).strftime("%-d %b %Y")
+    return startDt, f"Last {label}, since {since}"
+
+
 @login_required
 def colReport(request, col_ref, duration):
     """This function allows users to create a report by colony
@@ -1542,19 +1563,14 @@ def colReport(request, col_ref, duration):
     if col.apiary.beek != usrInfo["procBeek"]:
         return render(request, "beedb/not_authorised.html")
 
-    if duration == 1:
-        startDt = timezone.now() - datetime.timedelta(days=30)
-    elif duration == 2:
-        startDt = timezone.now() - datetime.timedelta(weeks=27)
-    elif duration == 3:
-        startDt = timezone.now() - datetime.timedelta(weeks=52)
-    elif duration == 4:
-        startDt = timezone.now() - datetime.timedelta(weeks=260)
-    else:
-        startDt = timezone.now() - datetime.timedelta(weeks=1000)
+    startDt, period = reportPeriod(duration)
 
     pastTreatments = col.treatment_set.filter(insertDt__gte=startDt)  # type: ignore
-    pastInspections = col.inspection_set.filter(dt__gte=startDt)  # type: ignore
+    # Inspection photos are shown as thumbnails in the timeline: fetch them
+    # all at once rather than one query per inspection.
+    pastInspections = col.inspection_set.filter(  # type: ignore
+        dt__gte=startDt
+    ).prefetch_related("picture_set")
     pastAudits = col.audit_set.filter(dt__gte=startDt)  # type: ignore
     otherAudits = Audit.objects.filter(colony1=col).filter(dt__gte=startDt)
     # Queens (card 922): only for the owner, with queen tracking on.
@@ -1611,6 +1627,7 @@ def colReport(request, col_ref, duration):
         "honey": honeyInfo,
         "showQueen": showQueen,
         "reigns": colonyReigns(col, since=startDt) if showQueen else [],
+        "period": period,
     }
     return render(request, "beedb/colReport.html", context)
 
@@ -1658,16 +1675,7 @@ def apReport(request, ap_ref, duration=4):
     if ap.beek != usrInfo["procBeek"]:
         return render(request, "beedb/not_authorised.html")
 
-    if duration == 1:
-        startDt = timezone.now() - datetime.timedelta(days=30)
-    elif duration == 2:
-        startDt = timezone.now() - datetime.timedelta(weeks=27)
-    elif duration == 3:
-        startDt = timezone.now() - datetime.timedelta(weeks=52)
-    elif duration == 4:
-        startDt = timezone.now() - datetime.timedelta(weeks=260)
-    else:
-        startDt = timezone.now() - datetime.timedelta(weeks=1000)
+    startDt, period = reportPeriod(duration)
 
     currCol = ap.colony_set.filter(status="C")  # type: ignore
     logging.debug(f"Current colonies {currCol}")
@@ -1683,6 +1691,7 @@ def apReport(request, ap_ref, duration=4):
         "reportactive": "Y",
         "usrInfo": usrInfo,
         "duration": duration,
+        "period": period,
         "currCol": currCol,
         "otherCol": otherCol,
         "soldCol": soldCol,

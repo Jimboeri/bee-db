@@ -124,7 +124,7 @@ class ColonySwarmedTests(TestCase):
             {"dt": timezone.localdate().isoformat(), "notes": "Into the hedge"},
         )
         resp = self.client.get(reverse("beedb:colReport", args=[self.col.id, 1]))
-        self.assertContains(resp, ">Swarmed</div>")
+        self.assertContains(resp, ">Swarmed</span>")
         self.assertContains(resp, "Colony SwCol swarmed. Notes: Into the hedge")
 
     def test_admin_sees_it_on_colony_report(self):
@@ -133,7 +133,7 @@ class ColonySwarmedTests(TestCase):
         resp = self.client.get(
             reverse("beedb:colReport", args=[self.col.id, 1]) + f"?beek={self.owner.id}"
         )
-        self.assertContains(resp, ">Swarmed</div>")
+        self.assertContains(resp, ">Swarmed</span>")
 
 
 class ColonySwarmedQueenTests(TestCase):

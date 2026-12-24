@@ -1,5 +1,4 @@
 {% extends "beedb/webbase.html" %}
-<!-- This template uses W3.CSS, boot strap depeciated here -->
 {% block title %}
 Apiary report
 {% endblock %}
@@ -7,111 +6,41 @@ Apiary report
 {% block web-body %}
 <div class="bd_bee_background">
   <h1 class="bd-page-title">Apiary report</h1>
-  <p class="bd-page-subtitle">{{ ap.apiaryID }}</p>
-  <div id="report_honey" class="mb-4">
+  <p class="bd-page-subtitle">{{ ap.apiaryID }} &middot; {{ period }}</p>
+
+  <section id="report_honey" class="mb-4">
     <h4>Honey extracted</h4>
     {% if honey.extractions %}
       <p><strong>{{ honey.kg }} kg</strong> from {{ honey.extractions|length }} extraction{{ honey.extractions|length|pluralize }} in this period</p>
       {% include "beedb/_honeyByType.html" with byType=honey.byType %}
-      <table class="table table-sm">
-        <thead><tr><th>Date</th><th class="text-end">kg</th><th>Honey type</th><th>Colonies</th></tr></thead>
-        <tbody>
-          {% for ex in honey.extractions %}
-            <tr>
-              <td><a href="{% url 'beedb:exDetail' ex.id %}{{usrInfo.getParams}}">{{ ex.dt|date:"D d/m/y" }}</a></td>
-              <td class="text-end">{{ ex.kg }}</td>
-              <td>{{ ex.honeyType }}</td>
-              <td>{% for line in ex.lines.all %}{{ line.colony.colonyID }}{% if line.kg is not None %} ({{ line.kg }}){% endif %}{% if not forloop.last %}, {% endif %}{% endfor %}{% if ex.isMixed %} <span class="text-muted">mixed</span>{% endif %}</td>
-            </tr>
-          {% endfor %}
-        </tbody>
-      </table>
+      <div class="table-responsive">
+        <table class="table table-sm">
+          <thead><tr><th>Date</th><th class="text-end">kg</th><th>Honey type</th><th>Colonies</th></tr></thead>
+          <tbody>
+            {% for ex in honey.extractions %}
+              <tr>
+                <td class="text-nowrap"><a href="{% url 'beedb:exDetail' ex.id %}{{usrInfo.getParams}}">{{ ex.dt|date:"D d/m/y" }}</a></td>
+                <td class="text-end">{{ ex.kg }}</td>
+                <td>{{ ex.honeyType }}</td>
+                <td>{% for line in ex.lines.all %}{{ line.colony.colonyID }}{% if line.kg is not None %} ({{ line.kg }}){% endif %}{% if not forloop.last %}, {% endif %}{% endfor %}{% if ex.isMixed %} <span class="text-body-secondary">mixed</span>{% endif %}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
     {% else %}
-      <p class="text-muted">No honey extracted in this period.</p>
+      <p class="text-body-secondary">No honey extracted in this period.</p>
     {% endif %}
-  </div>
-  <div>
-     <h4>Colonies currently in apiary</h4>
-    <table class="table">
-      <thead>
-        <tr>
-          <th>Name</th>
-          <th>Description</th>
-          <th>Notes</th>
-          <th>Status</th>
-        </tr>
-      </thead>
-      <tbody>
-        {% for colony in currCol %}
-        <tr>
-          <td>
-            <a href="{% url 'beedb:colReport' colony.id duration %}{{usrInfo.getParams}}">
-              {{ colony.colonyID }}
-            </a>
-          </td>
-          <td>{{ colony.descr|default_if_none:"" }}</td>
-          <td>{{ colony.notes|default_if_none:"" }}</td>
-          <td>{{ colony.statusDisplay }}</td>
-        </tr>
-        {% endfor %}
-      </tbody>
-    </table>  
+  </section>
 
+  {% include "beedb/_apReportColonies.html" with sectionId="report_current" heading="Colonies in the apiary now" colonies=currCol %}
   {% if otherCol %}
-    <h4>Dead or absconded colonies</h4>
-    <table class="table">
-      <thead>
-        <tr>
-          <th>Name</th>
-          <th>Description</th>
-          <th>Notes</th>
-          <th>Status</th>
-        </tr>
-      </thead>
-      <tbody>
-        {% for colony in otherCol %}
-        <tr>
-          <td>
-            <a href="{% url 'beedb:colReport' colony.id duration %}{{usrInfo.getParams}}">
-              {{ colony.colonyID }}
-            </a>
-          </td>
-          <td>{{ colony.descr|default_if_none:"" }}</td>
-          <td>{{ colony.notes|default_if_none:"" }}</td>
-          <td>{{ colony.statusDisplay }}</td>
-        </tr>
-        {% endfor %}
-      </tbody>
-    </table>
+    {% include "beedb/_apReportColonies.html" with sectionId="report_dead" heading="Dead or absconded" colonies=otherCol %}
   {% endif %}
-
   {% if soldCol %}
-    <h4>Sold or given away</h4>
-    <table class="table">
-      <thead>
-        <tr>
-          <th>Name</th>
-          <th>Description</th>
-          <th>Notes</th>
-          <th>Status</th>
-        </tr>
-      </thead>
-      <tbody>
-        {% for colony in soldCol %}
-        <tr>
-          <td>
-            <a href="{% url 'beedb:colReport' colony.id duration %}{{usrInfo.getParams}}">
-              {{ colony.colonyID }}
-            </a>
-          </td>
-          <td>{{ colony.descr|default_if_none:"" }}</td>
-          <td>{{ colony.notes|default_if_none:"" }}</td>
-          <td>{{ colony.statusDisplay }}</td>
-        </tr>
-        {% endfor %}
-      </tbody>
-    </table>
+    {% include "beedb/_apReportColonies.html" with sectionId="report_sold" heading="Sold or given away" colonies=soldCol %}
   {% endif %}
 
+  {% include "beedb/_reportBack.html" %}
 </div>
 {% endblock %}
