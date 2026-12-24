@@ -60,7 +60,7 @@ Apiary Details
     <table class="table">
       {% for colony in liveCol %}
         <tr>
-          <td> <a class="text-warning" href="{% url 'beedb:colDetail' colony.colony.id %}{{usrInfo.getParams}}">{{colony.colony.colonyID}}</a> </td>
+          <td> <a href="{% url 'beedb:colDetail' colony.colony.id %}{{usrInfo.getParams}}">{{colony.colony.colonyID}}</a> </td>
           <td>{{colony.colony.descr}}</td>
           <td>
             {% for badge in colony.badges %}
@@ -85,7 +85,7 @@ Apiary Details
   <table class="table table-borderless">
     {% for d in reminders %}
       <tr class="d-flex">
-        <td><a href="{% url 'beedb:diaryDetail' d.id %}{{usrInfo.getParams}}" class="text-warning">{{ d.dueDt|date:"D d/m/Y" }}</a></td>
+        <td><a href="{% url 'beedb:diaryDetail' d.id %}{{usrInfo.getParams}}">{{ d.dueDt|date:"D d/m/Y" }}</a></td>
         <td>{% if d.colony %}{{ d.colony.colonyID }}{% else %}<em>Apiary</em>{% endif %}</td>
         <td>{{ d.subject }}</td>
         {% if d.dueDt < today %}
@@ -105,7 +105,7 @@ Apiary Details
     <table class="table table-borderless">
       {% for ex in honey.extractions %}
         <tr class="d-flex">
-          <td><a href="{% url 'beedb:exDetail' ex.id %}{{usrInfo.getParams}}" class="text-warning">{{ ex.dt|date:"D d/m/Y" }}</a></td>
+          <td><a href="{% url 'beedb:exDetail' ex.id %}{{usrInfo.getParams}}">{{ ex.dt|date:"D d/m/Y" }}</a></td>
           <td class="text-nowrap">{{ ex.kg }} kg</td>
           <td>{{ ex.honeyType }}</td>
           <td class="text-muted">{% for col in ex.colonies %}{{ col.colonyID }}{% if not forloop.last %}, {% endif %}{% endfor %}</td>
@@ -113,7 +113,7 @@ Apiary Details
       {% endfor %}
     </table>
   {% else %}
-    <p class="text-muted">No honey extracted yet this season.{% if usrInfo.isOwner %} <a href="{% url 'beedb:exAdd' ap.id %}" class="text-warning">Record an extraction</a>{% endif %}</p>
+    <p class="text-muted">No honey extracted yet this season.{% if usrInfo.isOwner %} <a href="{% url 'beedb:exAdd' ap.id %}">Record an extraction</a>{% endif %}</p>
   {% endif %}
 </div>
 {% endif %}
@@ -123,7 +123,7 @@ Apiary Details
 {% if apPics %}
   {% include "beedb/_photoGallery.html" with pics=apPics galleryId="ap_pictures" %}
   {% if apPicsCount > apPics|length %}
-    <p><a href="{% url 'beedb:apPhotos' ap.id %}{{usrInfo.getParams}}" class="text-warning">Show all photos ({{ apPicsCount }})</a></p>
+    <p><a href="{% url 'beedb:apPhotos' ap.id %}{{usrInfo.getParams}}">Show all photos ({{ apPicsCount }})</a></p>
   {% endif %}
 {% endif %}
 

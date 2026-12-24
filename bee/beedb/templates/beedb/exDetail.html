@@ -30,7 +30,7 @@ Honey extraction
   <table class="table table-borderless" id="ex_colonies">
     {% for line in lines %}
       <tr class="d-flex">
-        <td class="col-6"><a href="{% url 'beedb:colDetail' line.colony.id %}{{usrInfo.getParams}}" class="text-warning">{{ line.colony.colonyID }}</a></td>
+        <td class="col-6"><a href="{% url 'beedb:colDetail' line.colony.id %}{{usrInfo.getParams}}">{{ line.colony.colonyID }}</a></td>
         <td class="col-6">{% if line.kg is not None %}{{ line.kg }} kg{% else %}<span class="text-muted">mixed</span>{% endif %}</td>
       </tr>
     {% endfor %}

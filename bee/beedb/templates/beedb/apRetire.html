@@ -16,7 +16,7 @@ Retire Apiary
         Move them to another apiary, or record what happened to them, first:</p>
       <ul id="current_colonies">
         {% for col in currentCols %}
-          <li><a class="text-warning" href="{% url 'beedb:colDetail' col.id %}">{{ col.colonyID }}</a></li>
+          <li><a href="{% url 'beedb:colDetail' col.id %}">{{ col.colonyID }}</a></li>
         {% endfor %}
       </ul>
       <a href="{% url 'beedb:apDetail' ap.id %}" class="btn btn-warning" role="button">Back</a>

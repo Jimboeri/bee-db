@@ -26,7 +26,7 @@ Colony Sell / transfer / gift
             {{ form.as_table }}
           </table>
         {% if queen %}
-          <p id="queen_note" class="mt-2">Queen <a href="{% url 'beedb:queenDetail' queen.id %}" class="text-warning">{{ queen }}</a> goes with the colony and will be recorded as sold or given away.</p>
+          <p id="queen_note" class="mt-2">Queen <a href="{% url 'beedb:queenDetail' queen.id %}">{{ queen }}</a> goes with the colony and will be recorded as sold or given away.</p>
         {% endif %}
         <input type="submit" value="Submit">
         <span id="col_cancel_button" class="cancel_button">

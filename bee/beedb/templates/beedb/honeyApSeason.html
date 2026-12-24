@@ -18,7 +18,7 @@ Honey {{ season.label }} - {{ ap.apiaryID }}
       <tbody>
         {% for ex in season.extractions %}
           <tr>
-            <td><a class="text-warning" href="{% url 'beedb:exDetail' ex.id %}{{usrInfo.getParams}}">{{ ex.dt|date:"D d/m/y" }}</a></td>
+            <td><a href="{% url 'beedb:exDetail' ex.id %}{{usrInfo.getParams}}">{{ ex.dt|date:"D d/m/y" }}</a></td>
             <td class="text-end">{{ ex.kg }}</td>
             <td>{{ ex.honeyType }}</td>
             <td>{% for line in ex.lines.all %}{{ line.colony.colonyID }}{% if line.kg is not None %} ({{ line.kg }}){% endif %}{% if not forloop.last %}, {% endif %}{% endfor %}{% if ex.isMixed %} <span class="text-muted">mixed</span>{% endif %}</td>

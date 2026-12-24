@@ -25,8 +25,8 @@ Queen {{ queen.ref }}
     <tr><td>Source : </td><td>{{ queen.get_source_display }}</td></tr>
     {% if queen.supplier %}<tr><td>Supplier : </td><td class="wrap_cell">{{ queen.supplier }}</td></tr>{% endif %}
     {% if queen.line %}<tr><td>Line or breed : </td><td class="wrap_cell">{{ queen.line }}</td></tr>{% endif %}
-    {% if queen.mother %}<tr><td>Mother : </td><td><a href="{% url 'beedb:queenDetail' queen.mother.id %}" class="text-warning">{{ queen.mother }}</a></td></tr>{% endif %}
-    {% if daughters %}<tr><td>Daughters : </td><td id="queen_daughters">{% for d in daughters %}<a href="{% url 'beedb:queenDetail' d.id %}" class="text-warning">{{ d }}</a>{% if not forloop.last %}, {% endif %}{% endfor %}</td></tr>{% endif %}
+    {% if queen.mother %}<tr><td>Mother : </td><td><a href="{% url 'beedb:queenDetail' queen.mother.id %}">{{ queen.mother }}</a></td></tr>{% endif %}
+    {% if daughters %}<tr><td>Daughters : </td><td id="queen_daughters">{% for d in daughters %}<a href="{% url 'beedb:queenDetail' d.id %}">{{ d }}</a>{% if not forloop.last %}, {% endif %}{% endfor %}</td></tr>{% endif %}
     {% if queen.notes %}<tr><td>Notes : </td><td class="wrap_cell">{{ queen.notes|linebreaksbr }}</td></tr>{% endif %}
   </table>
 </div>

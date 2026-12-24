@@ -29,7 +29,7 @@ Queens
     <tbody>
       {% for q in queens %}
       <tr>
-        <td><a href="{% url 'beedb:queenDetail' q.id %}" class="text-warning">{{ q.ref }}</a></td>
+        <td><a href="{% url 'beedb:queenDetail' q.id %}">{{ q.ref }}</a></td>
         <td>{{ q.year }}</td>
         <td>{{ q.ageYears }}</td>
         <td>{% include "beedb/_queenColour.html" %}</td>
