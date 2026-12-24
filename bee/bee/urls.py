@@ -19,7 +19,11 @@ from django.urls import path, include, re_path  # type: ignore
 from django.conf import settings  # type: ignore
 from django.views.static import serve  # type: ignore
 
+from beedb import views as beedbViews
+
 urlpatterns = [
+    # The front page (card 951); the app itself stays under /beedb/.
+    path("", beedbViews.landing, name="landing"),
     path("admin/", admin.site.urls),
     path("beedb/", include("beedb.urls")),
     # path('accounts/', include('django.contrib.auth.urls')),

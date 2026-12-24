@@ -26,7 +26,7 @@ or a phone, so you can record an inspection while you are at the hive.
 ## Getting started
 
 1. [Create an account](user/register.md) at
-   [beedb.west.net.nz](https://beedb.west.net.nz/beedb/signup/).
+   [beedb.west.net.nz](https://beedb.west.net.nz/).
 2. [Add your first apiary](user/apiaries.md#adding-an-apiary).
 3. [Add your colonies](user/colonies.md#adding-a-colony), then [record an inspection](user/inspections.md).
 

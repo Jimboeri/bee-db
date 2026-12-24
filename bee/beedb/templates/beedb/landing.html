@@ -1,0 +1,51 @@
+{% extends "beedb/webbase.html" %}
+{% load static %}
+{# The site's front page (card 951). Only signed-out visitors see it: #}
+{# signed-in beekeepers are sent straight to their apiaries. #}
+
+{% block title %}Bee hive database: records for hobby beekeepers{% endblock %}
+{% block pagerefresh %}{% endblock %}
+
+{% block web-body %}
+<div class="landing">
+  <section class="bd_content_block landing_intro">
+    <h2>Records for hobby beekeepers</h2>
+    <p class="lead">Bee-db is a place to keep track of your hives: where your apiaries
+      are, what you found at each inspection, which treatments are in, and how much
+      honey you took.</p>
+    <p>It's made by a beekeeper, for hobby beekeepers.</p>
+    <p class="landing_actions">
+      <a class="btn btn-warning btn-lg me-2 mb-2" href="{% url 'beedb:signup' %}" id="landing_signup">Create an account</a>
+      <a class="btn btn-outline-dark btn-lg me-2 mb-2" href="{% url 'beedb:login' %}" id="landing_signin">Sign in</a>
+      <a class="btn btn-link btn-lg mb-2" href="{{ guideUrl }}" id="landing_guide">User guide</a>
+    </p>
+  </section>
+
+  <div class="row g-3 landing_features">
+    <div class="col-lg-8">
+      <section class="bd_content_block h-100">
+        <h4>What it does</h4>
+        <ul>
+          <li><strong>Apiaries and colonies</strong> on a map, with photos, splits, moves and combines</li>
+          <li><strong>Inspections</strong> on your phone at the hive, with a health score for each colony over the year</li>
+          <li><strong>Reminders</strong> by email, and a weekly summary of what's due</li>
+          <li><strong>Varroa treatments</strong>: when they went in and when they come out</li>
+          <li><strong>Honey</strong> harvests by apiary and colony, season by season</li>
+          <li><strong>Queens</strong>, if you want to track them</li>
+          <li><strong>QR labels</strong> for your hives that open the colony on your phone</li>
+        </ul>
+        <img src="{% static 'beedb/landing/apiaries.jpg' %}" class="img-fluid rounded landing_shot"
+          alt="A beekeeper's apiaries, listed and shown on a map">
+      </section>
+    </div>
+    <div class="col-lg-4">
+      <section class="bd_content_block h-100 text-center">
+        <h4>At the hive</h4>
+        <p>Open a colony on your phone and record the inspection there and then.</p>
+        <img src="{% static 'beedb/landing/phone-colony.jpg' %}" class="img-fluid rounded landing_phone"
+          alt="A colony's page on a phone">
+      </section>
+    </div>
+  </div>
+</div>
+{% endblock %}

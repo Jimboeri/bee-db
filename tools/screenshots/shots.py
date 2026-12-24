@@ -22,6 +22,9 @@ from urllib.parse import urlparse
 from playwright.sync_api import sync_playwright
 
 OUT = Path(__file__).resolve().parents[2] / "docs" / "img"
+# Shots named "landing/..." are for the site's front page (card 951), so
+# they go with the app's static files, not the docs.
+STATIC_IMG = Path(__file__).resolve().parents[2] / "bee" / "beedb" / "static" / "beedb"
 VIEWPORT = {"width": 1280, "height": 800}
 # A typical phone, drawn at twice the size so text stays sharp.
 PHONE = {
@@ -70,6 +73,12 @@ SHOTS = [
     # Introduction
     Shot("intro/header", "/beedb/", clip=(0, 0, 1280, 100)),
     Shot("intro/phone-colony", "/beedb/colony/{colonies[kahu]}/", phone=True),
+    # The site's front page (card 951)
+    Shot("landing/apiaries", "/beedb/", jpeg=True),
+    Shot(
+        "landing/phone-colony", "/beedb/colony/{colonies[kahu]}/", phone=True, jpeg=True
+    ),
+    Shot("intro/landing", "/", anonymous=True, fullPage=True, jpeg=True),
     Shot(
         "intro/phone-menu",
         "/beedb/",
@@ -346,7 +355,8 @@ def _take(page, shot, ids, base):
         page.click(shot.click)
         page.wait_for_load_state("networkidle")
     page.wait_for_timeout(500)  # menus open and map tiles settle
-    path = OUT / f"{shot.name}.{'jpg' if shot.jpeg else 'png'}"
+    root = STATIC_IMG if shot.name.startswith("landing/") else OUT
+    path = root / f"{shot.name}.{'jpg' if shot.jpeg else 'png'}"
     path.parent.mkdir(parents=True, exist_ok=True)
     opts = {"path": path, "quality": 80} if shot.jpeg else {"path": path}
     if shot.element:

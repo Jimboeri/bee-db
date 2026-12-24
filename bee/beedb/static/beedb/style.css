@@ -211,3 +211,10 @@
 #ap_map_block { margin: 1em 0; max-width: 900px; }
 #ap_map_picker { height: 450px; cursor: crosshair; }
 #ap_map_here_msg { margin-left: 0.5em; }
+
+/* The front page at / (card 951) */
+.landing { max-width: 1200px; margin: 1em auto; }
+.landing_intro { margin-bottom: 1em; }
+.landing_actions { margin: 1em 0 0; }
+.landing_shot { margin-top: 0.5em; border: 1px solid #c9b48a; }
+.landing_phone { max-height: 560px; border: 1px solid #c9b48a; }

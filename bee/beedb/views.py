@@ -181,6 +181,21 @@ def apDetail(request, ap_ref):
     return render(request, "beedb/apDetail.html", context)
 
 
+# The user guide, for now on GitHub Pages; card 952 moves it to /docs/.
+USER_GUIDE_URL = "https://jimboeri.github.io/bee-db/"
+
+
+def landing(request):
+    """The site's front page, at / (card 951).
+
+    Signed-in beekeepers go straight to their apiaries. Everyone else gets
+    a short page about bee-db that invites them to create an account.
+    """
+    if request.user.is_authenticated:
+        return redirect("beedb:index")
+    return render(request, "beedb/landing.html", {"guideUrl": USER_GUIDE_URL})
+
+
 # Where the apiary map starts when no location is set: New Zealand.
 MAP_DEFAULT = {"lat": -41.0, "lng": 174.0, "zoom": 5, "pin": False}
 
