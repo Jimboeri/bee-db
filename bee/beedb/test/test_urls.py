@@ -42,6 +42,7 @@ ROUTES = {
     "colCombine2": ([2, 3], "/beedb/colony/combine2/2/3/", views.colCombine2),
     "colDead": ([2], "/beedb/colony/dead/2/", views.colDead),
     "colSwarmed": ([2], "/beedb/colony/swarmed/2/", views.colSwarmed),
+    "colQR": ([2], "/beedb/colony/qr/2/", views.colQR),
     "colDiaryAdd": ([2], "/beedb/colony/adddiary/2/", views.colDiaryAdd),
     # Inspections and pictures
     "inspectDetail": ([4], "/beedb/inspection/4/", views.inspectDetail),

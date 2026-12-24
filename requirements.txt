@@ -4,6 +4,7 @@ gunicorn==27.0.1
 whitenoise
 apprise
 geopy
+segno>=1.6,<2  # QR codes for colony labels (card 949)
 djangorestframework
 pillow
 ruff==0.17.6  # pinned: newer ruff can change default lint results; see ruff.toml
