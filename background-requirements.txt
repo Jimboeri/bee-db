@@ -2,5 +2,6 @@ Django>=6.1.4,<6.2
 psycopg[binary]>=3.3,<4
 apprise
 geopy
+segno>=1.6,<2  # views.py imports it; migrate's system checks load the views (card 965)
 djangorestframework
 pillow
