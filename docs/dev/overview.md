@@ -36,6 +36,24 @@ A committed copy is never replaced, because collectstatic skips files that
 don't look older, so prod kept serving old copies of `style.css` and
 `basic.js` for months (card 950). `test_static_files` checks for this.
 
+## The user guide at /docs/
+
+The user guide (this site) is also served by the app at `/docs/`
+(card 952), so it always matches the running version. The web image
+builds it in its first stage (`mkdocs build --strict`) into
+`bee/public/docs/`; WhiteNoise serves `bee/public/` from the site root
+(`WHITENOISE_ROOT`), with `index.html` for each folder. The app's
+**Help** menu item, the front page and the sign-in pages link to it.
+
+In dev the guide isn't built, so `/docs/` sends you to the same page on
+GitHub Pages. To try the real thing, build it (it is ignored by git):
+
+```bash
+docker run --rm --user "$(id -u):$(id -g)" -v $PWD:/docs squidfunk/mkdocs-material build --strict -d bee/public/docs
+```
+
+Delete `bee/public/` to go back to the GitHub Pages link.
+
 ## HTTPS and production settings
 
 In production (`DJANGO_DEBUG` off), Traefik serves the site over HTTPS and

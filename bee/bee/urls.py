@@ -24,6 +24,10 @@ from beedb import views as beedbViews
 urlpatterns = [
     # The front page (card 951); the app itself stays under /beedb/.
     path("", beedbViews.landing, name="landing"),
+    # The user guide (card 952): WhiteNoise serves it; these only run for a
+    # page it doesn't have.
+    path("docs/", beedbViews.docs, name="docs"),
+    path("docs/<path:path>", beedbViews.docs, name="docsPage"),
     path("admin/", admin.site.urls),
     path("beedb/", include("beedb.urls")),
     # path('accounts/', include('django.contrib.auth.urls')),

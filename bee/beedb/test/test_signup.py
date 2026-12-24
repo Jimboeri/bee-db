@@ -8,7 +8,7 @@ from django.urls import reverse  # type: ignore
 
 from beedb import models
 
-HELP_URL = "https://jimboeri.github.io/bee-db/user/register/"
+HELP_URL = "/docs/user/register/"  # the user guide at /docs/ (card 952)
 
 
 class SignupTests(TestCase):

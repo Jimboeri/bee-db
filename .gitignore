@@ -9,6 +9,8 @@ db-backup/postgres-db.sql
 #bee/bee/settings.py
 # collectstatic output, made when the web container starts (card 950)
 bee/static/
+# the user guide, built for /docs/ (card 952)
+bee/public/
 .mcp.json
 
 # coverage run data

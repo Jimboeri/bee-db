@@ -89,6 +89,10 @@
             <li class="nav-item">
               <a class="nav-link{% if feedbackactive %} active" aria-current="page{% endif %}" href="{% url 'beedb:fbIndex' %}">Feedback & Comments</a>
             </li>
+            {# The user guide (card 952) #}
+            <li class="nav-item">
+              <a class="nav-link" href="{% url 'docs' %}" id="nav_help">Help</a>
+            </li>
             {% if user.is_staff or user.is_superuser %}
               <li class="nav-item">
                 <a class="nav-link" href="{% url 'beedb:adminMenu' %}">Admin options</a>
@@ -120,6 +124,7 @@
           </ul>
           {% else %}
           <div class="navbar-nav ms-auto" id="account_menu">
+            <a class="nav-link me-2" href="{% url 'docs' %}" id="nav_help">Help</a>
             <a class="btn btn-outline-light btn-sm me-2 my-1" href="{% url 'beedb:signup' %}">Sign up</a>
             <a class="btn btn-warning btn-sm my-1" href="{% url 'beedb:login' %}">Sign in</a>
           </div>

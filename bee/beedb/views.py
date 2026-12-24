@@ -1,5 +1,6 @@
 from django.shortcuts import render, get_object_or_404, redirect  # type: ignore
-from django.http import HttpResponseRedirect  # type: ignore
+from django.http import Http404, HttpResponseRedirect  # type: ignore
+from django.conf import settings  # type: ignore
 from django.contrib.auth.decorators import login_required  # type: ignore
 from django.contrib.auth.models import User  # type: ignore
 
@@ -181,10 +182,6 @@ def apDetail(request, ap_ref):
     return render(request, "beedb/apDetail.html", context)
 
 
-# The user guide, for now on GitHub Pages; card 952 moves it to /docs/.
-USER_GUIDE_URL = "https://jimboeri.github.io/bee-db/"
-
-
 def landing(request):
     """The site's front page, at / (card 951).
 
@@ -193,7 +190,20 @@ def landing(request):
     """
     if request.user.is_authenticated:
         return redirect("beedb:index")
-    return render(request, "beedb/landing.html", {"guideUrl": USER_GUIDE_URL})
+    return render(request, "beedb/landing.html", {"guideUrl": reverse("docs")})
+
+
+def docs(request, path=""):
+    """/docs/ when WhiteNoise didn't find the page (card 952).
+
+    WhiteNoise serves the built user guide before a request gets here, so
+    this only runs for a page that isn't there. If the guide hasn't been
+    built at all (dev, before you build it), send the visitor to the same
+    page on the GitHub Pages copy; otherwise it's a missing page.
+    """
+    if os.path.isdir(settings.DOCS_ROOT):
+        raise Http404("No such page in the user guide")
+    return redirect(settings.DOCS_FALLBACK_URL + path)
 
 
 # Where the apiary map starts when no location is set: New Zealand.

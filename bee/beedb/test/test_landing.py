@@ -4,8 +4,6 @@ from django.contrib.auth.models import User  # type: ignore
 from django.test import TestCase  # type: ignore
 from django.urls import reverse  # type: ignore
 
-from beedb import views
-
 
 class LandingPageTests(TestCase):
     serialized_rollback = True
@@ -32,7 +30,7 @@ class LandingPageTests(TestCase):
         self.assertContains(
             resp, f'href="{reverse("beedb:login")}" id="landing_signin"'
         )
-        self.assertContains(resp, f'href="{views.USER_GUIDE_URL}" id="landing_guide"')
+        self.assertContains(resp, 'href="/docs/" id="landing_guide"')
 
     def test_links_dont_name_the_host(self):
         # A new domain may come later: the page must work on any host.
