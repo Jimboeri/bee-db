@@ -17,7 +17,7 @@ the beekeeper's queens who isn't in a colony, or enter a new one.
     &middot; <a href="{% url 'beedb:colDetail' col.id %}" class="text-info">{{ col.colonyID }}</a>
   </p>
   {% if current %}
-    <p id="queen_current">Queen there now: <a href="{% url 'beedb:queenDetail' current.id %}" class="text-warning">{{ current }}</a>, {{ current.get_status_display|lower }}.</p>
+    <p id="queen_current">Queen there now: <a href="{% url 'beedb:queenDetail' current.id %}">{{ current }}</a>, {{ current.get_status_display|lower }}.</p>
   {% endif %}
 
   <form action="{% url 'beedb:colQueen' col.id %}" method="POST" id="queen_introduce_form">

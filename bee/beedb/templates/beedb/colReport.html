@@ -45,7 +45,7 @@ Colony report
     {% if reigns %}
       <ul class="list-unstyled">
       {% for r in reigns %}
-        <li><a href="{% url 'beedb:queenDetail' r.queen.id %}" class="text-warning">{{ r.queen.ref }}</a>:
+        <li><a href="{% url 'beedb:queenDetail' r.queen.id %}">{{ r.queen.ref }}</a>:
           {{ r.start|date:"d M Y" }} to {% if r.end %}{{ r.end|date:"d M Y" }}{% else %}now{% endif %}
           <span class="text-muted">({{ r.queen.get_status_display|lower }})</span></li>
       {% endfor %}
@@ -59,7 +59,7 @@ Colony report
     <div class="w3-row-padding w3-margin">
       <div class="w3-col l1 m2 s3" >{{ event.dt|date:"D d/m/y" }}</div>
       {% if event.type == "I" %}
-        <div class="w3-col l1 m2 s3"><a href="{% url 'beedb:inspectDetail' event.obj.id %}{{usrInfo.getParams}}" class="text-warning">Inspection</a></div>
+        <div class="w3-col l1 m2 s3"><a href="{% url 'beedb:inspectDetail' event.obj.id %}{{usrInfo.getParams}}">Inspection</a></div>
         <div class="w3-col l5 m4 s4">
           {% with h=event.obj.scoredHealth %}{% if h is not None %}<span class="text-nowrap">Health: {{ h }}%</span><br>{% endif %}{% endwith %}
           {{ event.obj.notes }}
@@ -81,7 +81,7 @@ Colony report
           </div>
         {% endif %}
       {% elif event.type == "H" %}
-        <div class="w3-col l1 m2 s3"><a href="{% url 'beedb:exDetail' event.obj.id %}{{usrInfo.getParams}}" class="text-warning">Honey</a></div>
+        <div class="w3-col l1 m2 s3"><a href="{% url 'beedb:exDetail' event.obj.id %}{{usrInfo.getParams}}">Honey</a></div>
         <div class="w3-col l5 m4 s4">
           {% if event.obj.isMixed %}
             Shared: {{ event.obj.kg }} kg from {{ event.obj.apiary.apiaryID }}, {{ event.obj.lines.all|length }} colon{{ event.obj.lines.all|length|pluralize:"y,ies" }}
@@ -92,7 +92,7 @@ Colony report
           {% if event.obj.notes %}<br>Notes: {{ event.obj.notes }}{% endif %}
         </div>
       {% elif event.type == "T" %}
-        <div class="w3-col l1 m2 s3"><a href="{% url 'beedb:treatDetail' event.obj.id %}{{usrInfo.getParams}}" class="text-warning">Treatment</a></div>
+        <div class="w3-col l1 m2 s3"><a href="{% url 'beedb:treatDetail' event.obj.id %}{{usrInfo.getParams}}">Treatment</a></div>
         <div class="w3-col l5 m4 s4">
           {{ event.obj.treatmentType.name }}<br>
           Notes: {{ event.obj.trNotes|default_if_none:"" }}
@@ -188,7 +188,7 @@ Colony report
           <div class="w3-rest">{{event.obj.detail}}</div>
         
         {% elif event.obj.transaction_cd >= 11 and event.obj.transaction_cd <= 14 %}
-          <div class="w3-col l1 m2 s3">{% if event.obj.queen %}<a href="{% url 'beedb:queenDetail' event.obj.queen.id %}" class="text-warning">Queen</a>{% else %}Queen{% endif %}</div>
+          <div class="w3-col l1 m2 s3">{% if event.obj.queen %}<a href="{% url 'beedb:queenDetail' event.obj.queen.id %}">Queen</a>{% else %}Queen{% endif %}</div>
           <div class="w3-col l5 m4 s5">{{event.obj.detail}}</div>
         {% elif event.obj.transaction_cd == 8 %}
           <div class="w3-col l1 m2 s3">Dead / absconded</div>

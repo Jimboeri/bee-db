@@ -19,7 +19,7 @@ Colony dead or absconded
             {{ form.as_table }}
           </table>
         {% if queen %}
-          <p id="queen_note" class="mt-2">Queen <a href="{% url 'beedb:queenDetail' queen.id %}" class="text-warning">{{ queen }}</a> will be recorded as dead if the colony died, or missing if it absconded.</p>
+          <p id="queen_note" class="mt-2">Queen <a href="{% url 'beedb:queenDetail' queen.id %}">{{ queen }}</a> will be recorded as dead if the colony died, or missing if it absconded.</p>
         {% endif %}
         <input type="submit" value="Submit">
         <span id="col_cancel_button" class="cancel_button">

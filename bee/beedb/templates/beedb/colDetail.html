@@ -59,7 +59,7 @@ Colony Details
 
           <tr class="d-flex">
             <th class="col">Apiary : </th>
-            <th class="col"><a class="text-warning" href="{% url 'beedb:apDetail' col.apiary.id %}{{usrInfo.getParams}}" class="text-info">{{ col.apiary.apiaryID }}</a></th>
+            <th class="col"><a href="{% url 'beedb:apDetail' col.apiary.id %}{{usrInfo.getParams}}">{{ col.apiary.apiaryID }}</a></th>
           </tr>
           <tr class="d-flex">
             <th class="col">Colony Name : </th>
@@ -72,7 +72,7 @@ Colony Details
               <td class="col">Queen : </td>
               <td class="col">
                 {% if queen %}
-                  <a href="{% url 'beedb:queenDetail' queen.id %}" class="text-warning">{{ queen }}</a>
+                  <a href="{% url 'beedb:queenDetail' queen.id %}">{{ queen }}</a>
                   <span class="text-muted">{{ queen.get_status_display|lower }}{% if queen.markColour and queen.markColour != "other" %}, {{ queen.markColour }}{% endif %}</span>
                 {% else %}
                   <span class="text-muted">No queen recorded</span>
@@ -92,7 +92,7 @@ Colony Details
             <tr class="d-flex" id="col_health">
               <td class="col">Health at last inspection : </td>
               <td class="col">{% with h=lst_inspect.scoredHealth %}{% if h is not None %}{{ h }}%{% else %}Not scored{% endif %}{% endwith %}
-                <a class="text-warning small ms-2" href="{% url 'beedb:colReport' col.id 3 %}{{usrInfo.getParams}}#health_chart">Health over the year</a>
+                <a class="small ms-2" href="{% url 'beedb:colReport' col.id 3 %}{{usrInfo.getParams}}#health_chart">Health over the year</a>
               </td>
             </tr>
             <tr class="d-flex">
@@ -110,7 +110,7 @@ Colony Details
           <table class="table table-borderless">
             {% for d in diary %}
               <tr class="d-flex">
-                <td><a href="{% url 'beedb:diaryDetail' d.id %}{{usrInfo.getParams}}" class="text-warning">{{d.dueDt|date:"D d/m/Y"}}</a></td>
+                <td><a href="{% url 'beedb:diaryDetail' d.id %}{{usrInfo.getParams}}">{{d.dueDt|date:"D d/m/Y"}}</a></td>
                 <td>{{ d.subject }}</td>
                 {% if d.dueDt < today %}
                   <td><span class = "badge text-bg-warning">Overdue</span></td>
@@ -124,7 +124,7 @@ Colony Details
           <table class="table table-borderless">
             {% for t in treatments %}
               <tr class="d-flex">
-                <td><a href="{% url 'beedb:treatDetail' t.id %}{{usrInfo.getParams}}" class="text-warning">{{t.treatmentType.name}}</a></td>
+                <td><a href="{% url 'beedb:treatDetail' t.id %}{{usrInfo.getParams}}">{{t.treatmentType.name}}</a></td>
                 <td>Remove on: {{ t.removeDt|date:"D d/m/Y" }}</td>
                 {% if t.removeDt < today %}
                   <td><span class = "badge text-bg-warning">Overdue for removal</span></td>
@@ -141,7 +141,7 @@ Colony Details
       <table class="table table-borderless">
         {% for ins in pastInspections %}
           <tr class="d-flex">
-            <td><a href="{% url 'beedb:inspectDetail' ins.id %}{{usrInfo.getParams}}" class="text-warning">{{ins.dt|date:"D d/m/Y"}}</a></td>
+            <td><a href="{% url 'beedb:inspectDetail' ins.id %}{{usrInfo.getParams}}">{{ins.dt|date:"D d/m/Y"}}</a></td>
             <td class="text-nowrap" title="Health score">{% with h=ins.scoredHealth %}{% if h is not None %}{{ h }}%{% endif %}{% endwith %}</td>
             <td>{{ ins.notes }}</td>
             <td class="col-thumb-cell text-end ms-auto">
@@ -164,7 +164,7 @@ Colony Details
       <table class="table table-borderless">
         {% for ex in honey.extractions %}
           <tr class="d-flex">
-            <td><a href="{% url 'beedb:exDetail' ex.id %}{{usrInfo.getParams}}" class="text-warning">{{ ex.dt|date:"D d/m/Y" }}</a></td>
+            <td><a href="{% url 'beedb:exDetail' ex.id %}{{usrInfo.getParams}}">{{ ex.dt|date:"D d/m/Y" }}</a></td>
             <td>{% if ex.isMixed %}Shared: {{ ex.kg }} kg from {{ ex.apiary.apiaryID }}, {{ ex.colonies|length }} colon{{ ex.colonies|length|pluralize:"y,ies" }}{% else %}{% for line in ex.lines.all %}{% if line.colony_id == col.id %}{{ line.kg }} kg{% endif %}{% endfor %}{% endif %}</td>
             <td>{{ ex.honeyType }}</td>
           </tr>
@@ -181,7 +181,7 @@ Colony Details
       <table class="table table-borderless">
         {% for tr in pastTreatments %}
           <tr class="d-flex">
-            <td><a href="{% url 'beedb:treatDetail' tr.id %}{{usrInfo.getParams}}" class="text-warning">{{tr.insertDt|date:"D d/m/Y"}}</a></td>
+            <td><a href="{% url 'beedb:treatDetail' tr.id %}{{usrInfo.getParams}}">{{tr.insertDt|date:"D d/m/Y"}}</a></td>
             <td>{{ tr.treatmentType.name }}</td>
           </tr>
         {% endfor %}
@@ -192,7 +192,7 @@ Colony Details
     {% if colPics %}
   {% include "beedb/_photoGallery.html" with pics=colPics galleryId="col_pictures" %}
   {% if colPicsCount > colPics|length %}
-    <p><a href="{% url 'beedb:colPhotos' col.id %}{{usrInfo.getParams}}" class="text-warning">Show all photos ({{ colPicsCount }})</a></p>
+    <p><a href="{% url 'beedb:colPhotos' col.id %}{{usrInfo.getParams}}">Show all photos ({{ colPicsCount }})</a></p>
   {% endif %}
 {% endif %}
 

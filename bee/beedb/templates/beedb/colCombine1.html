@@ -33,7 +33,7 @@ Colony Combine Confirmation
           </select>
         </div>
       {% elif queen2 %}
-        <p id="combine_queen_moves">Queen <a href="{% url 'beedb:queenDetail' queen2.id %}" class="text-warning">{{ queen2 }}</a> moves to {{ col1.colonyID }}.</p>
+        <p id="combine_queen_moves">Queen <a href="{% url 'beedb:queenDetail' queen2.id %}">{{ queen2 }}</a> moves to {{ col1.colonyID }}.</p>
       {% endif %}
       <div class="btn-group">
         <button type="submit" class="btn btn-success">Yes, combine</button>

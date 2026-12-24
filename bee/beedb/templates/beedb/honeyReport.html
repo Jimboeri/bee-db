@@ -48,9 +48,9 @@ Honey report
         <tbody>
           {% for row in report.apiaries %}
             <tr>
-              <td><a class="text-warning" href="{% url 'beedb:apDetail' row.apiary.id %}{{usrInfo.getParams}}">{{ row.apiary.apiaryID }}</a>{% if row.apiary.isRetired %} <span class="badge text-bg-secondary">Retired</span>{% endif %}</td>
+              <td><a href="{% url 'beedb:apDetail' row.apiary.id %}{{usrInfo.getParams}}">{{ row.apiary.apiaryID }}</a>{% if row.apiary.isRetired %} <span class="badge text-bg-secondary">Retired</span>{% endif %}</td>
               {% for cell in row.cells %}
-                <td class="text-end">{% if cell.kg %}<a class="text-warning" href="{% url 'beedb:honeyApSeason' row.apiary.id cell.season.year %}{{usrInfo.getParams}}">{{ cell.kg }}</a>{% else %}<span class="text-muted">-</span>{% endif %}</td>
+                <td class="text-end">{% if cell.kg %}<a href="{% url 'beedb:honeyApSeason' row.apiary.id cell.season.year %}{{usrInfo.getParams}}">{{ cell.kg }}</a>{% else %}<span class="text-muted">-</span>{% endif %}</td>
               {% endfor %}
               <td class="text-end"><strong>{{ row.kg }}</strong></td>
             </tr>
