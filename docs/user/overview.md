@@ -47,13 +47,15 @@ preferences, and **Sign out**.
 
 ![The page header and menu](../img/intro/header.png)
 
-The menu bar has three items:
+The menu bar has these items:
 
 | Menu | What it shows |
 |---|---|
 | **Apiaries** | Your home page: your apiaries and a map |
 | **Reports** | Colony and apiary reports, purchases and sales |
+| **Queens** | Your queens, if you [track them](queens.md) |
 | **Feedback & Comments** | Report a problem or ask for an improvement |
+| **Help** | This user guide |
 
 Most of the work is done from an apiary or colony page. Their **Actions**
 (or **Other actions**) button opens a menu of what you can do there, and

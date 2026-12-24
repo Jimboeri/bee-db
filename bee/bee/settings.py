@@ -182,6 +182,16 @@ STORAGES = {
     },
 }
 
+# The user guide at /docs/ (card 952). The web image builds it into
+# bee/public/docs/, and WhiteNoise serves bee/public/ from the site root,
+# with index.html for a folder (/docs/user/ is docs/user/index.html).
+# In dev, build it there with the command in docs/dev/overview.md, or
+# /docs/ sends you to the GitHub Pages copy.
+WHITENOISE_ROOT = os.path.join(BASE_DIR, "public")
+WHITENOISE_INDEX_FILE = True
+DOCS_ROOT = os.path.join(WHITENOISE_ROOT, "docs")
+DOCS_FALLBACK_URL = "https://jimboeri.github.io/bee-db/"
+
 LOGIN_URL = "/beedb/login"
 
 # Email: Django never sends mail here. The web app writes Message rows and

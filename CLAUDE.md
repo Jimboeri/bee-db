@@ -35,6 +35,9 @@ docker compose run --rm web python manage.py dumpdata > file.name
 # Docs: check the build (fails on broken links / pages missing from nav)
 docker run --rm -v $PWD:/docs squidfunk/mkdocs-material build --strict -d /tmp/site
 
+# Docs: build the user guide into bee/public/docs/ so dev serves it at /docs/ (prod's web image builds its own)
+docker run --rm --user "$(id -u):$(id -g)" -v $PWD:/docs squidfunk/mkdocs-material build --strict -d bee/public/docs
+
 # Docs: rebuild the demo beekeeper and retake user-guide screenshots (stack must be running)
 tools/screenshots/take.sh [name-filter ...]
 

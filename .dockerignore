@@ -18,9 +18,10 @@ db-dump
 # Not needed to run the app
 # collectstatic output: made when the web container starts (card 950)
 bee/static/
+# the built user guide: the web image builds its own (card 952)
+bee/public/
 .git/
 .github/
-docs/
 tools/
 graphify-out/
 .obsidian/

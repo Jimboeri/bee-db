@@ -11,7 +11,8 @@ COPY background-requirements.txt /code/
 # The base image's pip can lag behind its security fixes (card 933).
 RUN pip install --no-cache-dir --upgrade pip \
     && pip install --no-cache-dir -r background-requirements.txt
-COPY . /code/
+# Only the app: the rest of the repository (docs and so on) isn't needed.
+COPY bee/ /code/bee/
 COPY entrypoint.sh /usr/local/bin/entrypoint.sh
 WORKDIR /code/bee/
 ENTRYPOINT ["/usr/local/bin/entrypoint.sh"]
