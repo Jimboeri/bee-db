@@ -156,6 +156,9 @@ SHOTS = [
     Shot("colonies/detail", "/beedb/colony/{colonies[kahu]}/", fullPage=True),
     Shot("colonies/actions", "/beedb/colony/{colonies[kahu]}/", click=ACTIONS),
     Shot(
+        "colonies/qr-label", "/beedb/colony/qr/{colonies[kahu]}/", element=".qr_label"
+    ),
+    Shot(
         "colonies/add-choose",
         "/beedb/colony/add/{apiaries[home]}/0/",
         clip=(0, 0, 1280, 260),

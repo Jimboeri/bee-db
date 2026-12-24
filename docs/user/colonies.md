@@ -46,6 +46,7 @@ The **Inspect** button starts a new inspection. Everything else is in the
 | Combine colonies | Combine another colony into this one |
 | Sell/give colony | Record that it was sold or given away |
 | 6 month report | The colony's report for the last 6 months |
+| Print QR label | A [label for the hive](#a-qr-label-for-the-hive) that opens this page on your phone |
 | Colony swarmed | Record that it swarmed |
 | Colony Dead | Record that it died or absconded |
 
@@ -145,6 +146,32 @@ owner's details and, if it was sold, the price. Click **Submit**.
 ![Recording a sale](../img/colonies/sell.png)
 
 The colony is marked **Sold/given** and leaves your colony lists.
+
+## A QR label for the hive
+
+Click **Other actions**, then **Print QR label**. The page shows a label
+165 mm tall (2 cm less than a ¾ honey box) with:
+
+- your beekeeper registration number, large, at the top. It comes from
+  your [profile](other.md); if you haven't set it, the page says so and the
+  label leaves it out
+- a QR code
+- the colony's name and your name, smaller, at the bottom
+
+![A colony's QR label](../img/colonies/qr-label.png)
+
+Click **Print**, and print at 100% (actual size, not "fit to page"). Cut
+along the dashed line and laminate the label, then fix it to the hive.
+
+At the hive, scan the code with your phone's camera: it opens the colony's
+page, ready for you to click **Inspect**. You need to be signed in to
+bee-db on the phone. Anyone else who scans it only sees the sign-in page,
+so the label doesn't show your records to anyone.
+
+The code opens the colony, not the box, so if you move the colony to
+another hive, take the label with it. A colony keeps the same code when
+you rename it or move it to another apiary; print a new label if you
+want the new name on it.
 
 ## When a colony swarms
 

@@ -61,6 +61,8 @@ import datetime
 import logging
 import os
 from geopy.distance import distance  # type: ignore
+import segno  # type: ignore
+from django.utils.safestring import mark_safe  # type: ignore
 
 # from PIL import Image # type: ignore
 
@@ -585,6 +587,37 @@ def colMoveSelect(request, col_ref, ap_ref):
 def _queenToShow(request, col):
     """The colony's queen, to mention on a page, when the user tracks queens."""
     return currentQueen(col) if queensEnabled(request.user) else None
+
+
+def _qrSvg(url):
+    """An SVG QR code for url, sized by CSS (no width or height of its own).
+
+    High error correction ("h"), so a label still scans when it is dirty or
+    scratched out at the hive.
+    """
+    return segno.make(url, error="h").svg_inline(omitsize=True, border=4)
+
+
+@login_required
+def colQR(request, col_ref):
+    """A printable QR label for a colony (card 949), to laminate and fix
+    to the hive. The code opens the colony page; the beekeeper's
+    registration number is the biggest thing on it. The label is 165 mm
+    tall: 2 cm less than a 3/4 honey box (185 mm).
+    """
+    col = get_object_or_404(Colony, pk=col_ref)
+    if col.apiary.beek != request.user:
+        return render(request, "beedb/not_authorised.html")
+    url = request.build_absolute_uri(reverse("beedb:colDetail", args=[col.id]))  # type: ignore
+    context = {
+        "col": col,
+        "qrUrl": url,
+        # segno writes only paths and numbers: nothing from the user.
+        "qrSvg": mark_safe(_qrSvg(url)),
+        "registration": (request.user.profile.bkRegistration or "").strip(),  # type: ignore
+        "beekName": request.user.get_full_name(),
+    }
+    return render(request, "beedb/colQR.html", context)
 
 
 @login_required

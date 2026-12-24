@@ -1,0 +1,67 @@
+{% load static %}<!DOCTYPE html>
+{# A printable QR label for a colony (card 949). Its own page, not webbase, #}
+{# so nothing but the label prints. 165 mm tall: a 3/4 honey box less 2 cm. #}
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>QR label: {{ col.colonyID }}</title>
+  <link rel="shortcut icon" type="image/png" href="{% static 'favicon.ico' %}"/>
+  <style>
+    body { font-family: Arial, Helvetica, sans-serif; margin: 15px; color: #000; background: #fffde8; }
+    .qr_controls { margin-bottom: 15px; }
+    .qr_controls p { margin: 0.4em 0; }
+    .qr_controls button, .qr_controls a { font-size: 1rem; margin-right: 1em; }
+    .qr_warning { color: #8a3b00; }
+    .qr_label {
+      box-sizing: border-box;
+      width: 125mm;
+      height: 165mm;
+      padding: 6mm;
+      border: 0.3mm dashed #888; /* cut line */
+      background: #fff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      text-align: center;
+    }
+    .qr_reg_title { font-size: 4mm; letter-spacing: 0.3mm; text-transform: uppercase; }
+    .qr_reg { font-size: 16mm; font-weight: bold; line-height: 1.05; white-space: nowrap; }
+    .qr_code svg { display: block; width: 100mm; height: 100mm; }
+    .qr_colony { font-size: 6mm; }
+    .qr_beek { font-size: 4.5mm; color: #333; }
+    @page { size: A4 portrait; margin: 12mm; }
+    @media print {
+      body { margin: 0; background: #fff; }
+      .qr_controls { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="qr_controls">
+    <p><button type="button" onclick="window.print()">Print</button>
+      <a href="{% url 'beedb:colDetail' col.id %}">Back to the colony</a></p>
+    <p>Print at 100% (actual size, not "fit to page"); the label is 165 mm tall. Cut along the dashed line and laminate it.
+      Scanning the code opens this colony's page: <a href="{{ qrUrl }}">{{ qrUrl }}</a></p>
+    {% if not registration %}
+      <p class="qr_warning">Your beekeeper registration number isn't set, so it isn't on the label.
+        Add it on your <a href="{% url 'beedb:profileMod' %}">profile</a>, then come back to this page.</p>
+    {% endif %}
+  </div>
+
+  <div class="qr_label">
+    <div>
+      {% if registration %}
+        <div class="qr_reg_title">Beekeeper registration</div>
+        <div class="qr_reg">{{ registration }}</div>
+      {% endif %}
+    </div>
+    <div class="qr_code" role="img" aria-label="QR code that opens colony {{ col.colonyID }}">{{ qrSvg }}</div>
+    <div>
+      <div class="qr_colony">Colony {{ col.colonyID }}</div>
+      {% if beekName %}<div class="qr_beek">{{ beekName }}</div>{% endif %}
+    </div>
+  </div>
+</body>
+</html>
