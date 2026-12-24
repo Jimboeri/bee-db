@@ -206,3 +206,8 @@
   max-width: 900px;
   background-color: #ffffe0;
 }
+
+/* The map for setting an apiary's location (card 946) */
+#ap_map_block { margin: 1em 0; max-width: 900px; }
+#ap_map_picker { height: 450px; cursor: crosshair; }
+#ap_map_here_msg { margin-left: 0.5em; }
