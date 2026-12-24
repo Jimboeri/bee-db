@@ -5,8 +5,11 @@ your password.
 
 ## Creating an account
 
-1. Go to the [sign-up page](https://beedb.west.net.nz/beedb/signup/), or
-   click **Sign up** at the right of the menu bar on any bee-db page.
+![The bee-db front page](../img/intro/landing.jpg)
+
+1. Go to [beedb.west.net.nz](https://beedb.west.net.nz/) and click
+   **Create an account**, or click **Sign up** at the right of the menu
+   bar on any bee-db page.
 2. Enter your email address, then choose a password and type it again to
    confirm it. It must follow the
    [password rules](#changing-your-password). Store the password somewhere

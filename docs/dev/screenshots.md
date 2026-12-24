@@ -26,6 +26,11 @@ Screenshots are saved as `docs/img/<topic>/<name>.png` (or `.jpg`, see
 below), replacing the old ones. Check them with `git diff --stat docs/img`, look at any that changed,
 and commit them with the page change.
 
+The exception is shots named `landing/...`: they are the pictures on the
+site's front page (card 951), so they go to
+`bee/beedb/static/beedb/landing/` with the app's static files. Run
+`tools/screenshots/take.sh landing/` to retake them.
+
 Each run:
 
 1. Builds the `bee-db-screenshots` Docker image (headless Chromium with
