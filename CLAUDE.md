@@ -32,11 +32,13 @@ ruff format
 # Dump a fixture from current DB state
 docker compose run --rm web python manage.py dumpdata > file.name
 
-# Docs: check the build (fails on broken links / pages missing from nav)
+# Docs: check the build (fails on broken links / pages missing from nav), for both
+# the full site (GitHub Pages) and the user-guide-only copy the app serves at /docs/
 docker run --rm -v $PWD:/docs squidfunk/mkdocs-material build --strict -d /tmp/site
+docker run --rm -v $PWD:/docs squidfunk/mkdocs-material build --strict -f mkdocs-app.yml -d /tmp/site
 
 # Docs: build the user guide into bee/public/docs/ so dev serves it at /docs/ (prod's web image builds its own)
-docker run --rm --user "$(id -u):$(id -g)" -v $PWD:/docs squidfunk/mkdocs-material build --strict -d bee/public/docs
+docker run --rm --user "$(id -u):$(id -g)" -v $PWD:/docs squidfunk/mkdocs-material build --strict -f mkdocs-app.yml -d bee/public/docs
 
 # Docs: rebuild the demo beekeeper and retake user-guide screenshots (stack must be running)
 tools/screenshots/take.sh [name-filter ...]

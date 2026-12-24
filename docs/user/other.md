@@ -197,4 +197,4 @@ Treat the key like a password. If someone else may have seen it, press
 turns API access off.
 
 The page shows a command to try the key. The
-[API guide](../dev/api-guide.md) lists everything the API returns.
+[API guide](https://jimboeri.github.io/bee-db/dev/api-guide/) lists everything the API returns.

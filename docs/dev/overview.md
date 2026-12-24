@@ -38,9 +38,17 @@ don't look older, so prod kept serving old copies of `style.css` and
 
 ## The user guide at /docs/
 
-The user guide (this site) is also served by the app at `/docs/`
-(card 952), so it always matches the running version. The web image
-builds it in its first stage (`mkdocs build --strict`) into
+The user guide is also served by the app at `/docs/` (card 952), so it
+always matches the running version. That copy has the user guide only:
+`mkdocs-app.yml` builds `mkdocs.yml` without `dev/` and `erd.md`, and has
+its own copy of the user guide's `nav`, so add a new user page to both
+files (`test_docs` checks they match). This full site, with the developer
+notes, stays on GitHub Pages, where a banner points readers to the main
+copy and to the app (card 953). User pages must link to developer pages
+with their full GitHub Pages address, as the app's copy doesn't have them.
+
+The web image builds it in its first stage
+(`mkdocs build --strict --config-file mkdocs-app.yml`) into
 `bee/public/docs/`; WhiteNoise serves `bee/public/` from the site root
 (`WHITENOISE_ROOT`), with `index.html` for each folder. The app's
 **Help** menu item, the front page and the sign-in pages link to it.
@@ -49,7 +57,7 @@ In dev the guide isn't built, so `/docs/` sends you to the same page on
 GitHub Pages. To try the real thing, build it (it is ignored by git):
 
 ```bash
-docker run --rm --user "$(id -u):$(id -g)" -v $PWD:/docs squidfunk/mkdocs-material build --strict -d bee/public/docs
+docker run --rm --user "$(id -u):$(id -g)" -v $PWD:/docs squidfunk/mkdocs-material build --strict -f mkdocs-app.yml -d bee/public/docs
 ```
 
 Delete `bee/public/` to go back to the GitHub Pages link.

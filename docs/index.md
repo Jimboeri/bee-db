@@ -33,5 +33,6 @@ or a phone, so you can record an inspection while you are at the hive.
 ## Guides
 
 - [User guide](user/overview.md): how to use bee-db, with screenshots.
-- [Developer guide](dev/overview.md): how bee-db is built, tested and
-  documented.
+- [Developer guide](https://jimboeri.github.io/bee-db/dev/overview/): how
+  bee-db is built, tested and documented (on GitHub Pages, with the source
+  code).

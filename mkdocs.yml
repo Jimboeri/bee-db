@@ -1,11 +1,16 @@
 site_name: Bee database Docs
 site_description: User guides and developer guides
-site_url: https://jimboeri.github.io/bee-db/
+# The main copy of the guide is the one the app serves at /docs/ (card 952);
+# GitHub Pages has a second copy (card 953). Both name the main copy as
+# the canonical address, so search engines send people there. Change these
+# if bee-db moves to a domain of its own.
+site_url: https://beedb.west.net.nz/docs/
 repo_url: https://github.com/jimboeri/bee-db
 repo_name: jimboeri/bee-db
 
 theme:
   name: material
+  custom_dir: overrides  # the GitHub Pages banner (overrides/main.html)
   logo: assets/logo.svg
   favicon: assets/logo.svg
   features:
@@ -55,7 +60,8 @@ nav:
   #   1 Introduction, 2 Registering & signing in, 3 Apiaries, 4 Colonies,
   #   5 Inspections, 6 Varroa treatments, 7 Honey extraction, 8 Reminders,
   #   9 Reports, 10 Other features, 11 Asking for improvements.
-  # Add each new page in its place (and link it in user/overview.md).
+  # Add each new page in its place (and link it in user/overview.md), and
+  # add user pages to mkdocs-app.yml too (the app's /docs/ copy, card 953).
   - User guide:
       - Introduction: user/overview.md
       - Registering and signing in: user/register.md
@@ -79,3 +85,9 @@ nav:
       - Data model: erd.md
       - Tips & tricks: dev/tipstricks.md
       #- Contributing: guides/contributing.md
+
+extra:
+  app_url: https://beedb.west.net.nz/
+  # Set to true (DOCS_SECONDARY_COPY=true) only for the GitHub Pages build,
+  # which then shows a banner pointing to the main copy and the app.
+  secondary_copy: !ENV [DOCS_SECONDARY_COPY, false]
