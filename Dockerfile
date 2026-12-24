@@ -5,12 +5,14 @@
 
 # The user guide (card 952): built from docs/ here, and served by the web
 # app at /docs/ (WhiteNoise), so it always matches the running version.
+# mkdocs-app.yml leaves out the developer notes (card 953).
 FROM python:3.14.5-slim AS docs
 RUN pip install --no-cache-dir "mkdocs>=1.6,<2" "mkdocs-material>=9.6,<10"
 WORKDIR /src
-COPY mkdocs.yml ./
+COPY mkdocs.yml mkdocs-app.yml ./
 COPY docs/ docs/
-RUN mkdocs build --strict --site-dir /site
+COPY overrides/ overrides/
+RUN mkdocs build --strict --config-file mkdocs-app.yml --site-dir /site
 
 FROM python:3.14.5-slim
 ENV PYTHONDONTWRITEBYTECODE=1 \

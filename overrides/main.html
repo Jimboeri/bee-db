@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+
+{#- The GitHub Pages copy of the guide says where the main copy and the app
+    are (card 953). The app's own copy at /docs/ shows no banner at all, so
+    the block must stay empty there (base.html only draws it if not). -#}
+{% block announce -%}
+  {%- if config.extra.secondary_copy -%}
+    This copy of the bee-db guide also has the developer notes. The user
+    guide is at
+    <a href="{{ config.site_url }}"><strong>{{ config.site_url | replace("https://", "") | trim("/") }}</strong></a>,
+    and bee-db itself is at
+    <a href="{{ config.extra.app_url }}"><strong>{{ config.extra.app_url | replace("https://", "") | trim("/") }}</strong></a>.
+  {%- endif -%}
+{%- endblock %}

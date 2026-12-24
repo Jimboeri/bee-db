@@ -22,7 +22,11 @@ jobs:
         with:
           python-version: '3.x'
       - run: pip install mkdocs mkdocs-material
+      # The GitHub Pages copy is the secondary one: it shows a banner that
+      # points to the main guide at the app's /docs/ (card 953).
       - run: mkdocs build --strict
+        env:
+          DOCS_SECONDARY_COPY: "true"
       - uses: actions/upload-pages-artifact@v5
         with:
           path: site

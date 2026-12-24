@@ -1,0 +1,25 @@
+# The user guide the app serves at /docs/ (cards 952, 953): mkdocs.yml
+# without the developer notes, which stay on the GitHub Pages copy.
+# The web image builds this (see Dockerfile). Keep the "User guide" part of
+# nav the same as in mkdocs.yml; test_docs_config checks it.
+INHERIT: mkdocs.yml
+
+exclude_docs: |
+  dev/
+  erd.md
+
+nav:
+  - Home: index.md
+  - User guide:
+      - Introduction: user/overview.md
+      - Registering and signing in: user/register.md
+      - Managing apiaries: user/apiaries.md
+      - Managing colonies: user/colonies.md
+      - Inspections: user/inspections.md
+      - Varroa treatments: user/treatments.md
+      - Honey extraction: user/honey.md
+      - Reminders: user/reminders.md
+      - Queens: user/queens.md
+      - Reports: user/reports.md
+      - Other features: user/other.md
+      - Asking for improvements: user/feedback.md
