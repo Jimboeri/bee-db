@@ -234,3 +234,9 @@
   color: var(--bs-secondary-color);
   margin-bottom: 1rem;
 }
+
+/* The time-frame drop-down on the report choosers (card 957): no wider
+   than it needs to be on a big screen. */
+.bd-report-duration {
+  max-width: 20rem;
+}

@@ -1,5 +1,4 @@
 {% extends "beedb/webbase.html" %}
-<!-- This template uses W3.CSS -->
 {% block title %}
 Colony report choice
 {% endblock %}
@@ -8,30 +7,20 @@ Colony report choice
 <div class="beedb_background">
   <h1 class="bd-page-title">Colony report</h1>
   <p class="bd-page-subtitle">Choose a time frame, then a colony.</p>
-  <form action="{% url 'beedb:colReportChoose' %}{{usrInfo.getParams}}" method="POST" name="selectForm">
+  <form action="{% url 'beedb:colReportChoose' %}{{usrInfo.getParams}}" method="POST">
     {% csrf_token %}
-    {{ form.non_field_errors}}
-    {{ form }}
+    {{ form.non_field_errors }}
+    {% include "beedb/_reportDuration.html" %}
     {% for ap in apList %}
-      <div class="w3-panel">
-        <h4>{{ ap.apiary.apiaryID }} colonies{% if ap.apiary.isRetired %} <small class="text-muted">(retired {{ ap.apiary.status_dt|date:"j M Y" }})</small>{% endif %}</h4>
-      </div>
-      <ul class="w3-ul w3-border">
+      <h4 class="h5 mt-3">{{ ap.apiary.apiaryID }}{% if ap.apiary.isRetired %} <small class="text-body-secondary">(retired {{ ap.apiary.status_dt|date:"j M Y" }})</small>{% endif %}</h4>
+      <div class="list-group">
         {% for col in ap.colonies %}
-          {% if col.status == "C" %}
-            <li class="w3-button w3-block w3-left-align w3-amber">
-              <a href="javascript: submitform({{col.id}})">{{col.colonyID}}</a>
-            </li>
-          {% else %}
-            <li class="w3-button w3-block w3-left-align w3-pale-red">
-              <a href="javascript: submitform({{col.id}})">{{col.colonyID}} ({{col.statusDisplay}})</a>
-            </li>
-          {% endif %}
+          <button type="submit" name="colID" value="{{ col.id }}" class="list-group-item list-group-item-action {% if col.status == 'C' %}list-group-item-warning{% else %}list-group-item-secondary{% endif %}">{{col.colonyID}}{% if col.status != 'C' %} <small>({{col.statusDisplay}})</small>{% endif %}</button>
+        {% empty %}
+          <div class="list-group-item text-body-secondary">No colonies.</div>
         {% endfor %}
-      </ul>
+      </div>
     {% endfor %}
   </form>
 </div>
-
-
 {% endblock %}

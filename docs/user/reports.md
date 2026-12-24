@@ -2,7 +2,8 @@
 
 Reports bring together a colony's or an apiary's history, add up the
 honey you have extracted, and list the colonies you have bought and sold.
-Choose **Reports** in the menu bar.
+Choose **Reports** in the menu bar, then the report you want; each has a
+line saying what it covers.
 
 ![The reports menu](../img/reports/menu.png)
 
@@ -14,20 +15,20 @@ newest first: inspections, varroa treatments,
 moved or combined. If you [track queens](queens.md#reports), it also lists the
 queens that headed the colony.
 
-Choose **Colony report**. Pick a **Duration** first, then click the colony.
+Choose **Colony report**. Pick a **Time frame** first, then click the colony.
 
 ![Choosing a colony report](../img/reports/colony-choose.png)
 
-| Duration | Covers |
+| Time frame | Covers |
 |---|---|
-| 1 Month | The last 30 days |
-| 6 Months | The last 6 months |
-| 1 Year | The last year (the default) |
-| 5 Years | The last 5 years |
+| 1 month | The last 30 days |
+| 6 months | The last 6 months |
+| 1 year | The last year (the default) |
+| 5 years | The last 5 years |
 | All information | Everything |
 
-Colonies are listed by apiary. Current colonies come first, highlighted.
-Below them are colonies that died, were sold or were combined in the last
+Colonies are listed by apiary. Current colonies come first, in amber.
+Below them, in grey, are colonies that died, were sold or were combined in the last
 6 months, with what happened in brackets. This is the only place to find
 a colony that is no longer current.
 
@@ -60,7 +61,7 @@ more than one, and each extraction with its colonies. Below that it lists
 the colonies in the apiary: those there now, and those that died,
 absconded, or were sold or given away during the period.
 
-Choose **Apiary report**. Pick a **Duration** (the same choices as the
+Choose **Apiary report**. Pick a **Time frame** (the same choices as the
 colony report), then click the apiary.
 
 ![Choosing an apiary report](../img/reports/apiary-choose.png)
@@ -72,7 +73,7 @@ Click a colony's name to open its colony report for the same period.
 ## Which apiaries are listed
 
 Both reports offer all your current apiaries. A
-[retired apiary](apiaries.md#retiring-an-apiary) stays in the list, marked
+[retired apiary](apiaries.md#retiring-an-apiary) stays in the list, in grey and marked
 with the date it was retired, for 12 months after it was retired. After
 that it no longer appears.
 

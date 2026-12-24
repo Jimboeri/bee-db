@@ -10,9 +10,23 @@ Reports
 
 <h1 class="bd-page-title">Reports</h1>
 
-<a href="{% url 'beedb:purchSales' %}" >Purchases & sales </a><br>
-<a href="{% url 'beedb:apReportChoose' %}" >Apiary report </a><br>
-<a href="{% url 'beedb:colReportChoose' %}" >Colony report </a><br>
-<a href="{% url 'beedb:honeyReport' %}" >Honey report </a><br>
+<div id="report_list" class="list-group">
+  <a href="{% url 'beedb:colReportChoose' %}" class="list-group-item list-group-item-action">
+    <div class="fw-medium text-body">Colony report</div>
+    <small class="text-body-secondary">Everything recorded for one colony over a time frame.</small>
+  </a>
+  <a href="{% url 'beedb:apReportChoose' %}" class="list-group-item list-group-item-action">
+    <div class="fw-medium text-body">Apiary report</div>
+    <small class="text-body-secondary">Honey extracted and the colonies in one apiary over a time frame.</small>
+  </a>
+  <a href="{% url 'beedb:honeyReport' %}" class="list-group-item list-group-item-action">
+    <div class="fw-medium text-body">Honey report</div>
+    <small class="text-body-secondary">Honey from all your apiaries over the last 5 seasons.</small>
+  </a>
+  <a href="{% url 'beedb:purchSales' %}" class="list-group-item list-group-item-action">
+    <div class="fw-medium text-body">Purchases &amp; sales</div>
+    <small class="text-body-secondary">Colonies you have bought, sold or given away.</small>
+  </a>
+</div>
 
 {% endblock %}

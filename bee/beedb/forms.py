@@ -931,29 +931,32 @@ class RemoveTreatmentForm(forms.ModelForm):
         }
 
 
-class ColonyReportForm(forms.Form):
-    DURATION_CHOICES = [
-        (1, "1 Month"),
-        (2, "6 Months"),
-        (3, "1 Year"),
-        (4, "5 Years"),
-        (5, "All information"),
-    ]
+REPORT_DURATIONS = [
+    (1, "1 month"),
+    (2, "6 months"),
+    (3, "1 year"),
+    (4, "5 years"),
+    (5, "All information"),
+]
 
-    duration = forms.ChoiceField(choices=DURATION_CHOICES, initial=3)
+
+def reportDurationField():
+    """The time-frame drop-down on the report choosers (card 957)."""
+    return forms.ChoiceField(
+        choices=REPORT_DURATIONS,
+        initial=3,
+        label="Time frame",
+        widget=forms.Select(attrs={"class": "form-select"}),
+    )
+
+
+class ColonyReportForm(forms.Form):
+    duration = reportDurationField()
     colID = forms.IntegerField(widget=forms.HiddenInput(), required=False)
 
 
 class ApiaryReportForm(forms.Form):
-    DURATION_CHOICES = [
-        (1, "1 Month"),
-        (2, "6 Months"),
-        (3, "1 Year"),
-        (4, "5 Years"),
-        (5, "All information"),
-    ]
-
-    duration = forms.ChoiceField(choices=DURATION_CHOICES, initial=3)
+    duration = reportDurationField()
     apID = forms.IntegerField(widget=forms.HiddenInput(), required=False)
 
 
