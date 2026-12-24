@@ -20,6 +20,9 @@ db-dump
 bee/static/
 # the built user guide: the web image builds its own (card 952)
 bee/public/
+# a local docs build and its cache (card 954)
+site/
+.cache/
 .git/
 .github/
 tools/

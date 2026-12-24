@@ -47,8 +47,8 @@ notes, stays on GitHub Pages, where a banner points readers to the main
 copy and to the app (card 953). User pages must link to developer pages
 with their full GitHub Pages address, as the app's copy doesn't have them.
 
-The web image builds it in its first stage
-(`mkdocs build --strict --config-file mkdocs-app.yml`) into
+The web image builds it in its first stage, with
+[Zensical](https://zensical.org/) (`zensical build --strict --config-file mkdocs-app.yml`), into
 `bee/public/docs/`; WhiteNoise serves `bee/public/` from the site root
 (`WHITENOISE_ROOT`), with `index.html` for each folder. The app's
 **Help** menu item, the front page and the sign-in pages link to it.
@@ -57,7 +57,7 @@ In dev the guide isn't built, so `/docs/` sends you to the same page on
 GitHub Pages. To try the real thing, build it (it is ignored by git):
 
 ```bash
-docker run --rm --user "$(id -u):$(id -g)" -v $PWD:/docs squidfunk/mkdocs-material build --strict -f mkdocs-app.yml -d bee/public/docs
+docker run --rm --user "$(id -u):$(id -g)" -v $PWD:/docs zensical/zensical:0.1.8 build --strict -f mkdocs-app.yml && rm -rf bee/public/docs && mkdir -p bee/public && mv site bee/public/docs
 ```
 
 Delete `bee/public/` to go back to the GitHub Pages link.
@@ -119,12 +119,19 @@ docker compose run --rm web python manage.py make_thumbnails
 
 ## Documentation
 
+The docs are built with [Zensical](https://zensical.org/), the successor
+to Material for MkDocs (card 954). It reads `mkdocs.yml` as it is. The
+version is pinned (it is before 1.0) in the Dockerfile's docs stage and in
+`.github/workflows/deploy-mkdocs.yml`; change both together.
+
 The docs are published to GitHub Pages when master changes. Check them
-before committing; broken links and pages missing from the menu fail the
-build:
+before committing; broken links and anchors fail the build, and
+`test_docs` fails if a page is missing from the menu. The build goes into
+`site/`, which git ignores:
 
 ```bash
-docker run --rm -v $PWD:/docs squidfunk/mkdocs-material build --strict -d /tmp/site
+docker run --rm --user "$(id -u):$(id -g)" -v $PWD:/docs zensical/zensical:0.1.8 build --strict
+docker run --rm --user "$(id -u):$(id -g)" -v $PWD:/docs zensical/zensical:0.1.8 build --strict -f mkdocs-app.yml
 ```
 
 New pages must be added to `nav:` in `mkdocs.yml`. User guide screenshots

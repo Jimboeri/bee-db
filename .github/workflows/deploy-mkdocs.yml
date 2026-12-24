@@ -21,10 +21,11 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: '3.x'
-      - run: pip install mkdocs mkdocs-material
+      # Zensical (card 954), the same version as the Dockerfile's docs stage.
+      - run: pip install "zensical==0.1.8"
       # The GitHub Pages copy is the secondary one: it shows a banner that
       # points to the main guide at the app's /docs/ (card 953).
-      - run: mkdocs build --strict
+      - run: zensical build --strict
         env:
           DOCS_SECONDARY_COPY: "true"
       - uses: actions/upload-pages-artifact@v5

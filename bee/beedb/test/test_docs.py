@@ -1,6 +1,7 @@
-"""Cards 952 and 953: the user guide served at /docs/, Help links to it,
-and the GitHub Pages copy."""
+"""Cards 952, 953 and 954: the user guide served at /docs/, Help links to it,
+the GitHub Pages copy, and the Zensical build."""
 
+import re
 import shutil
 import tempfile
 from pathlib import Path
@@ -18,6 +19,20 @@ from django.urls import reverse  # type: ignore
 from whitenoise.middleware import WhiteNoiseMiddleware  # type: ignore
 
 FALLBACK = "https://jimboeri.github.io/bee-db/"
+REPO = Path(settings.BASE_DIR).parent
+
+
+def mkdocsConfig(name):
+    """A docs config file, read as plain YAML."""
+
+    class Loader(yaml.SafeLoader):
+        pass
+
+    # mkdocs.yml has tags (!ENV, !!python/name) that don't matter here.
+    Loader.add_multi_constructor("", lambda loader, suffix, node: None)
+    return yaml.load((REPO / name).read_text(), Loader=Loader)
+
+
 MISSING = "/nonexistent/bee-db-docs"
 
 
@@ -36,6 +51,11 @@ class DocsTests(TestCase):
         (guide / "index.html").write_text("<h1>Guide home</h1>")
         (guide / "user" / "register" / "index.html").write_text("<h1>Registering</h1>")
         self.addCleanup(shutil.rmtree, self.public, ignore_errors=True)
+        # The test client's WhiteNoise serves an empty folder, so a guide
+        # built in dev's bee/public/docs/ doesn't answer for the view.
+        empty = self.public / "empty"
+        empty.mkdir()
+        self.enterContext(override_settings(WHITENOISE_ROOT=str(empty)))
 
     def _whitenoise(self, path):
         """What the site's WhiteNoise set-up does with path."""
@@ -110,12 +130,7 @@ class DocsConfigTests(SimpleTestCase):
     REPO = Path(settings.BASE_DIR).parent
 
     def _config(self, name):
-        class Loader(yaml.SafeLoader):
-            pass
-
-        # mkdocs.yml has tags (!ENV, !!python/name) that don't matter here.
-        Loader.add_multi_constructor("", lambda loader, suffix, node: None)
-        return yaml.load((self.REPO / name).read_text(), Loader=Loader)
+        return mkdocsConfig(name)
 
     def test_app_copy_has_the_same_user_guide(self):
         full = self._config("mkdocs.yml")["nav"]
@@ -151,3 +166,57 @@ class DocsConfigTests(SimpleTestCase):
     def test_canonical_address_is_the_main_copy(self):
         site = self._config("mkdocs.yml")["site_url"]
         self.assertEqual(site, "https://beedb.west.net.nz/docs/")
+
+
+class ZensicalBuildTests(SimpleTestCase):
+    """Card 954: the docs are built with Zensical, which reads mkdocs.yml."""
+
+    REPO = Path(settings.BASE_DIR).parent
+
+    def _nav_pages(self, nav):
+        pages = []
+        for item in nav:
+            value = next(iter(item.values())) if isinstance(item, dict) else item
+            if isinstance(value, list):
+                pages += self._nav_pages(value)
+            else:
+                pages.append(value)
+        return pages
+
+    def _config(self, name):
+        return mkdocsConfig(name)
+
+    def test_every_page_is_in_the_nav(self):
+        # MkDocs warned about pages left out of nav; Zensical doesn't.
+        docs = self.REPO / "docs"
+        pages = {p.relative_to(docs).as_posix() for p in docs.rglob("*.md")}
+        self.assertEqual(set(self._nav_pages(self._config("mkdocs.yml")["nav"])), pages)
+
+    def test_app_copy_nav_has_every_user_page(self):
+        docs = self.REPO / "docs"
+        user = {"index.md"} | {
+            p.relative_to(docs).as_posix() for p in (docs / "user").glob("*.md")
+        }
+        self.assertEqual(
+            set(self._nav_pages(self._config("mkdocs-app.yml")["nav"])), user
+        )
+
+    def test_image_and_workflow_use_the_same_zensical(self):
+        dockerfile = (self.REPO / "Dockerfile").read_text()
+        workflow = (self.REPO / ".github/workflows/deploy-mkdocs.yml").read_text()
+        pin = re.compile(r'"zensical==([0-9.]+)"')
+        inImage = pin.findall(dockerfile)
+        self.assertEqual(len(inImage), 1, "the Dockerfile pins one Zensical version")
+        self.assertEqual(pin.findall(workflow), inImage)
+        self.assertNotIn("mkdocs-material", dockerfile + workflow)
+
+    def test_logo_exists(self):
+        theme = self._config("mkdocs.yml")["theme"]
+        for key in ("logo", "favicon"):
+            with self.subTest(key=key):
+                self.assertTrue((self.REPO / "docs" / theme[key]).is_file())
+
+    def test_build_output_is_not_committed(self):
+        ignored = (self.REPO / ".gitignore").read_text().splitlines()
+        self.assertIn("/site/", ignored)
+        self.assertIn("/.cache/", ignored)
