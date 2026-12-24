@@ -6,11 +6,12 @@ Purchases & Sales
 
 {% block web-body %}
 <div class="bd_bee_background">
+  <h1 class="bd-page-title">Purchases &amp; sales</h1>
   <div id="purchSale">
     {% if disp %}
       <div class="list-group">
         {% if pList %}
-            <H1>Purchases</H1>
+            <h4>Purchases</h4>
             <ul>
             {% for p in pList%}
               <div class="row fw-bold">
@@ -51,7 +52,7 @@ Purchases & Sales
             </ul>
         {% endif %}
         {% if sList %}
-            <H1>Sales</H1>
+            <h4>Sales</h4>
             <ul>
             {% for s in sList%}
               <div class="row fw-bold">

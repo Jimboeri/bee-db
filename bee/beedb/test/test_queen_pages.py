@@ -165,7 +165,9 @@ class QueenDetailTests(QueenPagesBase):
             beek=self.beek, ref="Dotty", year=2026, mother=self.laying
         )
         resp = self.client.get(reverse("beedb:queenDetail", args=[self.laying.id]))
-        self.assertContains(resp, "<h2>Queen Layla</h2>", html=True)
+        self.assertContains(
+            resp, '<h1 class="bd-page-title">Queen Layla</h1>', html=True
+        )
         self.assertContains(resp, "QpCol")
         self.assertContains(resp, reverse("beedb:queenDetail", args=[d.id]))
         self.assertContains(resp, reverse("beedb:queenMod", args=[self.laying.id]))

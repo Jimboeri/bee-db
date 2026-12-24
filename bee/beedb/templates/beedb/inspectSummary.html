@@ -12,8 +12,8 @@ Inspection summary
 {% block web-body %}
 <div class="bee_background ins-summary" style="max-width: 32rem;">
 
-  <h3 class="mb-1">{{ ins.colony.colonyID }}</h3>
-  <p class="text-muted mb-3">
+  <h1 class="bd-page-title">{{ ins.colony.colonyID }}</h1>
+  <p class="bd-page-subtitle">
     {{ ins.colony.apiary.apiaryID }} &middot; {{ ins.dt|date:"j M Y" }}
     {% if not usrInfo.isOwner %}&middot; {{ usrInfo.procBeek.username }}{% endif %}
   </p>

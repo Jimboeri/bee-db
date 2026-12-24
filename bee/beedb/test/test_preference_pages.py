@@ -29,7 +29,9 @@ class InspectPrefTests(PreferencePagesBase):
 
     def test_page_is_the_form_with_current_values(self):
         resp = self.client.get(self.url)
-        self.assertContains(resp, "<h3>Inspection preferences</h3>", html=True)
+        self.assertContains(
+            resp, '<h1 class="bd-page-title">Inspection preferences</h1>', html=True
+        )
         self.assertContains(resp, 'name="inspectPeriodSpring"')
         self.assertContains(resp, 'value="60"')  # winter default
         self.assertContains(resp, 'value="Save changes"')
@@ -90,7 +92,9 @@ class CommsPrefTests(PreferencePagesBase):
             key="lstWeekly", defaults={"configValue": 8}
         )
         resp = self.client.get(self.url)
-        self.assertContains(resp, "<h3>Communication preferences</h3>", html=True)
+        self.assertContains(
+            resp, '<h1 class="bd-page-title">Communication preferences</h1>', html=True
+        )
         self.assertContains(resp, "Send me the weekly summary email")
         self.assertContains(resp, "Sent every Friday from 8:00")
         self.assertContains(resp, "Reminder emails")

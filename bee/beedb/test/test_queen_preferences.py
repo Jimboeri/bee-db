@@ -40,7 +40,9 @@ class QueenPrefPageTests(QueenPrefBase):
 
     def test_page_is_the_form_with_current_values(self):
         resp = self.client.get(self.url)
-        self.assertContains(resp, "<h3>Queen preferences</h3>", html=True)
+        self.assertContains(
+            resp, '<h1 class="bd-page-title">Queen preferences</h1>', html=True
+        )
         self.assertContains(resp, 'name="trackQueens"')
         self.assertIs(resp.context["form"]["trackQueens"].value(), False)
         self.assertContains(resp, 'name="queenReplaceYears"')

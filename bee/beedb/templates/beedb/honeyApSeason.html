@@ -6,9 +6,9 @@ Honey {{ season.label }} - {{ ap.apiaryID }}
 
 {% block web-body %}
 <div class="bd_bee_background">
-  <h3>Honey {{ season.label }}: {{ ap.apiaryID }}</h3>
+  <h1 class="bd-page-title">Honey {{ season.label }}</h1>
+  <p class="bd-page-subtitle">{{ ap.apiaryID }} &middot; {{ season.start|date:"j M Y" }} to {{ season.last|date:"j M Y" }}</p>
   {% if not usrInfo.isOwner %}<p>Beekeeper: {{ usrInfo.procBeek.username }}</p>{% endif %}
-  <p class="text-muted">{{ season.start|date:"j M Y" }} to {{ season.last|date:"j M Y" }}</p>
 
   {% if season.extractions %}
     <p id="season_total"><strong>{{ season.kg }} kg</strong> from {{ season.extractions|length }} extraction{{ season.extractions|length|pluralize }}</p>

@@ -6,7 +6,8 @@ Apiary Details
 
 {% block web-body %}
 <div class="bee_background">
-  <div id="ap-header"><h3>Update Apiary information for {{ ap.apiaryID }}</h3></div>
+  <div id="ap-header"><h1 class="bd-page-title">Update apiary information</h1>
+  <p class="bd-page-subtitle">{{ ap.apiaryID }}</p></div>
     <div id="ap_detail" class="content_block">
       <div id="ap_det_table">
         <form action="{% url 'beedb:apUpdate'  ap.id %}" method="POST">

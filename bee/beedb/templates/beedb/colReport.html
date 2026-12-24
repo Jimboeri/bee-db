@@ -14,8 +14,8 @@ Colony report
 
 {% block web-body %}
 <div class="bd_bee_background">
-  <h3>Colony report</h3>
-  {{ col.colonyID }}
+  <h1 class="bd-page-title">Colony report</h1>
+  <p class="bd-page-subtitle">{{ col.colonyID }} &middot; {{ col.apiary.apiaryID }}</p>
   <div id="report_honey" class="w3-margin">
     <h4>Honey extracted</h4>
     {% if honey.extractions %}

@@ -16,10 +16,10 @@ Add Varroa Treatment
   .treatment-form select, .treatment-form textarea, .treatment-form input[type=text], .treatment-form input[type=date] { width: 100%; }
 </style>
 <div class="treatment-form" style="max-width: 32rem;">
-  <h3 class="mb-1">Add a varroa treatment</h3>
-  <p class="text-muted">
-    <a href="{% url 'beedb:apDetail' col.apiary.id %}" class="text-info">{{ col.apiary.apiaryID }}</a> &middot;
-    <a href="{% url 'beedb:colDetail' col.id %}" class="text-info">{{ col.colonyID }}</a>
+  <h1 class="bd-page-title">Add a varroa treatment</h1>
+  <p class="bd-page-subtitle">
+    <a href="{% url 'beedb:apDetail' col.apiary.id %}">{{ col.apiary.apiaryID }}</a> &middot;
+    <a href="{% url 'beedb:colDetail' col.id %}">{{ col.colonyID }}</a>
   </p>
   <form action="{% url 'beedb:treatmentAdd' col.id %}{% if ins %}?ins={{ ins.id }}{% endif %}" method="POST" name="trForm">
     {% csrf_token %}

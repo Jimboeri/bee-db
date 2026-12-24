@@ -20,7 +20,7 @@ Honey report
 
 {% block web-body %}
 <div class="bd_bee_background">
-  <h3>Honey report</h3>
+  <h1 class="bd-page-title">Honey report</h1>
   {% if not usrInfo.isOwner %}<p>Beekeeper: {{ usrInfo.procBeek.username }}</p>{% endif %}
   <p class="text-muted">Honey extracted over the last {{ report.seasons|length }} seasons,
     {{ report.seasons.0.label }} to {% with lastSeason=report.seasons|last %}{{ lastSeason.label }}{% endwith %}.

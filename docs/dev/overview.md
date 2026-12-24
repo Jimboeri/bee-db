@@ -36,6 +36,20 @@ A committed copy is never replaced, because collectstatic skips files that
 don't look older, so prod kept serving old copies of `style.css` and
 `basic.js` for months (card 950). `test_static_files` checks for this.
 
+## Page titles
+
+Every page starts with one title, in the same style (card 956):
+
+```html
+<h1 class="bd-page-title">Add a varroa treatment</h1>
+<p class="bd-page-subtitle">Home Orchard &middot; Kahu</p>
+```
+
+The grey line under the title is optional; use it to say what the page is
+about (the apiary, the colony, a date), rather than putting that in the
+title. Sections of the page take `<h4>`. The styles are in `style.css`, and
+`test_page_titles` checks that every page has exactly one title.
+
 ## The user guide at /docs/
 
 The user guide is also served by the app at `/docs/` (card 952), so it

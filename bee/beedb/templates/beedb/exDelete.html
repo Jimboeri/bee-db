@@ -5,7 +5,7 @@ Delete honey extraction
 {% endblock %}
 
 {% block web-body %}
-<div id="ex-header"><h3>Delete this honey extraction?</h3></div>
+<div id="ex-header"><h1 class="bd-page-title">Delete this honey extraction?</h1></div>
 <div class="bd_content_block">
   <form action="{% url 'beedb:exDel' ex.id %}" method="POST">
     {% csrf_token %}
