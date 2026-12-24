@@ -7,7 +7,8 @@ bee/media/images/*
 postgres-data-16.tar.bz2
 db-backup/postgres-db.sql
 #bee/bee/settings.py
-bee/static/**/*.gz
+# collectstatic output, made when the web container starts (card 950)
+bee/static/
 .mcp.json
 
 # coverage run data

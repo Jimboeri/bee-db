@@ -25,6 +25,17 @@ described in `architecture.md` at the top of the repository.
 | `docs/img/<topic>/` | User guide screenshots, made by `tools/screenshots/take.sh` |
 | `tools/screenshots/` | The screenshot tool: `take.sh`, `shots.py` and its Dockerfile |
 
+## Static files
+
+CSS, JavaScript and images live in `bee/beedb/static/beedb/`. In
+production the web container runs `collectstatic --noinput --clear` when it
+starts, which copies them (with Django admin's and DRF's) into
+`bee/static/`, and WhiteNoise serves them from there. `bee/static/` is
+build output: it is in `.gitignore` and `.dockerignore`, so never commit it.
+A committed copy is never replaced, because collectstatic skips files that
+don't look older, so prod kept serving old copies of `style.css` and
+`basic.js` for months (card 950). `test_static_files` checks for this.
+
 ## HTTPS and production settings
 
 In production (`DJANGO_DEBUG` off), Traefik serves the site over HTTPS and
