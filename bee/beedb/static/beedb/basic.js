@@ -1,32 +1,12 @@
-// ################################################################################
-function classVisibility(boxId, classID) {
-  // First get the check box element
-  const box = document.getElementById(boxId);
-  // Now get all lines with the class name
-  const tLines = document.getElementsByClassName(classID);
-  // defaults to no display
-  let lDisp = "none";
-  if (box.checked) {
-    // if the box is check, display the lines
-    lDisp = "";
-  }
-  // Iterate through list and set the lines to the relevant display option
-  for (let i = 0; i < tLines.length; i++) {
-    tLines[i].style.display = lDisp;
-} 
-}
-
+// Varroa treatment forms (treatmentAdd, treatMod): when the treatment type or
+// insert date changes, show the type's description and instructions and fill
+// in the removal date. forms.py wires it to the fields with onchange.
 
 // ################################################################################
 function pad(x)
 {
     if (x < 10) return "0" + x;
     return x;
-}
-
-async function TreatRemoveDtAA()
-{
-  console.log("Hi Jim")
 }
 
 // ################################################################################
@@ -99,31 +79,5 @@ async function TreatRemoveDt(inDtID)
     }
     document.getElementById("tDescrTxt").innerHTML = "";
     document.getElementById("tInstrTxt").innerHTML = "";
-  }
-}
-
-function submitform(colID)
-{
-  colField = document.getElementById("id_colID");
-  colField.value = colID;
-
-  document.selectForm.submit();
-}
-
-function submitApReportform(apID)
-{
-  apField = document.getElementById("id_apID");
-  apField.value = apID;
-
-  document.selectApForm.submit();
-}
-
-
-function showHide(id) {
-  var x = document.getElementById(id);
-  if (x.className.indexOf("w3-show") == -1) {
-    x.className += " w3-show";
-  } else { 
-    x.className = x.className.replace(" w3-show", "");
   }
 }
