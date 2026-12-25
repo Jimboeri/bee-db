@@ -2,9 +2,7 @@
   box-sizing: border-box;
 }
 */
-  body {
-      font-family:Verdana, Geneva, Arial, sans-serif;
-    }
+  /* The page font is set in theme.css (card 962). */
   
   .bd_bee_background {
       background-color: lightyellow;

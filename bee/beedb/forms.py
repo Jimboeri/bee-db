@@ -290,7 +290,7 @@ class InspectionForm(forms.ModelForm):
             "notes": forms.Textarea(
                 attrs={"rows": 3, "cols": 20, "style": "width: 100%; max-width: 30em"}
             ),
-            "dt": NativeDateInput(attrs={"onchange": "TreatRemoveDt('id_dt')"}),
+            "dt": NativeDateInput(),
         }
 
     QUEEN_FIELDS = ("queenCells", "markedQueenSeen")

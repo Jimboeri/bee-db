@@ -27,17 +27,29 @@ class LinkColourTests(SimpleTestCase):
         css = Path(finders.find("beedb/theme.css")).read_text()
         self.assertIn("--bd-brown: #795813;", css)
         self.assertIn("--bs-link-color: var(--bd-brown);", css)
-        # w3.css loads last and sets a{color:inherit}; this rule outranks it
-        self.assertRegex(css, r"body a \{\s*color: var\(--bs-link-color\);")
+        # Bootstrap colours links from the -rgb variable.
+        self.assertIn("--bs-link-color-rgb: 121, 88, 19;", css)
 
     def test_links_on_amber_keep_the_text_colour(self):
         css = Path(finders.find("beedb/theme.css")).read_text()
-        self.assertRegex(css, r"body \.w3-amber a,[^{]*\{\s*color: inherit;")
+        self.assertRegex(css, r"\.bg-warning a,[^{]*\{\s*color: inherit;")
 
     def test_theme_loads_after_bootstrap(self):
         base = (TEMPLATES / "beedb" / "webbase.html").read_text()
         self.assertLess(base.index("bootstrap.min.css"), base.index("theme.css"))
         self.assertNotIn("bs5-compat.css", base)
+
+    def test_no_w3css(self):
+        # Card 962: W3.CSS is gone, and nothing uses its classes.
+        base = (TEMPLATES / "beedb" / "webbase.html").read_text()
+        self.assertNotIn("w3.css", base)
+        self.assertIsNone(finders.find("beedb/w3.css"))
+        used = [
+            str(path.relative_to(TEMPLATES))
+            for path in TEMPLATES.rglob("*.html")
+            if re.search(r'class="[^"]*\bw3-', path.read_text())
+        ]
+        self.assertEqual(used, [])
 
     def test_no_teal_links(self):
         # Bootstrap 5's info colour is a pale cyan, unreadable on cream.

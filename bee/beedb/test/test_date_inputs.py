@@ -59,6 +59,12 @@ class DateFieldsTests(SimpleTestCase):
                 attrs = form.base_fields["insertDt"].widget.attrs
                 self.assertEqual(attrs["onchange"], "TreatRemoveDt('id_insertDt')")
 
+    def test_inspection_date_has_no_treatment_script(self):
+        # Card 962: the inspection page has no treatment type, so the
+        # treatment script only raised an error there.
+        attrs = forms.InspectionForm.base_fields["dt"].widget.attrs
+        self.assertNotIn("onchange", attrs)
+
     def test_no_stray_input_formats_attribute(self):
         html = str(forms.RemoveTreatmentForm()["removeDt"])
         self.assertNotIn("input_formats", html)

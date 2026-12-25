@@ -16,8 +16,6 @@ TITLE = '<h1 class="bd-page-title">'
 # Pages that don't follow the pattern, and why.
 EXEMPT = {
     "beedb/landing.html",  # the front page has its own layout
-    "beedb/colReportChooseW3.html",  # not used; removed by card 962
-    "beedb/colTransfer2.html",  # not used; removed by card 962
     "beedb/profile/profileBase.html",  # the frame; each profile page has a title
 }
 
