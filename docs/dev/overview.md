@@ -36,6 +36,12 @@ A committed copy is never replaced, because collectstatic skips files that
 don't look older, so prod kept serving old copies of `style.css` and
 `basic.js` for months (card 950). `test_static_files` checks for this.
 
+Page templates carry no CSS of their own: put new rules in `style.css`
+(or `theme.css` for Bootstrap's colours and type), not in a `<style>`
+block or a page's `{% block %}`. Only the printed QR label page (`colQR.html`)
+and the emails keep their own, and `test_inline_styles` checks this
+(card 963).
+
 ## Page titles
 
 Every page starts with one title, in the same style (card 956):

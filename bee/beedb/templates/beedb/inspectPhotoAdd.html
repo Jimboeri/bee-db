@@ -10,10 +10,7 @@ Inspection Add Photo
 {% endblock %}
 
 {% block web-body %}
-<style>
-  .photo-form input[type=text], .photo-form input[type=file] { width: 100%; }
-</style>
-<div class="photo-form" style="max-width: 32rem;">
+<div class="bd-form photo-form">
   <h1 class="bd-page-title">Add photos</h1>
   <p class="bd-page-subtitle">{{ ins.colony.colonyID }} &middot; inspection {{ ins.dt|date:"j M Y" }}</p>
   <form action="{% url 'beedb:inspectPhotoAdd' ins.id %}{% if fromSummary %}?from=summary{% endif %}" method="POST" enctype="multipart/form-data" data-shrink-photos>

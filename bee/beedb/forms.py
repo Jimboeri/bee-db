@@ -32,6 +32,31 @@ VARROA_CHOICES = [
 ]
 
 
+def bootstrapClass(widget):
+    """The Bootstrap 5 class for a form widget (card 940): form-select for a
+    drop-down, form-check-input for a tick box, form-control otherwise."""
+    if isinstance(widget, forms.CheckboxInput):
+        return "form-check-input"
+    if isinstance(widget, forms.Select):  # includes SelectMultiple
+        return "form-select"
+    return "form-control"
+
+
+class BootstrapFields:
+    """Gives every field the Bootstrap 5 class for its widget (card 963), so
+    it sits full width on its own line under its label. Put it first in the
+    form's bases; a form that adds fields in __init__ calls
+    bootstrapFields() again at the end."""
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.bootstrapFields()
+
+    def bootstrapFields(self):
+        for field in self.fields.values():
+            field.widget.attrs.setdefault("class", bootstrapClass(field.widget))
+
+
 class ApiaryAddForm(forms.ModelForm):
     class Meta:
         model = models.Apiary
@@ -144,7 +169,7 @@ class MultipleImageField(forms.ImageField):
 INSPECTION_PHOTOS_MAX = 10
 
 
-class InspectionPhotosForm(forms.Form):
+class InspectionPhotosForm(BootstrapFields, forms.Form):
     """Add one or more photos to an inspection (card 774)."""
 
     title = forms.CharField(
@@ -382,22 +407,12 @@ class PurchaseForm(forms.Form):
     )
 
 
-def bootstrapClass(widget):
-    """The Bootstrap 5 class for a form widget (card 940): form-select for a
-    drop-down, form-check-input for a tick box, form-control otherwise."""
-    if isinstance(widget, forms.CheckboxInput):
-        return "form-check-input"
-    if isinstance(widget, forms.Select):  # includes SelectMultiple
-        return "form-select"
-    return "form-control"
-
-
 def tickBox():
     """A tick box styled for a <div class="form-check"> in the template."""
     return forms.CheckboxInput(attrs={"class": "form-check-input"})
 
 
-class DiaryModelForm(forms.ModelForm):
+class DiaryModelForm(BootstrapFields, forms.ModelForm):
     class Meta:
         model = models.Diary
         fields = ["subject", "details", "dueDt", "completed"]
@@ -414,7 +429,7 @@ class DiaryModelForm(forms.ModelForm):
         }
 
 
-class DiaryForm(forms.Form):
+class DiaryForm(BootstrapFields, forms.Form):
     subject = forms.CharField(max_length=100, label="Subject", required=False)
     details = forms.CharField(
         widget=forms.Textarea, label="Description", required=False
@@ -861,7 +876,7 @@ class AdminFeedbackModelForm(forms.ModelForm):
         ]
 
 
-class NewTreatmentForm(forms.ModelForm):
+class NewTreatmentForm(BootstrapFields, forms.ModelForm):
     class Meta:
         model = models.Treatment
         fields = [
@@ -891,7 +906,7 @@ class NewTreatmentForm(forms.ModelForm):
         }
 
 
-class ModTreatmentForm(forms.ModelForm):
+class ModTreatmentForm(BootstrapFields, forms.ModelForm):
     class Meta:
         model = models.Treatment
         fields = [
@@ -920,7 +935,7 @@ class ModTreatmentForm(forms.ModelForm):
         }
 
 
-class RemoveTreatmentForm(forms.ModelForm):
+class RemoveTreatmentForm(BootstrapFields, forms.ModelForm):
     class Meta:
         model = models.Treatment
         fields = ["removeDt", "postVarroa", "trNotes", "completed"]
@@ -960,7 +975,7 @@ class ApiaryReportForm(forms.Form):
     apID = forms.IntegerField(widget=forms.HiddenInput(), required=False)
 
 
-class ExtractionForm(forms.ModelForm):
+class ExtractionForm(BootstrapFields, forms.ModelForm):
     """Record or change a honey extraction (card 337).
 
     colonies: the colonies to offer, each with a tick box and a kg box.
@@ -1020,6 +1035,7 @@ class ExtractionForm(forms.ModelForm):
                 initial=lines[col.id].kg if col.id in lines else None,
             )
             self.colonyRows.append({"colony": col, "tick": self[tick], "kg": self[kg]})
+        self.bootstrapFields()
 
     def clean(self):
         data = super().clean()
