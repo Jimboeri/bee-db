@@ -55,7 +55,7 @@ The menu bar has these items:
 | **Reports** | Colony and apiary reports, purchases and sales |
 | **Queens** | Your queens, if you [track them](queens.md) |
 | **Feedback & Comments** | Report a problem or ask for an improvement |
-| **Help** | This user guide |
+| **Help** | This user guide, in a new tab |
 
 Most of the work is done from an apiary or colony page. Their **Actions**
 (or **Other actions**) button opens a menu of what you can do there, and
