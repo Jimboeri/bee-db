@@ -1476,10 +1476,20 @@ def purchSales(request):
                     sList.append(t)
                 else:
                     pList.append(t)
-    disp = False
-    if pList or sList:
-        disp = True
-    context = {"pList": pList, "sList": sList, "disp": disp, "reportactive": "Y"}
+
+    def newestFirst(transfers):
+        # A transfer with no date goes last.
+        return sorted(
+            transfers,
+            key=lambda t: (t.dt is not None, t.dt or timezone.now()),
+            reverse=True,
+        )
+
+    context = {
+        "pList": newestFirst(pList),
+        "sList": newestFirst(sList),
+        "reportactive": "Y",
+    }
     return render(request, "beedb/purchSales.html", context)
 
 

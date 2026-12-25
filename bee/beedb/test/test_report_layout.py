@@ -195,3 +195,77 @@ class ReportThumbnailTests(TestCase):
         with CaptureQueriesContext(connection) as ctx:
             self.report()
         return len(ctx.captured_queries)
+
+
+class OtherReportLayoutTests(TestCase):
+    """Card 959: the honey, purchases & sales and queens pages follow the
+    same report layout."""
+
+    serialized_rollback = True
+
+    @classmethod
+    def setUpTestData(cls):
+        cls.owner = User.objects.create_user("rl_other_owner")
+        ap = models.Apiary.objects.create(apiaryID="RlOtherAp", beek=cls.owner)
+        col = models.Colony.objects.create(apiary=ap, colonyID="RlOtherCol")
+        now = timezone.now()
+        for days, name, kind, cost in (
+            (300, "RlOldBuy", 2, 100),
+            (10, "RlNewBuy", 2, None),
+            (50, "RlSale", 1, 250),
+        ):
+            models.Transfer.objects.create(
+                colony=col,
+                dt=now - datetime.timedelta(days=days),
+                transaction=kind,
+                beek_name=name,
+                beek_registration="R1" if kind == 1 else None,
+                cost=cost,
+            )
+
+    def setUp(self):
+        self.client.force_login(self.owner)
+
+    def test_purchases_and_sales_are_tables(self):
+        html = self.client.get(reverse("beedb:purchSales")).content.decode()
+        self.assertIn('id="report_purchases"', html)
+        self.assertIn('id="report_sales"', html)
+        self.assertEqual(html.count('<table class="table table-sm">'), 2)
+        self.assertIn('id="report_back"', html)
+        self.assertNotIn("$None", html)
+        self.assertIn("Reg R1", html)
+        # Newest first.
+        self.assertLess(html.index("RlNewBuy"), html.index("RlOldBuy"))
+
+    def test_purchases_and_sales_with_nothing(self):
+        other = User.objects.create_user("rl_other_empty")
+        self.client.force_login(other)
+        resp = self.client.get(reverse("beedb:purchSales"))
+        self.assertContains(resp, "No colonies bought.")
+        self.assertContains(resp, "No colonies sold or given away.")
+
+    def test_honey_report_has_subtitle_and_back(self):
+        html = self.client.get(reverse("beedb:honeyReport")).content.decode()
+        self.assertIn(
+            '<p class="bd-page-subtitle">All apiaries &middot; last 5 seasons', html
+        )
+        self.assertIn('id="report_back"', html)
+
+    def test_honey_season_page_ends_with_back_to_honey_report(self):
+        ap = models.Apiary.objects.get(apiaryID="RlOtherAp")
+        resp = self.client.get(reverse("beedb:honeyApSeason", args=[ap.id, 2026]))
+        html = resp.content.decode()
+        self.assertIn('id="report_extractions"', html)
+        self.assertIn("Back to the honey report", html)
+
+    def test_queen_list_subtitle_counts_queens(self):
+        self.owner.profile.trackQueens = True  # type: ignore
+        self.owner.profile.save()  # type: ignore
+        col = models.Colony.objects.get(colonyID="RlOtherCol")
+        models.Queen.objects.create(beek=self.owner, ref="RlQ1", year=2025, colony=col)
+        models.Queen.objects.create(beek=self.owner, ref="RlQ2", year=2023, status="D")
+        current = self.client.get(reverse("beedb:queenList")).content.decode()
+        self.assertIn('<p class="bd-page-subtitle">1 current queen</p>', current)
+        self.assertIn('id="report_queens"', current)
+        everyQueen = self.client.get(reverse("beedb:queenList") + "?show=all")
+        self.assertContains(everyQueen, "2 queens, including past ones")

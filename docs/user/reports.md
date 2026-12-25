@@ -111,6 +111,6 @@ last 5 honey seasons, including apiaries you have since retired.
 **Purchases & sales** lists every colony you have
 [bought](colonies.md#adding-a-colony) and every colony you have
 [sold or given away](colonies.md#selling-or-giving-away-a-colony), with
-the other beekeeper's details, the date and the price.
+the other beekeeper's details, the date and the price, newest first.
 
 ![Purchases and sales](../img/reports/purchases-sales.png)
