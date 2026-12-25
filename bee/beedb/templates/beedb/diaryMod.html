@@ -9,10 +9,7 @@ Update reminder
 {% endblock %}
 
 {% block web-body %}
-<style>
-  .reminder-form textarea, .reminder-form input[type=text], .reminder-form input[type=date] { width: 100%; }
-</style>
-<div class="reminder-form" style="max-width: 32rem;">
+<div class="bd-form reminder-form">
   <h1 class="bd-page-title">Update reminder</h1>
   <p class="bd-page-subtitle">
     {% if diary.apiary %}<a href="{% url 'beedb:apDetail' diary.apiary.id %}">{{ diary.apiary.apiaryID }}</a>{% endif %}

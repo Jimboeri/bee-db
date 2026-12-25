@@ -12,11 +12,7 @@ treatment forms, labels above the fields.
 {% endblock %}
 
 {% block web-body %}
-<style>
-  .extraction-form textarea, .extraction-form input[type=text], .extraction-form input[type=date], .extraction-form input[type=number] { width: 100%; }
-  .extraction-form .ex-colony input[type=number] { width: 7rem; }
-</style>
-<div class="extraction-form" style="max-width: 32rem;">
+<div class="bd-form extraction-form">
   <h1 class="bd-page-title">{{ heading }}</h1>
   <p class="bd-page-subtitle">
     <a href="{% url 'beedb:apDetail' ap.id %}">{{ ap.apiaryID }}</a>
@@ -66,7 +62,7 @@ treatment forms, labels above the fields.
               {{ row.tick }}
               <label class="form-check-label" for="{{ row.tick.id_for_label }}">{{ row.colony.colonyID }}{% if row.colony.status != "C" %} <span class="badge text-bg-secondary">{{ row.colony.get_status_display }}</span>{% endif %}</label>
             </div>
-            <div class="ex-kg">
+            <div class="ex-kg d-flex align-items-center gap-1">
               {{ row.kg }} <span class="text-muted">kg</span>
             </div>
           </div>

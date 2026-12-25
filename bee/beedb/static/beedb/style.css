@@ -1,7 +1,3 @@
-/** {
-  box-sizing: border-box;
-}
-*/
   /* The page font is set in theme.css (card 962). */
   
   .bd_bee_background {
@@ -20,20 +16,6 @@
 
   .bd_action_button{
     float: right;
-  }
-
-  a.bd_menu:link {
-    color: maroon;
-  }  
-
-  /*
-  .bd_table {
-    border-collapse: collapse;
-    width: 100%;
-  }
-*/
-  .inset {
-    padding-left: 15px;
   }
 
   .italics {
@@ -118,14 +100,9 @@
     text-align: center;
   }
   
-  * {
-    box-sizing: border-box;
-  }
-  
   .responsive {
     padding: 0 6px;
     float: left;
-    /*width: 49.99999%;*/
     width: 33.33332%;
   }
   
@@ -162,10 +139,6 @@
 
   /* end of gallery elements */
    
-  .active, .bd_collapsible:hover {
-    background-color: rgb(121, 88, 19);
-  }
-  
   #map { height: 600px; }
 
   /* -------------------------------------
@@ -179,11 +152,7 @@
     width: 100%; 
   }
   
-  .bd_footer td,
-    .footer p,
-    .footer span,
-    .footer a {
-      /*color: #999999;*/
+  .bd_footer td {
       font-size: 12px;
       text-align: center; 
   }
@@ -243,3 +212,31 @@
 .bd-report-thumbs img {
   max-width: none;
 }
+
+/* The add/edit forms for reminders, treatments, honey, photos and queens
+   (card 963): full width on a phone, no wider than 48rem on a laptop,
+   left-aligned under the page title. */
+.bd-form {
+  max-width: 48rem;
+}
+
+/* Each colony's kg box on the honey form stays narrow; every other field
+   is full width (Bootstrap's form-control, card 963). */
+.extraction-form .ex-colony input[type=number] {
+  width: 7rem;
+}
+
+/* A queen's marking colour, on the queens list and queen page. */
+.queen-dot {
+  display: inline-block;
+  width: 0.9rem;
+  height: 0.9rem;
+  border-radius: 50%;
+  border: 1px solid #555;
+  margin-right: 0.35rem;
+  vertical-align: -0.1rem;
+}
+
+/* Apiary labels on the map open the apiary (card 944). */
+.map-apiary-link { cursor: pointer; }
+.map-apiary-link:hover { text-decoration: underline; }
