@@ -158,8 +158,9 @@ class ReportPageTests(TestCase):
     def test_purchases_and_sales_show_blanks_not_none(self):
         resp = self.client.get(reverse("beedb:purchSales"))
         self.assertContains(resp, "Buyer")
-        self.assertContains(resp, "Beekeeper's name")
+        self.assertContains(resp, "Sold or given to")  # card 959: a table
         self.assertNotContains(resp, ">None<")
+        self.assertNotContains(resp, "$None")
 
     def test_colony_report_says_yes(self):
         resp = self.client.get(reverse("beedb:colReport", args=[self.colony.id, 3]))

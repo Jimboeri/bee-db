@@ -21,20 +21,19 @@ Honey report
 {% block web-body %}
 <div class="bd_bee_background">
   <h1 class="bd-page-title">Honey report</h1>
+  <p class="bd-page-subtitle">All apiaries &middot; last {{ report.seasons|length }} seasons, {{ report.seasons.0.label }} to {% with lastSeason=report.seasons|last %}{{ lastSeason.label }}{% endwith %}</p>
   {% if not usrInfo.isOwner %}<p>Beekeeper: {{ usrInfo.procBeek.username }}</p>{% endif %}
-  <p class="text-muted">Honey extracted over the last {{ report.seasons|length }} seasons,
-    {{ report.seasons.0.label }} to {% with lastSeason=report.seasons|last %}{{ lastSeason.label }}{% endwith %}.
-    {% if report.latitude is None or report.latitude <= 0 %}A season runs from 1 July to 30 June.{% else %}A season is a calendar year.{% endif %}
-  </p>
+  <p class="small text-body-secondary">{% if report.latitude is None or report.latitude <= 0 %}A season runs from 1 July to 30 June.{% else %}A season is a calendar year.{% endif %}</p>
 
   {% if hasHoney %}
-    <div id="honey_chart" class="mb-4">
+    <section id="honey_chart" class="mb-4">
       {{ chart|json_script:"honey-data" }}
       <div class="health-chart-box">
         <canvas id="honey_canvas" role="img" aria-label="Honey extracted each season, in kg; the numbers are in the table below"></canvas>
       </div>
-    </div>
+    </section>
 
+    <section id="report_by_apiary" class="mb-4">
     <h4>By apiary (kg)</h4>
     <div class="table-responsive">
       <table class="table table-sm" id="honey_by_apiary">
@@ -50,7 +49,7 @@ Honey report
             <tr>
               <td><a href="{% url 'beedb:apDetail' row.apiary.id %}{{usrInfo.getParams}}">{{ row.apiary.apiaryID }}</a>{% if row.apiary.isRetired %} <span class="badge text-bg-secondary">Retired</span>{% endif %}</td>
               {% for cell in row.cells %}
-                <td class="text-end">{% if cell.kg %}<a href="{% url 'beedb:honeyApSeason' row.apiary.id cell.season.year %}{{usrInfo.getParams}}">{{ cell.kg }}</a>{% else %}<span class="text-muted">-</span>{% endif %}</td>
+                <td class="text-end">{% if cell.kg %}<a href="{% url 'beedb:honeyApSeason' row.apiary.id cell.season.year %}{{usrInfo.getParams}}">{{ cell.kg }}</a>{% else %}<span class="text-body-secondary">-</span>{% endif %}</td>
               {% endfor %}
               <td class="text-end"><strong>{{ row.kg }}</strong></td>
             </tr>
@@ -59,14 +58,16 @@ Honey report
         <tfoot>
           <tr>
             <th>Total</th>
-            {% for s in report.seasons %}<th class="text-end">{% if s.kg %}{{ s.kg }}{% else %}<span class="text-muted">-</span>{% endif %}</th>{% endfor %}
+            {% for s in report.seasons %}<th class="text-end">{% if s.kg %}{{ s.kg }}{% else %}<span class="text-body-secondary">-</span>{% endif %}</th>{% endfor %}
             <th class="text-end">{{ report.kg }}</th>
           </tr>
         </tfoot>
       </table>
     </div>
-    <p class="small text-muted">Click a number to see that apiary's extractions for the season.</p>
+    <p class="small text-body-secondary">Click a number to see that apiary's extractions for the season.</p>
+    </section>
 
+    <section id="report_by_type" class="mb-4">
     <h4>By honey type (kg)</h4>
     <div class="table-responsive">
       <table class="table table-sm" id="honey_by_type">
@@ -82,7 +83,7 @@ Honey report
             <tr>
               <td>{{ row.label }}</td>
               {% for cell in row.cells %}
-                <td class="text-end">{% if cell.kg %}{{ cell.kg }}{% else %}<span class="text-muted">-</span>{% endif %}</td>
+                <td class="text-end">{% if cell.kg %}{{ cell.kg }}{% else %}<span class="text-body-secondary">-</span>{% endif %}</td>
               {% endfor %}
               <td class="text-end"><strong>{{ row.kg }}</strong></td>
             </tr>
@@ -90,10 +91,11 @@ Honey report
         </tbody>
       </table>
     </div>
+    </section>
   {% else %}
     <p>No honey extracted in the last {{ report.seasons|length }} seasons. Record an extraction from an apiary's <strong>Actions</strong> menu.</p>
   {% endif %}
 
-  <a href="{% url 'beedb:reports' %}" class="btn btn-warning" role="button">Back to reports</a>
+  {% include "beedb/_reportBack.html" %}
 </div>
 {% endblock %}
