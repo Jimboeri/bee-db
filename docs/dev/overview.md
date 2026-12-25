@@ -84,9 +84,11 @@ The apiary and colony reports set the layout for every report (card 958):
 
 `test_report_layout` checks both reports follow it.
 
-Write new layout in plain Bootstrap 5. `bs5-compat.css` no longer changes
-`.row` gutters or pads columns inside a row, so `g-*` classes work as
-documented; card 961 replaces the rest of that file with a theme.
+Write new layout in plain Bootstrap 5. `theme.css` sets only the site's
+colours (cream, the menu bar's grey, brown links and highlight, amber, the
+blue main action) as Bootstrap 5 variables (card 961); spacing, gutters,
+tables, alerts and forms are Bootstrap 5's own, so classes work as
+documented.
 
 ## The user guide at /docs/
 

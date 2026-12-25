@@ -25,8 +25,8 @@ Inspection Details
           {% else %}
             <tr><th>Beekeeper: </th><th>{{ usrInfo.procBeek.username }}</th></tr>
           {% endif %}
-          <tr><th>Apiary : </th><th><a href="{% url 'beedb:apDetail' ins.colony.apiary.id %}{{usrInfo.getParams}}" class="text-info">{{ ins.colony.apiary.apiaryID }}</a></th></tr>
-          <tr><th>Colony Name : </th><th><a href="{% url 'beedb:colDetail' ins.colony.id %}{{usrInfo.getParams}}" class="text-info">{{ ins.colony.colonyID }}</a></th></tr>
+          <tr><th>Apiary : </th><th><a href="{% url 'beedb:apDetail' ins.colony.apiary.id %}{{usrInfo.getParams}}">{{ ins.colony.apiary.apiaryID }}</a></th></tr>
+          <tr><th>Colony Name : </th><th><a href="{% url 'beedb:colDetail' ins.colony.id %}{{usrInfo.getParams}}">{{ ins.colony.colonyID }}</a></th></tr>
           <tr><td>Date : </td><td class = "wrap_cell">{{ ins.dt }}</td></tr>
           <tr><td>Bee numbers : </td><td>{{ ins.numChoiceDisplay }}</td></tr>
           <tr><td>Eggs : </td><td>{{ ins.get_eggs_display }}</td></tr>

@@ -1,0 +1,115 @@
+/* The site's theme on top of Bootstrap 5 (card 961). Loaded straight after
+   bootstrap.min.css. It sets the site's colours once; spacing, tables,
+   alerts and forms are Bootstrap 5's own.
+
+   Palette (card 945: keep the colours, make them consistent):
+   cream page        #ffffe0  (style.css, .bd_bee_background)
+   menu bar          #343a40
+   brown highlight   #795813  links and the current menu item: 6.4:1 on cream
+   amber             Bootstrap's warning, #ffc107
+   blue              #007bff  the main action on a page */
+
+:root {
+  --bd-cream: #ffffe0;
+  --bd-menu: #343a40;
+  --bd-brown: #795813;
+  --bd-brown-dark: #4f390c;
+
+  --bs-primary: #007bff;
+  --bs-primary-rgb: 0, 123, 255;
+  --bs-link-color: var(--bd-brown);
+  --bs-link-color-rgb: 121, 88, 19;
+  --bs-link-hover-color: var(--bd-brown-dark);
+  --bs-link-hover-color-rgb: 79, 57, 12;
+}
+
+/* Links are underlined only on hover. */
+a,
+.btn-link {
+  text-decoration: none;
+}
+a:hover,
+.btn-link:hover {
+  text-decoration: underline;
+}
+.btn:hover,
+.dropdown-item:hover,
+.nav-link:hover,
+.navbar-brand:hover {
+  text-decoration: none;
+}
+
+/* w3.css loads last and makes every link take its text colour
+   (a{color:inherit}); this rule outranks it. Card 962 removes w3.css and
+   then this rule. Buttons, menu items, tabs and list items set their own
+   colour through a class, which still wins. */
+body a {
+  color: var(--bs-link-color);
+}
+body a:hover {
+  color: var(--bs-link-hover-color);
+}
+/* On amber, brown is hard to read (about 4:1), so links keep the text
+   colour there. */
+body .w3-amber a,
+body .w3-pale-red a,
+body .bg-warning a,
+body .alert a {
+  color: inherit;
+}
+
+/* The main action: Bootstrap compiles its button colours, so the blue is
+   set here as well as in --bs-primary. */
+.btn-primary {
+  --bs-btn-bg: var(--bs-primary);
+  --bs-btn-border-color: var(--bs-primary);
+  --bs-btn-hover-bg: #0069d9;
+  --bs-btn-hover-border-color: #0062cc;
+  --bs-btn-active-bg: #0062cc;
+  --bs-btn-active-border-color: #005cbf;
+  --bs-btn-disabled-bg: var(--bs-primary);
+  --bs-btn-disabled-border-color: var(--bs-primary);
+  --bs-btn-focus-shadow-rgb: 38, 143, 255;
+}
+.nav-pills {
+  --bs-nav-pills-link-active-bg: var(--bs-primary);
+}
+
+/* Stacked full-width buttons keep a gap. */
+.btn.w-100 + .btn.w-100 {
+  margin-top: 0.5rem;
+}
+
+/* Menu bar: the site's grey, and the page you are on is brown. */
+.navbar.bg-dark {
+  background-color: var(--bd-menu) !important;
+}
+.navbar-nav .nav-link.active {
+  background-color: var(--bd-brown);
+}
+
+/* Tables sit on the cream page rather than in white boxes. */
+.table {
+  --bs-table-bg: transparent;
+  --bs-table-color: inherit;
+}
+
+/* The amber list rows (apiaries, report choosers). */
+.list-group-item-warning {
+  --bs-list-group-color: #856404;
+  --bs-list-group-bg: #ffeeba;
+  --bs-list-group-action-color: #856404;
+  --bs-list-group-action-hover-color: #856404;
+  --bs-list-group-action-hover-bg: #ffe8a1;
+  --bs-list-group-action-active-color: #fff;
+  --bs-list-group-action-active-bg: #856404;
+}
+
+/* The apiary, colony and extraction detail panels still lay out label and
+   value cells with <tr class="d-flex"> and .col; Bootstrap 5 pads columns
+   only inside a .row. Card 964 replaces these panels, and then this rule. */
+tr.d-flex > .col,
+tr.d-flex > .col-6 {
+  padding-right: 15px;
+  padding-left: 15px;
+}
