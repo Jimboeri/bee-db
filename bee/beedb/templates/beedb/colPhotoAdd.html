@@ -5,7 +5,7 @@ Colony Add Photo
 {% endblock %}
 
 {% block web-body %}
-<div class="beedb_background">
+<div>
   <div id="col-header"><h1 class="bd-page-title">Add a photo</h1></div>
     <div id="col_detail" class="bd_content_block">
       <div id="col-transfer_table">
@@ -17,7 +17,7 @@ Colony Add Photo
             {{ form.as_table }}
           </table>
         <input type="submit" value="Upload" class="btn btn-primary">
-        <span id="col_cancel_button" class="cancel_button">
+        <span id="col_cancel_button">
           <a href="{% url 'beedb:colDetail' colony.id %}" class="btn btn-outline-secondary" role="button">Cancel</a>
         </span>
       </form>

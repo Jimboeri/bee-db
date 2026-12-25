@@ -5,10 +5,10 @@ Apiary Details
 {% endblock %}
 
 {% block web-body %}
-<div class="bee_background">
+<div>
   <div id="ap-header"><h1 class="bd-page-title">Update apiary information</h1>
   <p class="bd-page-subtitle">{{ ap.apiaryID }}</p></div>
-    <div id="ap_detail" class="content_block">
+    <div id="ap_detail">
       <div id="ap_det_table">
         <form action="{% url 'beedb:apUpdate'  ap.id %}" method="POST">
           {% csrf_token %}
@@ -16,7 +16,7 @@ Apiary Details
             {{ form.as_table }}
           </table>
         <input type="submit" value="Submit">
-        <span id="ap_cancel_button" class="cancel_button">
+        <span id="ap_cancel_button">
           <a href="{% url 'beedb:apDetail' ap.id %}" class="btn btn-outline-secondary" role="button">Cancel</a>
         </span>
       </form>

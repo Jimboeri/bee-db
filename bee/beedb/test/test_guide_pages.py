@@ -75,9 +75,13 @@ class TreatmentPageTests(TestCase):
 
     def test_detail_says_no_then_yes(self):
         url = reverse("beedb:treatDetail", args=[self.treat.id])
-        self.assertContains(self.client.get(url), '<td class = "wrap_cell">No</td>')
+        self.assertContains(
+            self.client.get(url), "<dt>Treatment removed</dt><dd>No</dd>"
+        )
         models.Treatment.objects.filter(pk=self.treat.pk).update(completed=True)
-        self.assertContains(self.client.get(url), '<td class = "wrap_cell">Yes</td>')
+        self.assertContains(
+            self.client.get(url), "<dt>Treatment removed</dt><dd>Yes</dd>"
+        )
 
 
 class ReminderPageTests(TestCase):
@@ -107,7 +111,7 @@ class ReminderPageTests(TestCase):
 
     def test_detail_says_no(self):
         resp = self.client.get(reverse("beedb:diaryDetail", args=[self.diary.id]))
-        self.assertContains(resp, '<td class = "wrap_cell">No</td>')
+        self.assertContains(resp, "<dt>Completed</dt><dd>No</dd>")
 
     def test_new_reminder_is_due_a_week_from_today(self):
         # A date long after the forms module was loaded.

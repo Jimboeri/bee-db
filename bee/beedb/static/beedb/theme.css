@@ -127,12 +127,3 @@ a:hover,
   --bs-list-group-action-active-color: #fff;
   --bs-list-group-action-active-bg: #856404;
 }
-
-/* The apiary, colony and extraction detail panels still lay out label and
-   value cells with <tr class="d-flex"> and .col; Bootstrap 5 pads columns
-   only inside a .row. Card 964 replaces these panels, and then this rule. */
-tr.d-flex > .col,
-tr.d-flex > .col-6 {
-  padding-right: 15px;
-  padding-left: 15px;
-}

@@ -56,6 +56,35 @@ about (the apiary, the colony, a date), rather than putting that in the
 title. Sections of the page take `<h4>`. The styles are in `style.css`, and
 `test_page_titles` checks that every page has exactly one title.
 
+## Detail pages
+
+The pages that show one thing (an inspection, treatment, reminder, queen,
+honey extraction, colony or apiary) share one layout (card 964):
+
+```html
+<div class="bd-detail-page">
+  <div class="bd-detail-header">
+    <h1 class="bd-page-title">Treatment details</h1>
+    <div class="btn-group">...the page's actions...</div>
+  </div>
+  <div class="bd_content_block">
+    <dl class="bd-facts">
+      <dt>Colony</dt><dd>Kowhai</dd>
+    </dl>
+  </div>
+  <div class="bd_content_block">
+    <h4>Inspections in the last year</h4>
+    <ul class="bd-rows">
+      <li><a class="bd-row-lead" href="...">Sat 19/12/2026</a> <span>...</span></li>
+    </ul>
+  </div>
+</div>
+```
+
+The column is no wider than the forms, labels sit beside their values (above
+them on a phone), and a `<div>` round a `dt`/`dd` pair can carry an id.
+`test_detail_pages` checks every detail page uses it.
+
 ## Buttons
 
 Every button takes its colour from what it does (card 960):

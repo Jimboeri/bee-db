@@ -5,9 +5,9 @@ Inspection Update
 {% endblock %}
 
 {% block web-body %}
-<div class="beedb_background">
+<div>
   <div id="ins-header"><h1 class="bd-page-title">Update inspection</h1></div>
-    <div id="ins_detail" class="content_block">
+    <div id="ins_detail">
       <div id="ins_det_table">
         <form action="{% url 'beedb:inspectMod' ins.id %}{% if fromSummary %}?from=summary{% endif %}" method="POST">
           {% csrf_token %}
@@ -18,7 +18,7 @@ Inspection Update
             {% include "beedb/inspectFields.html" %}
           </table>
         <input type="submit" value="Save changes" class="btn btn-primary">
-        <span id="ins_cancel_button" class="cancel_button">
+        <span id="ins_cancel_button">
           <a href="{{ returnUrl }}" class="btn btn-outline-secondary" role="button">Cancel</a>
         </span>
       </form>

@@ -1,55 +1,59 @@
 {% extends "beedb/webbase.html" %}
 
-{% comment %}One queen (card 915).{% endcomment %}
+{% comment %}One queen (card 915). A detail page in the one style (card 964): see style.css.{% endcomment %}
 
 {% block title %}
 Queen {{ queen.ref }}
 {% endblock %}
 
 {% block web-body %}
-<div id="queen-header"><h1 class="bd-page-title">Queen {{ queen.ref }}</h1></div>
-
-<div id="queen_detail" class="bd_content_block">
-  <div class="text-end">
+<div class="bd-detail-page">
+  <div id="queen-header" class="bd-detail-header">
+    <h1 class="bd-page-title">Queen {{ queen.ref }}</h1>
     <a class="btn btn-warning" href="{% url 'beedb:queenMod' queen.id %}">Change</a>
   </div>
-  <table>
-    <tr><td>Status : </td><td><strong>{{ queen.get_status_display }}</strong> <span class="text-muted">since {{ queen.statusDt|date:"d M Y" }}</span></td></tr>
-    <tr><td>Colony : </td><td>{% if queen.colony %}<a href="{% url 'beedb:colDetail' queen.colony.id %}">{{ queen.colony.colonyID }}</a> <span class="text-muted">({{ queen.colony.apiary.apiaryID }}{% if queen.introducedDt %}, introduced {{ queen.introducedDt|date:"d M Y" }}{% endif %})</span>{% else %}<span class="text-muted">None</span>{% endif %}</td></tr>
-    <tr><td>Emerged : </td><td>{% if queen.emergedDt %}{{ queen.emergedDt|date:"d M Y" }}{% else %}{{ queen.year }}{% endif %} <span class="text-muted">({{ queen.ageYears }} year{{ queen.ageYears|pluralize }} old)</span></td></tr>
-    <tr><td>Marking colour : </td><td>{% with q=queen %}{% include "beedb/_queenColour.html" %}{% endwith %}</td></tr>
-    <tr><td>Wing clipped : </td><td>{{ queen.clipped|yesno:"Yes,No" }}</td></tr>
-    <tr><td>Source : </td><td>{{ queen.get_source_display }}</td></tr>
-    {% if queen.supplier %}<tr><td>Supplier : </td><td class="wrap_cell">{{ queen.supplier }}</td></tr>{% endif %}
-    {% if queen.line %}<tr><td>Line or breed : </td><td class="wrap_cell">{{ queen.line }}</td></tr>{% endif %}
-    {% if queen.mother %}<tr><td>Mother : </td><td><a href="{% url 'beedb:queenDetail' queen.mother.id %}">{{ queen.mother }}</a></td></tr>{% endif %}
-    {% if daughters %}<tr><td>Daughters : </td><td id="queen_daughters">{% for d in daughters %}<a href="{% url 'beedb:queenDetail' d.id %}">{{ d }}</a>{% if not forloop.last %}, {% endif %}{% endfor %}</td></tr>{% endif %}
-    {% if queen.notes %}<tr><td>Notes : </td><td class="wrap_cell">{{ queen.notes|linebreaksbr }}</td></tr>{% endif %}
-  </table>
-</div>
 
-<div id="queen_colonies" class="bd_content_block">
-  <h4>Colonies she has headed</h4>
-  {% if reigns %}
-    <table class="table table-sm">
-      <thead><tr><th>Colony</th><th>From</th><th>To</th><th>Inspections</th><th>Average health</th></tr></thead>
-      <tbody>
-      {% for r in reigns %}
-        <tr>
-          <td><a href="{% url 'beedb:colDetail' r.colony.id %}">{{ r.colony.colonyID }}</a> <span class="text-muted">({{ r.colony.apiary.apiaryID }})</span></td>
-          <td>{{ r.start|date:"d M Y" }}</td>
-          <td>{% if r.end %}{{ r.end|date:"d M Y" }}{% else %}Now{% endif %}</td>
-          <td>{{ r.inspections }}</td>
-          <td>{% if r.health is not None %}{{ r.health }}%{% if r.scored != r.inspections %} <span class="text-muted">(from {{ r.scored }})</span>{% endif %}{% else %}<span class="text-muted">Not scored</span>{% endif %}</td>
-        </tr>
-      {% endfor %}
-      </tbody>
-    </table>
-    <p class="small text-muted">Average health is the mean health score (0-100%) of the colony's scored inspections while she headed it.</p>
-  {% else %}
-    <p class="text-muted">She hasn't headed a colony yet.</p>
-  {% endif %}
-</div>
+  <div id="queen_detail" class="bd_content_block">
+    <dl class="bd-facts">
+      <dt>Status</dt><dd><strong>{{ queen.get_status_display }}</strong> <span class="text-muted">since {{ queen.statusDt|date:"d M Y" }}</span></dd>
+      <dt>Colony</dt><dd>{% if queen.colony %}<a href="{% url 'beedb:colDetail' queen.colony.id %}">{{ queen.colony.colonyID }}</a> <span class="text-muted">({{ queen.colony.apiary.apiaryID }}{% if queen.introducedDt %}, introduced {{ queen.introducedDt|date:"d M Y" }}{% endif %})</span>{% else %}<span class="text-muted">None</span>{% endif %}</dd>
+      <dt>Emerged</dt><dd>{% if queen.emergedDt %}{{ queen.emergedDt|date:"d M Y" }}{% else %}{{ queen.year }}{% endif %} <span class="text-muted">({{ queen.ageYears }} year{{ queen.ageYears|pluralize }} old)</span></dd>
+      <dt>Marking colour</dt><dd>{% with q=queen %}{% include "beedb/_queenColour.html" %}{% endwith %}</dd>
+      <dt>Wing clipped</dt><dd>{{ queen.clipped|yesno:"Yes,No" }}</dd>
+      <dt>Source</dt><dd>{{ queen.get_source_display }}</dd>
+      {% if queen.supplier %}<dt>Supplier</dt><dd>{{ queen.supplier }}</dd>{% endif %}
+      {% if queen.line %}<dt>Line or breed</dt><dd>{{ queen.line }}</dd>{% endif %}
+      {% if queen.mother %}<dt>Mother</dt><dd><a href="{% url 'beedb:queenDetail' queen.mother.id %}">{{ queen.mother }}</a></dd>{% endif %}
+      {% if daughters %}<dt>Daughters</dt><dd id="queen_daughters">{% for d in daughters %}<a href="{% url 'beedb:queenDetail' d.id %}">{{ d }}</a>{% if not forloop.last %}, {% endif %}{% endfor %}</dd>{% endif %}
+      {% if queen.notes %}<dt>Notes</dt><dd>{{ queen.notes|linebreaksbr }}</dd>{% endif %}
+    </dl>
+  </div>
 
-<a href="{% url 'beedb:queenList' %}" class="btn btn-outline-secondary" role="button">Back to queens</a>
+  <div id="queen_colonies" class="bd_content_block">
+    <h4>Colonies she has headed</h4>
+    {% if reigns %}
+      <div class="table-responsive">
+      <table class="table table-sm">
+        <thead><tr><th>Colony</th><th>From</th><th>To</th><th>Inspections</th><th>Average health</th></tr></thead>
+        <tbody>
+        {% for r in reigns %}
+          <tr>
+            <td><a href="{% url 'beedb:colDetail' r.colony.id %}">{{ r.colony.colonyID }}</a> <span class="text-muted">({{ r.colony.apiary.apiaryID }})</span></td>
+            <td>{{ r.start|date:"d M Y" }}</td>
+            <td>{% if r.end %}{{ r.end|date:"d M Y" }}{% else %}Now{% endif %}</td>
+            <td>{{ r.inspections }}</td>
+            <td>{% if r.health is not None %}{{ r.health }}%{% if r.scored != r.inspections %} <span class="text-muted">(from {{ r.scored }})</span>{% endif %}{% else %}<span class="text-muted">Not scored</span>{% endif %}</td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+      </div>
+      <p class="small text-muted">Average health is the mean health score (0-100%) of the colony's scored inspections while she headed it.</p>
+    {% else %}
+      <p class="text-muted">She hasn't headed a colony yet.</p>
+    {% endif %}
+  </div>
+
+  <a href="{% url 'beedb:queenList' %}" class="btn btn-outline-secondary" role="button">Back to queens</a>
+</div>
 {% endblock %}

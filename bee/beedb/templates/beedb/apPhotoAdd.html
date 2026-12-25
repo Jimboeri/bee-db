@@ -5,7 +5,7 @@ Colony Update
 {% endblock %}
 
 {% block web-body %}
-<div class="beedb_background">
+<div>
   <div id="ap-header"><h1 class="bd-page-title">Add a photo</h1></div>
     <div id="ap_detail" class="bd_content_block">
       <div id="ap-transfer_table">
@@ -17,7 +17,7 @@ Colony Update
             {{ form.as_table }}
           </table>
         <input type="submit" value="Upload" class="btn btn-primary">
-        <span id="ap_cancel_button" class="cancel_button">
+        <span id="ap_cancel_button">
           <a href="{% url 'beedb:apDetail' apiary.id %}" class="btn btn-outline-secondary" role="button">Cancel</a>
         </span>
       </form>

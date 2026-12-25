@@ -39,6 +39,6 @@ class InspectionPageTests(TestCase):
 
     def test_detail_shows_brood_frames_and_yes(self):
         resp = self.client.get(reverse("beedb:inspectDetail", args=[self.ins.id]))
-        self.assertContains(resp, "<td>Brood frames : </td><td>7</td>", html=False)
-        self.assertContains(resp, "<td>Queen seen : </td><td>Yes</td>", html=False)
+        self.assertContains(resp, "<dt>Brood frames</dt><dd>7</dd>", html=False)
+        self.assertContains(resp, "<dt>Queen seen</dt><dd>Yes</dd>", html=False)
         self.assertNotContains(resp, "True")
