@@ -34,6 +34,9 @@ def mkdocsConfig(name):
 
 
 MISSING = "/nonexistent/bee-db-docs"
+# The menu's Help link opens the guide in a new tab (card 966).
+NAV_HELP = 'href="/docs/" id="nav_help" target="_blank" rel="noopener">Help'
+TEMPLATES = Path(__file__).resolve().parent.parent / "templates"
 
 
 class DocsTests(TestCase):
@@ -106,21 +109,41 @@ class DocsTests(TestCase):
     def test_help_in_the_menu_signed_in(self):
         self.client.force_login(self.beek)
         resp = self.client.get(reverse("beedb:index"))
-        self.assertContains(resp, 'href="/docs/" id="nav_help">Help</a>')
+        self.assertContains(resp, NAV_HELP)
 
     def test_help_in_the_menu_signed_out(self):
         resp = self.client.get(reverse("beedb:login"))
-        self.assertContains(resp, 'href="/docs/" id="nav_help">Help</a>')
-        self.assertContains(resp, 'href="/docs/user/register/">Help with signing in')
+        self.assertContains(resp, NAV_HELP)
+        self.assertContains(
+            resp, 'href="/docs/user/register/" target="_blank" rel="noopener">'
+        )
 
     def test_landing_guide_button(self):
-        self.assertContains(self.client.get("/"), 'href="/docs/" id="landing_guide"')
+        self.assertContains(
+            self.client.get("/"),
+            'href="/docs/" id="landing_guide" target="_blank" rel="noopener"',
+        )
 
     def test_docs_are_public(self):
         # The guide needs no sign-in: it's for people deciding to join.
         with override_settings(DOCS_ROOT=MISSING):
             resp = self.client.get("/docs/")
         self.assertNotIn("/login", resp["Location"])
+
+
+class GuideLinkTests(SimpleTestCase):
+    def test_every_guide_link_opens_a_new_tab(self):
+        # A link from the app into the guide keeps the page (and any
+        # half-filled form) open (card 966).
+        links = []
+        for path in TEMPLATES.rglob("*.html"):
+            for tag in re.findall(r"<a [^>]*>", path.read_text()):
+                if re.search(r"url '(docs|docsPage)'|guideUrl", tag):
+                    links.append((path.name, tag))
+        self.assertGreaterEqual(len(links), 7)
+        for name, tag in links:
+            with self.subTest(template=name, tag=tag):
+                self.assertIn('target="_blank" rel="noopener"', tag)
 
 
 class DocsConfigTests(SimpleTestCase):

@@ -140,7 +140,9 @@ The web image builds it in its first stage, with
 [Zensical](https://zensical.org/) (`zensical build --strict --config-file mkdocs-app.yml`), into
 `bee/public/docs/`; WhiteNoise serves `bee/public/` from the site root
 (`WHITENOISE_ROOT`), with `index.html` for each folder. The app's
-**Help** menu item, the front page and the sign-in pages link to it.
+**Help** menu item, the front page and the sign-in pages link to it, each
+in a new tab (`target="_blank" rel="noopener"`, card 966);
+`test_every_guide_link_opens_a_new_tab` checks every link into the guide.
 
 In dev the guide isn't built, so `/docs/` sends you to the same page on
 GitHub Pages. To try the real thing, build it (it is ignored by git):
