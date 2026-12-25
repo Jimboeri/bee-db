@@ -5,7 +5,7 @@ Feedback modification
 {% endblock %}
 
 {% block web-body %}
-<div class="beedb_background">
+<div>
   <div id="fb-header">
     <h1 class="bd-page-title">Feedback update</h1>
   </div>
@@ -28,7 +28,7 @@ Feedback modification
           {{ form.as_table }}
         </table>
         <input type="submit" value="Submit">
-        <span id="ap_cancel_button" class="cancel_button">
+        <span id="ap_cancel_button">
           <a href="{% url 'beedb:userfbView' fb.id %}" class="btn btn-outline-secondary" role="button">Cancel</a>
         </span>
       </form>

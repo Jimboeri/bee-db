@@ -1,46 +1,43 @@
 {% extends "beedb/webbase.html" %}
 
+{% comment %}A detail page in the one style (card 964): see style.css.{% endcomment %}
+
 {% block title %}
 Treatment Details
 {% endblock %}
 
 {% block web-body %}
-
-<div id="treat-header"><h1 class="bd-page-title">Treatment details</h1>
-</div>
-
-<div id="treat_detail" class="content_block">
-  <div id="treat_det_table">
-    <table>
-      {% if usrInfo.isOwner %}
-        <div class="text-end">
-            <div class="btn-group">
-            <a class="btn btn-warning" href="{% url 'beedb:treatMod' treat.id %}">Update</a>
-            {% if treat.completed is not True %}
-              {% if treat.treatmentType.requireRemoval %}
-                <a class="btn btn-warning" href="{% url 'beedb:treatComplete' treat.id %}">Mark treatment removed</a>
-              {% endif %}
-            {% endif %}
-            </div>
-        </div>
-      {% else %}
-        <tr><th>Beekeeper: </th><th>{{ usrInfo.procBeek.username }}</th></tr>
-      {% endif %}
-      <tr><th>Colony : </th><th><a href="{% url 'beedb:colDetail' treat.colony.id %}{{usrInfo.getParams}}">{{ treat.colony.colonyID }}</a></th></tr>
-      <tr><td>Treatment Type : </td><td class = "wrap_cell">{{ treat.treatmentType }}</td></tr>
-      <tr><td>Description : </td><td class = "wrap_cell text-muted">{{ treat.treatmentType.description }}</td></tr>
-      <tr><td>Instructions : </td><td class = "wrap_cell text-muted">{{ treat.treatmentType.instructions }}</td></tr>
-      <tr><td>Notes : </td><td class = "wrap_cell">{{ treat.trNotes }}</td></tr>
-      <tr><td>Treatment date : </td><td class = "wrap_cell">{{ treat.insertDt|date:"D d M Y" }}</td></tr>
-      {% if treat.treatmentType.requireRemoval %}
-        <tr><td>Date to remove : </td><td class = "wrap_cell">{{ treat.removeDt|date:"D d M Y" }}</td></tr>
-        <tr><td>Treatment removed : </td><td class = "wrap_cell">{{ treat.completed|yesno:"Yes,No" }}</td></tr>
-      {% endif %}
-      <tr><td>Varroa count before : </td><td class = "wrap_cell">{{ treat.get_preVarroa_display }}</td></tr>
-      <tr><td>Varroa count after : </td><td class = "wrap_cell">{{ treat.get_postVarroa_display }}</td></tr>
-    </table>
+<div class="bd-detail-page">
+  <div id="treat-header" class="bd-detail-header">
+    <h1 class="bd-page-title">Treatment details</h1>
+    {% if usrInfo.isOwner %}
+      <div class="btn-group">
+        <a class="btn btn-warning" href="{% url 'beedb:treatMod' treat.id %}">Update</a>
+        {% if treat.completed is not True and treat.treatmentType.requireRemoval %}
+          <a class="btn btn-warning" href="{% url 'beedb:treatComplete' treat.id %}">Mark treatment removed</a>
+        {% endif %}
+      </div>
+    {% endif %}
   </div>
-</div>
-<a href="{% url 'beedb:colDetail' treat.colony.id %}{{usrInfo.getParams}}" class="btn btn-outline-secondary" role="button">Back</a>
 
+  <div id="treat_detail" class="bd_content_block">
+    <dl class="bd-facts">
+      {% if not usrInfo.isOwner %}<dt>Beekeeper</dt><dd>{{ usrInfo.procBeek.username }}</dd>{% endif %}
+      <dt>Colony</dt><dd><a href="{% url 'beedb:colDetail' treat.colony.id %}{{usrInfo.getParams}}">{{ treat.colony.colonyID }}</a></dd>
+      <dt>Treatment type</dt><dd>{{ treat.treatmentType }}</dd>
+      <dt>Description</dt><dd class="text-muted">{{ treat.treatmentType.description }}</dd>
+      <dt>Instructions</dt><dd class="text-muted">{{ treat.treatmentType.instructions }}</dd>
+      <dt>Notes</dt><dd>{{ treat.trNotes }}</dd>
+      <dt>Treatment date</dt><dd>{{ treat.insertDt|date:"D d M Y" }}</dd>
+      {% if treat.treatmentType.requireRemoval %}
+        <dt>Date to remove</dt><dd>{{ treat.removeDt|date:"D d M Y" }}</dd>
+        <dt>Treatment removed</dt><dd>{{ treat.completed|yesno:"Yes,No" }}</dd>
+      {% endif %}
+      <dt>Varroa count before</dt><dd>{{ treat.get_preVarroa_display }}</dd>
+      <dt>Varroa count after</dt><dd>{{ treat.get_postVarroa_display }}</dd>
+    </dl>
+  </div>
+
+  <a href="{% url 'beedb:colDetail' treat.colony.id %}{{usrInfo.getParams}}" class="btn btn-outline-secondary" role="button">Back</a>
+</div>
 {% endblock %}

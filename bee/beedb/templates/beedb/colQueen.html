@@ -10,7 +10,7 @@ the beekeeper's queens who isn't in a colony, or enter a new one.
 {% endblock %}
 
 {% block web-body %}
-<div class="bd-form queen-form">
+<div class="bd-form">
   <h1 class="bd-page-title">{{ heading }}</h1>
   <p class="bd-page-subtitle">
     <a href="{% url 'beedb:apDetail' col.apiary.id %}">{{ col.apiary.apiaryID }}</a>
@@ -52,8 +52,8 @@ the beekeeper's queens who isn't in a colony, or enter a new one.
       {{ form.addReminder }}
       <label class="form-check-label" for="{{ form.addReminder.id_for_label }}">
         Add a reminder
-        <span class="queen-reminder" data-arrival="C">to check she was released, {{ reminderDays.C }} days after she goes in</span>
-        <span class="queen-reminder" data-arrival="V">to check for eggs, {{ reminderDays.V }} days after she goes in</span>
+        <span data-arrival="C">to check she was released, {{ reminderDays.C }} days after she goes in</span>
+        <span data-arrival="V">to check for eggs, {{ reminderDays.V }} days after she goes in</span>
       </label>
       {{ form.addReminder.errors }}
     </div>

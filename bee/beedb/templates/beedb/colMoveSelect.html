@@ -5,9 +5,9 @@ Confirm colony move
 {% endblock %}
 
 {% block web-body %}
-<div class="beedb_background">
+<div>
   <div id="ins-header"><h1 class="bd-page-title">Confirm colony move</h1></div>
-    <div id="ins_detail" class="content_block">
+    <div id="ins_detail">
       <div id="ins_det_table">
         <form action="{% url 'beedb:colMoveSelect' col.id ap.id %}" method="POST">
           {% csrf_token %}
@@ -19,7 +19,7 @@ Confirm colony move
             <tr><th>Move to apiary: </th><th>{{ ap.apiaryID }}</th></tr>
           </table>
         <input type="submit" value="Confirm move">
-        <span id="ins_cancel_button" class="cancel_button">
+        <span id="ins_cancel_button">
           <a href="{% url 'beedb:colDetail' col.id %}" class="btn btn-outline-secondary" role="button">Cancel</a>
         </span>
       </form>

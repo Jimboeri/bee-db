@@ -62,7 +62,7 @@ treatment forms, labels above the fields.
               {{ row.tick }}
               <label class="form-check-label" for="{{ row.tick.id_for_label }}">{{ row.colony.colonyID }}{% if row.colony.status != "C" %} <span class="badge text-bg-secondary">{{ row.colony.get_status_display }}</span>{% endif %}</label>
             </div>
-            <div class="ex-kg d-flex align-items-center gap-1">
+            <div class="d-flex align-items-center gap-1">
               {{ row.kg }} <span class="text-muted">kg</span>
             </div>
           </div>

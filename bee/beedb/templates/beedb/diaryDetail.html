@@ -1,41 +1,40 @@
 {% extends "beedb/webbase.html" %}
 
+{% comment %}A detail page in the one style (card 964): see style.css.{% endcomment %}
+
 {% block title %}
 Reminder entry Details
 {% endblock %}
 
 {% block web-body %}
-<div class="bee_background">
-
-  <div id="diary-header"><h1 class="bd-page-title">Reminder</h1>
-    <div id="diary_detail" class="content_block">
-      <div id="diary_det_table">
-        <table>
-          {% if usrInfo.isOwner %}
-          <div class="text-end">
-            <div class="btn-group">
-              <a class="btn btn-warning" href="{% url 'beedb:diaryMod' diary.id %}">Update</a>
-              <a class="btn btn-warning" href="{% url 'beedb:colDiaryComplete' diary.id %}">Mark completed</a>
-            </div>
-          </div>
-          {% else %}
-            <tr><th>Beekeeper: </th><th>{{ usrInfo.procBeek.username }}</th></tr>
-          {% endif %}
-          {% if diary.apiary %}
-            <tr><th>Apiary : </th><th><a href="{% url 'beedb:apDetail' diary.apiary.id %}{{usrInfo.getParams}}">{{ diary.apiary.apiaryID }}</a></th></tr>
-          {% endif %}
-          {% if diary.colony %}
-            <tr><th>Colony : </th><th><a href="{% url 'beedb:colDetail' diary.colony.id %}{{usrInfo.getParams}}">{{ diary.colony.colonyID }}</a></th></tr>
-          {% endif %}
-          <tr><td>Subject : </td><td class = "wrap_cell">{{ diary.subject }}</td></tr>
-          <tr><td>Description : </td><td class = "wrap_cell">{{ diary.details }}</td></tr>
-          <tr><td>Created : </td><td class = "wrap_cell">{{ diary.createdDt|date:"D d M Y" }}</td></tr>
-          <tr><td>Due date : </td><td class = "wrap_cell">{{ diary.dueDt|date:"D d M Y" }}</td></tr>
-          <tr><td>Completed : </td><td class = "wrap_cell">{{ diary.completed|yesno:"Yes,No" }}</td></tr>
-        </table>
+<div class="bd-detail-page">
+  <div id="diary-header" class="bd-detail-header">
+    <h1 class="bd-page-title">Reminder</h1>
+    {% if usrInfo.isOwner %}
+      <div class="btn-group">
+        <a class="btn btn-warning" href="{% url 'beedb:diaryMod' diary.id %}">Update</a>
+        <a class="btn btn-warning" href="{% url 'beedb:colDiaryComplete' diary.id %}">Mark completed</a>
       </div>
-    </div>
+    {% endif %}
   </div>
+
+  <div id="diary_detail" class="bd_content_block">
+    <dl class="bd-facts">
+      {% if not usrInfo.isOwner %}<dt>Beekeeper</dt><dd>{{ usrInfo.procBeek.username }}</dd>{% endif %}
+      {% if diary.apiary %}
+        <dt>Apiary</dt><dd><a href="{% url 'beedb:apDetail' diary.apiary.id %}{{usrInfo.getParams}}">{{ diary.apiary.apiaryID }}</a></dd>
+      {% endif %}
+      {% if diary.colony %}
+        <dt>Colony</dt><dd><a href="{% url 'beedb:colDetail' diary.colony.id %}{{usrInfo.getParams}}">{{ diary.colony.colonyID }}</a></dd>
+      {% endif %}
+      <dt>Subject</dt><dd>{{ diary.subject }}</dd>
+      <dt>Description</dt><dd>{{ diary.details }}</dd>
+      <dt>Created</dt><dd>{{ diary.createdDt|date:"D d M Y" }}</dd>
+      <dt>Due date</dt><dd>{{ diary.dueDt|date:"D d M Y" }}</dd>
+      <dt>Completed</dt><dd>{{ diary.completed|yesno:"Yes,No" }}</dd>
+    </dl>
+  </div>
+
   {% if diary.colony %}
     <a href="{% url 'beedb:colDetail' diary.colony.id %}{{usrInfo.getParams}}" class="btn btn-outline-secondary" role="button">Colony</a>
   {% elif diary.apiary %}

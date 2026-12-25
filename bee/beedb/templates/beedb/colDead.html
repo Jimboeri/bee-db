@@ -5,9 +5,9 @@ Colony dead or absconded
 {% endblock %}
 
 {% block web-body %}
-<div class="beedb_background">
+<div>
   <div id="col-header"><h1 class="bd-page-title">Colony dead or absconded</h1></div>
-    <div id="ap_detail" class="content_block">
+    <div id="ap_detail">
       <div id="col-transfer_table">
         <form action="{% url 'beedb:colDead' col.id %}" method="POST">
           {% csrf_token %}
@@ -22,7 +22,7 @@ Colony dead or absconded
           <p id="queen_note" class="mt-2">Queen <a href="{% url 'beedb:queenDetail' queen.id %}">{{ queen }}</a> will be recorded as dead if the colony died, or missing if it absconded.</p>
         {% endif %}
         <input type="submit" value="Submit">
-        <span id="col_cancel_button" class="cancel_button">
+        <span id="col_cancel_button">
           <a href="{% url 'beedb:colDetail' col.id %}" class="btn btn-outline-secondary" role="button">Cancel</a>
         </span>
       </form>

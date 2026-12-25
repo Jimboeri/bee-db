@@ -5,9 +5,9 @@ Inspection Delete check
 {% endblock %}
 
 {% block web-body %}
-<div class="beedb_background">
+<div>
   <div id="ins-header"><h1 class="bd-page-title">Delete this inspection?</h1></div>
-    <div id="ins_detail" class="content_block">
+    <div id="ins_detail">
       <div id="ins_det_table">
         <form action="{% url 'beedb:inspectDel' ins.id %}" method="POST">
           {% csrf_token %}
@@ -25,7 +25,7 @@ Inspection Delete check
             </p>
           {% endif %}
         <input type="submit" value="Confirm deletion" class="btn btn-danger">
-        <span id="ins_cancel_button" class="cancel_button">
+        <span id="ins_cancel_button">
           <a href="{% url 'beedb:inspectDetail' ins.id %}" class="btn btn-outline-secondary" role="button">Cancel</a>
         </span>
       </form>

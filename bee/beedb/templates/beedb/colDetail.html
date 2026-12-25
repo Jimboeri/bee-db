@@ -1,203 +1,182 @@
 {% extends "beedb/webbase.html" %}
 
+{% comment %}A detail page in the one style (card 964): see style.css.{% endcomment %}
+
 {% block title %}
 Colony Details
 {% endblock %}
 
 {% block web-body %}
-<div class="bee_background">
-
-  <div id="col-header">
+<div class="bd-detail-page">
+  <div id="col-header" class="bd-detail-header">
     <h1 class="bd-page-title">Colony information</h1>
-    <div id="col_detail" class="bd_content_block">
-      <div id="col_det_table">
-        <table>
-          <div class="text-end">
-            {% if usrInfo.isOwner %}
-              <div class="btn-group">
-                {% if col.status == "C" %}{# only current colonies are inspected #}
-                  <a class="btn btn-warning" href="{% url 'beedb:inspectAdd' col.id %}">Inspect</a>
-                {% endif %}
-                <button type="button" class="btn btn-warning dropdown-toggle" data-bs-toggle="dropdown">
-                  Other actions
-                </button>
-                {% if col.status == "C" %}
-                  <div class="dropdown-menu">
-                    <a class="dropdown-item" href="{% url 'beedb:colDiaryAdd' col.id %}">Add reminder</a>
-                    <a class="dropdown-item" href="{% url 'beedb:treatmentAdd' col.id %}">Add treatment</a>
-                    <a class="dropdown-item" href="{% url 'beedb:colExAdd' col.id %}">Record honey extraction</a>
-                    <a class="dropdown-item" href="{% url 'beedb:colMod' col.id %}">Edit colony details</a>
-                    <a class="dropdown-item" href="{% url 'beedb:colPhotoAdd' col.id %}">Add photo</a>
-                    <a class="dropdown-item" href="{% url 'beedb:colMoveChoose' col.id %}">Move colony</a>
-                    <a class="dropdown-item" href="{% url 'beedb:colSplit' col.id %}">Split colony</a>
-                    <a class="dropdown-item" href="{% url 'beedb:colCombine' col.id %}">Combine colonies</a>
-                    <a class="dropdown-item" href="{% url 'beedb:colTransfer' col.id %}">Sell/give colony</a>
-                    <a class="dropdown-item" href="{% url 'beedb:colReport' col.id 2 %}">6 month report</a>
-                    <a class="dropdown-item" href="{% url 'beedb:colQR' col.id %}">Print QR label</a>
-                    <a class="dropdown-item" href="{% url 'beedb:colSwarmed' col.id %}">Colony swarmed</a>
-                    <a class="dropdown-item" href="{% url 'beedb:colDead' col.id %}">Colony Dead</a>
-                  </div>
-                {% else %}
-                  <div class="dropdown-menu">
-                    <a class="dropdown-item" href="{% url 'beedb:colMod' col.id %}">Update colony</a>
-                    <a class="dropdown-item" href="{% url 'beedb:colReport' col.id 2 %}">6 month report</a>
-                  </div>
-                {% endif %}
-              </div>
-            {% else %}
-              <tr><th>Beekeeper: </th><th>{{ usrInfo.procBeek.username }}</th></tr>
-              <div class="btn-group">
-                <button type="button" class="btn btn-warning dropdown-toggle" data-bs-toggle="dropdown">
-                  Other actions
-                </button>
-                <div class="dropdown-menu">
-                  <a class="dropdown-item" href="{% url 'beedb:colReport' col.id 2 %}{{usrInfo.getParams}}">6 month report</a>
-                </div>
-              </div>
-            {% endif %}
+    <div>
+    {% if usrInfo.isOwner %}
+      <div class="btn-group">
+        {% if col.status == "C" %}{# only current colonies are inspected #}
+          <a class="btn btn-warning" href="{% url 'beedb:inspectAdd' col.id %}">Inspect</a>
+        {% endif %}
+        <button type="button" class="btn btn-warning dropdown-toggle" data-bs-toggle="dropdown">
+          Other actions
+        </button>
+        {% if col.status == "C" %}
+          <div class="dropdown-menu dropdown-menu-end">
+            <a class="dropdown-item" href="{% url 'beedb:colDiaryAdd' col.id %}">Add reminder</a>
+            <a class="dropdown-item" href="{% url 'beedb:treatmentAdd' col.id %}">Add treatment</a>
+            <a class="dropdown-item" href="{% url 'beedb:colExAdd' col.id %}">Record honey extraction</a>
+            <a class="dropdown-item" href="{% url 'beedb:colMod' col.id %}">Edit colony details</a>
+            <a class="dropdown-item" href="{% url 'beedb:colPhotoAdd' col.id %}">Add photo</a>
+            <a class="dropdown-item" href="{% url 'beedb:colMoveChoose' col.id %}">Move colony</a>
+            <a class="dropdown-item" href="{% url 'beedb:colSplit' col.id %}">Split colony</a>
+            <a class="dropdown-item" href="{% url 'beedb:colCombine' col.id %}">Combine colonies</a>
+            <a class="dropdown-item" href="{% url 'beedb:colTransfer' col.id %}">Sell/give colony</a>
+            <a class="dropdown-item" href="{% url 'beedb:colReport' col.id 2 %}">6 month report</a>
+            <a class="dropdown-item" href="{% url 'beedb:colQR' col.id %}">Print QR label</a>
+            <a class="dropdown-item" href="{% url 'beedb:colSwarmed' col.id %}">Colony swarmed</a>
+            <a class="dropdown-item" href="{% url 'beedb:colDead' col.id %}">Colony Dead</a>
           </div>
-
-          <tr class="d-flex">
-            <th class="col">Apiary : </th>
-            <th class="col"><a href="{% url 'beedb:apDetail' col.apiary.id %}{{usrInfo.getParams}}">{{ col.apiary.apiaryID }}</a></th>
-          </tr>
-          <tr class="d-flex">
-            <th class="col">Colony Name : </th>
-            <th class="col">{{ col.colonyID }}
-              {% if col.status != "C" %}<span class="badge text-bg-secondary">{{ col.get_status_display }}{% if col.status_dt %} {{ col.status_dt|date:"j M Y" }}{% endif %}</span>{% endif %}
-            </th>
-          </tr>
-          {% if showQueen %}
-            <tr class="d-flex" id="col_queen">
-              <td class="col">Queen : </td>
-              <td class="col">
-                {% if queen %}
-                  <a href="{% url 'beedb:queenDetail' queen.id %}">{{ queen }}</a>
-                  <span class="text-muted">{{ queen.get_status_display|lower }}{% if queen.markColour and queen.markColour != "other" %}, {{ queen.markColour }}{% endif %}</span>
-                {% else %}
-                  <span class="text-muted">No queen recorded</span>
-                {% endif %}
-                {% if not col.queenRight %}<span class="badge text-bg-warning" id="col_not_queenright">Not queen-right</span>{% endif %}
-                {% if col.status == "C" %}
-                  <a class="btn btn-sm btn-warning ms-2" href="{% url 'beedb:colQueen' col.id %}" id="col_queen_action">{% if queen %}Replace queen{% else %}Introduce queen{% endif %}</a>
-                {% endif %}
-              </td>
-            </tr>
-          {% endif %}
-          <tr class="d-flex">
-            <td class="col">Description : </td>
-            <td class="col wrap_cell">{{ col.descr }}</td>
-          </tr>
-          {% if lst_inspect %}
-            <tr class="d-flex" id="col_health">
-              <td class="col">Health at last inspection : </td>
-              <td class="col">{% with h=lst_inspect.scoredHealth %}{% if h is not None %}{{ h }}%{% else %}Not scored{% endif %}{% endwith %}
-                <a class="small ms-2" href="{% url 'beedb:colReport' col.id 3 %}{{usrInfo.getParams}}#health_chart">Health over the year</a>
-              </td>
-            </tr>
-            <tr class="d-flex">
-              <td class="col">Last inspection comment : </td>
-              <td class="col wrap_cell">{{ lst_inspect.notes }}</td>
-            </tr>
-          {% endif %}
-        </table>
-      </div>
-    </div>
-    {% if diary or treatments %}
-      <div id="col_diary" class="bd_content_block">
-        {% if diary %}
-          <H3>Reminders</H3>
-          <table class="table table-borderless">
-            {% for d in diary %}
-              <tr class="d-flex">
-                <td><a href="{% url 'beedb:diaryDetail' d.id %}{{usrInfo.getParams}}">{{d.dueDt|date:"D d/m/Y"}}</a></td>
-                <td>{{ d.subject }}</td>
-                {% if d.dueDt < today %}
-                  <td><span class = "badge text-bg-warning">Overdue</span></td>
-                {% endif %}
-              </tr>
-            {% endfor %}
-          </table>
-        {% endif %}
-        {% if treatments %}
-          <H3>Treatments still in the colony</H3>
-          <table class="table table-borderless">
-            {% for t in treatments %}
-              <tr class="d-flex">
-                <td><a href="{% url 'beedb:treatDetail' t.id %}{{usrInfo.getParams}}">{{t.treatmentType.name}}</a></td>
-                <td>Remove on: {{ t.removeDt|date:"D d/m/Y" }}</td>
-                {% if t.removeDt < today %}
-                  <td><span class = "badge text-bg-warning">Overdue for removal</span></td>
-                {% endif %}
-              </tr>
-            {% endfor %}
-          </table>
+        {% else %}
+          <div class="dropdown-menu dropdown-menu-end">
+            <a class="dropdown-item" href="{% url 'beedb:colMod' col.id %}">Update colony</a>
+            <a class="dropdown-item" href="{% url 'beedb:colReport' col.id 2 %}">6 month report</a>
+          </div>
         {% endif %}
       </div>
+    {% else %}
+      <div class="btn-group">
+        <button type="button" class="btn btn-warning dropdown-toggle" data-bs-toggle="dropdown">
+          Other actions
+        </button>
+        <div class="dropdown-menu dropdown-menu-end">
+          <a class="dropdown-item" href="{% url 'beedb:colReport' col.id 2 %}{{usrInfo.getParams}}">6 month report</a>
+        </div>
+      </div>
     {% endif %}
-
-    <div id="col_inspections" class="bd_content_block">
-      <H3>Inspections in the last year</H3>
-      <table class="table table-borderless">
-        {% for ins in pastInspections %}
-          <tr class="d-flex">
-            <td><a href="{% url 'beedb:inspectDetail' ins.id %}{{usrInfo.getParams}}">{{ins.dt|date:"D d/m/Y"}}</a></td>
-            <td class="text-nowrap" title="Health score">{% with h=ins.scoredHealth %}{% if h is not None %}{{ h }}%{% endif %}{% endwith %}</td>
-            <td>{{ ins.notes }}</td>
-            <td class="col-thumb-cell text-end ms-auto">
-              {% if ins.thumb %}
-                <a href="{% url 'beedb:inspectDetail' ins.id %}{{usrInfo.getParams}}">
-                  <img class="col-thumb" width="60" height="60" style="width:60px;height:60px;max-width:none;object-fit:cover;" src="{{ ins.thumb.thumbnailUrl }}" alt="{{ ins.thumb.title }}" title="{{ ins.thumb.title }}">
-                </a>
-              {% endif %}
-            </td>
-          </tr>
-        {% endfor %}
-      </table>
     </div>
-
-    {% if honey.extractions %}
-    <div id="col_honey" class="bd_content_block">
-      <H3>Honey this season ({{ honey.label }})</H3>
-      {% if honey.weighed %}<p id="col_honey_total"><strong>{{ honey.kg }} kg</strong> weighed from this colony</p>{% endif %}
-      {% if honey.shared %}<p id="col_honey_shared">Also part of {{ honey.shared|length }} mixed extraction{{ honey.shared|length|pluralize }}</p>{% endif %}
-      <table class="table table-borderless">
-        {% for ex in honey.extractions %}
-          <tr class="d-flex">
-            <td><a href="{% url 'beedb:exDetail' ex.id %}{{usrInfo.getParams}}">{{ ex.dt|date:"D d/m/Y" }}</a></td>
-            <td>{% if ex.isMixed %}Shared: {{ ex.kg }} kg from {{ ex.apiary.apiaryID }}, {{ ex.colonies|length }} colon{{ ex.colonies|length|pluralize:"y,ies" }}{% else %}{% for line in ex.lines.all %}{% if line.colony_id == col.id %}{{ line.kg }} kg{% endif %}{% endfor %}{% endif %}</td>
-            <td>{{ ex.honeyType }}</td>
-          </tr>
-        {% endfor %}
-      </table>
-    </div>
-    {% endif %}
-
-    <a href="{% url 'beedb:apDetail' col.apiary.id %}{{usrInfo.getParams}}" class="btn btn-outline-secondary" role="button">Return to Apiary</a>
-
-    {% if pastTreatments %}
-    <div id="col_treatments" class="bd_content_block">
-      <H3>Treatments in the last year</H3>
-      <table class="table table-borderless">
-        {% for tr in pastTreatments %}
-          <tr class="d-flex">
-            <td><a href="{% url 'beedb:treatDetail' tr.id %}{{usrInfo.getParams}}">{{tr.insertDt|date:"D d/m/Y"}}</a></td>
-            <td>{{ tr.treatmentType.name }}</td>
-          </tr>
-        {% endfor %}
-      </table>
-    </div>
-    {% endif %}
-
-    {% if colPics %}
-  {% include "beedb/_photoGallery.html" with pics=colPics galleryId="col_pictures" %}
-  {% if colPicsCount > colPics|length %}
-    <p><a href="{% url 'beedb:colPhotos' col.id %}{{usrInfo.getParams}}">Show all photos ({{ colPicsCount }})</a></p>
-  {% endif %}
-{% endif %}
-
-
   </div>
 
+  <div id="col_detail" class="bd_content_block">
+    <dl class="bd-facts" id="col_det_table">
+      {% if not usrInfo.isOwner %}<dt>Beekeeper</dt><dd>{{ usrInfo.procBeek.username }}</dd>{% endif %}
+      <dt>Apiary</dt><dd><a href="{% url 'beedb:apDetail' col.apiary.id %}{{usrInfo.getParams}}">{{ col.apiary.apiaryID }}</a></dd>
+      <dt>Colony</dt>
+      <dd><strong>{{ col.colonyID }}</strong>
+        {% if col.status != "C" %}<span class="badge text-bg-secondary">{{ col.get_status_display }}{% if col.status_dt %} {{ col.status_dt|date:"j M Y" }}{% endif %}</span>{% endif %}
+      </dd>
+      {% if showQueen %}
+        <div id="col_queen">
+          <dt>Queen</dt>
+          <dd>
+            {% if queen %}
+              <a href="{% url 'beedb:queenDetail' queen.id %}">{{ queen }}</a>
+              <span class="text-muted">{{ queen.get_status_display|lower }}{% if queen.markColour and queen.markColour != "other" %}, {{ queen.markColour }}{% endif %}</span>
+            {% else %}
+              <span class="text-muted">No queen recorded</span>
+            {% endif %}
+            {% if not col.queenRight %}<span class="badge text-bg-warning" id="col_not_queenright">Not queen-right</span>{% endif %}
+            {% if col.status == "C" %}
+              <a class="btn btn-sm btn-warning ms-2" href="{% url 'beedb:colQueen' col.id %}" id="col_queen_action">{% if queen %}Replace queen{% else %}Introduce queen{% endif %}</a>
+            {% endif %}
+          </dd>
+        </div>
+      {% endif %}
+      <dt>Description</dt><dd>{{ col.descr }}</dd>
+      {% if lst_inspect %}
+        <div id="col_health">
+          <dt>Health at last inspection</dt>
+          <dd>{% with h=lst_inspect.scoredHealth %}{% if h is not None %}{{ h }}%{% else %}Not scored{% endif %}{% endwith %}
+            <a class="small ms-2" href="{% url 'beedb:colReport' col.id 3 %}{{usrInfo.getParams}}#health_chart">Health over the year</a>
+          </dd>
+        </div>
+        <dt>Last inspection comment</dt><dd>{{ lst_inspect.notes }}</dd>
+      {% endif %}
+    </dl>
+  </div>
+  {% if diary or treatments %}
+    <div id="col_diary" class="bd_content_block">
+      {% if diary %}
+        <h4>Reminders</h4>
+        <ul class="bd-rows mb-2">
+          {% for d in diary %}
+            <li>
+              <a class="bd-row-lead" href="{% url 'beedb:diaryDetail' d.id %}{{usrInfo.getParams}}">{{d.dueDt|date:"D d/m/Y"}}</a>
+              <span>{{ d.subject }}</span>
+              {% if d.dueDt < today %}<span class="badge text-bg-warning">Overdue</span>{% endif %}
+            </li>
+          {% endfor %}
+        </ul>
+      {% endif %}
+      {% if treatments %}
+        <h4>Treatments still in the colony</h4>
+        <ul class="bd-rows">
+          {% for t in treatments %}
+            <li>
+              <a class="bd-row-lead" href="{% url 'beedb:treatDetail' t.id %}{{usrInfo.getParams}}">{{t.treatmentType.name}}</a>
+              <span>Remove on: {{ t.removeDt|date:"D d/m/Y" }}</span>
+              {% if t.removeDt < today %}<span class="badge text-bg-warning">Overdue for removal</span>{% endif %}
+            </li>
+          {% endfor %}
+        </ul>
+      {% endif %}
+    </div>
+  {% endif %}
+
+  <div id="col_inspections" class="bd_content_block">
+    <h4>Inspections in the last year</h4>
+    <ul class="bd-rows">
+      {% for ins in pastInspections %}
+        <li>
+          <a class="bd-row-lead" href="{% url 'beedb:inspectDetail' ins.id %}{{usrInfo.getParams}}">{{ins.dt|date:"D d/m/Y"}}</a>
+          <span class="text-nowrap" title="Health score">{% with h=ins.scoredHealth %}{% if h is not None %}{{ h }}%{% endif %}{% endwith %}</span>
+          <span class="flex-grow-1">{{ ins.notes }}</span>
+          {% if ins.thumb %}
+            <a href="{% url 'beedb:inspectDetail' ins.id %}{{usrInfo.getParams}}">
+              <img class="col-thumb" width="60" height="60" src="{{ ins.thumb.thumbnailUrl }}" alt="{{ ins.thumb.title }}" title="{{ ins.thumb.title }}">
+            </a>
+          {% endif %}
+        </li>
+      {% endfor %}
+    </ul>
+  </div>
+
+  {% if honey.extractions %}
+  <div id="col_honey" class="bd_content_block">
+    <h4>Honey this season ({{ honey.label }})</h4>
+    {% if honey.weighed %}<p id="col_honey_total"><strong>{{ honey.kg }} kg</strong> weighed from this colony</p>{% endif %}
+    {% if honey.shared %}<p id="col_honey_shared">Also part of {{ honey.shared|length }} mixed extraction{{ honey.shared|length|pluralize }}</p>{% endif %}
+    <ul class="bd-rows">
+      {% for ex in honey.extractions %}
+        <li>
+          <a class="bd-row-lead" href="{% url 'beedb:exDetail' ex.id %}{{usrInfo.getParams}}">{{ ex.dt|date:"D d/m/Y" }}</a>
+          <span>{% if ex.isMixed %}Shared: {{ ex.kg }} kg from {{ ex.apiary.apiaryID }}, {{ ex.colonies|length }} colon{{ ex.colonies|length|pluralize:"y,ies" }}{% else %}{% for line in ex.lines.all %}{% if line.colony_id == col.id %}{{ line.kg }} kg{% endif %}{% endfor %}{% endif %}</span>
+          <span>{{ ex.honeyType }}</span>
+        </li>
+      {% endfor %}
+    </ul>
+  </div>
+  {% endif %}
+
+  {% if pastTreatments %}
+  <div id="col_treatments" class="bd_content_block">
+    <h4>Treatments in the last year</h4>
+    <ul class="bd-rows">
+      {% for tr in pastTreatments %}
+        <li>
+          <a class="bd-row-lead" href="{% url 'beedb:treatDetail' tr.id %}{{usrInfo.getParams}}">{{tr.insertDt|date:"D d/m/Y"}}</a>
+          <span>{{ tr.treatmentType.name }}</span>
+        </li>
+      {% endfor %}
+    </ul>
+  </div>
+  {% endif %}
+
+  {% if colPics %}
+    {% include "beedb/_photoGallery.html" with pics=colPics galleryId="col_pictures" %}
+    {% if colPicsCount > colPics|length %}
+      <p><a href="{% url 'beedb:colPhotos' col.id %}{{usrInfo.getParams}}">Show all photos ({{ colPicsCount }})</a></p>
+    {% endif %}
+  {% endif %}
+
+  <a href="{% url 'beedb:apDetail' col.apiary.id %}{{usrInfo.getParams}}" class="btn btn-outline-secondary" role="button">Return to Apiary</a>
 </div>
 {% endblock %}

@@ -5,9 +5,9 @@ Add Feedback
 {% endblock %}
 
 {% block web-body %}
-<div class="beedb_background">
+<div>
   <div id="fb-header"><h1 class="bd-page-title">Give feedback</h1></div>
-    <div id="fb_detail" class="content_block">
+    <div id="fb_detail">
       <div id="fb_det_table">
         <form action="{% url 'beedb:userfbAdd' %}" method="POST">
           {% csrf_token %}
@@ -17,7 +17,7 @@ Add Feedback
             {{ form.as_table }}
           </table>
         <input type="submit" value="Send feedback" class="btn btn-primary">
-        <span id="fb_cancel_button" class="cancel_button">
+        <span id="fb_cancel_button">
           <a href="{% url 'beedb:fbIndex' %}" class="btn btn-outline-secondary" role="button">Cancel</a>
         </span>
       </form>

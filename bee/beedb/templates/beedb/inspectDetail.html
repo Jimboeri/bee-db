@@ -1,56 +1,54 @@
 {% extends "beedb/webbase.html" %}
 
+{% comment %}A detail page in the one style (card 964): see style.css.{% endcomment %}
+
 {% block title %}
 Inspection Details
 {% endblock %}
 
 {% block web-body %}
-<div class="bee_background">
-
-  <div id="ins-header"><h1 class="bd-page-title">Inspection details</h1>
-    <div id="col_detail" class="content_block">
-      <div id="ins_det_table">
-        <table>
-          {% if usrInfo.isOwner %}
-            <div class="dropdown text-end">
-              <a class="btn btn-warning" href="{% url 'beedb:inspectMod' ins.id %}">Edit</a>
-              <button type="button" class="btn btn-warning dropdown-toggle" data-bs-toggle="dropdown">
-                Actions
-              </button>
-              <div class="dropdown-menu">
-                <a class="dropdown-item" href="{% url 'beedb:inspectPhotoAdd' ins.id %}">Add photo</a>
-                <a class="dropdown-item" href="{% url 'beedb:inspectDel' ins.id %}">Delete</a>
-              </div>
-            </div> 
-          {% else %}
-            <tr><th>Beekeeper: </th><th>{{ usrInfo.procBeek.username }}</th></tr>
-          {% endif %}
-          <tr><th>Apiary : </th><th><a href="{% url 'beedb:apDetail' ins.colony.apiary.id %}{{usrInfo.getParams}}">{{ ins.colony.apiary.apiaryID }}</a></th></tr>
-          <tr><th>Colony Name : </th><th><a href="{% url 'beedb:colDetail' ins.colony.id %}{{usrInfo.getParams}}">{{ ins.colony.colonyID }}</a></th></tr>
-          <tr><td>Date : </td><td class = "wrap_cell">{{ ins.dt }}</td></tr>
-          <tr><td>Bee numbers : </td><td>{{ ins.numChoiceDisplay }}</td></tr>
-          <tr><td>Eggs : </td><td>{{ ins.get_eggs_display }}</td></tr>
-          <tr><td>Varroa : </td><td>{{ ins.get_varroa_display }}</td></tr>
-          <tr><td>Weight : </td><td>{{ ins.weightChoiceDisplay }}</td></tr>
-          <tr><td>Disease : </td><td>{{ ins.get_disease_display }}</td></tr>
-          <tr><td>Temper : </td><td>{{ ins.get_temper_display }}</td></tr>
-          <tr><td>Brood frames : </td><td>{{ ins.broodFrames }}</td></tr>
-          <tr><td>Queen seen : </td><td>{{ ins.queen_seen|yesno:"Yes,No" }}</td></tr>
-          {% if trackQueens %}
-          <tr id="ins_marked_queen"><td>Marked queen seen : </td><td>{{ ins.markedQueenSeen|yesno:"Yes,No" }}</td></tr>
-          <tr id="ins_queen_cells"><td>Queen cells : </td><td>{{ ins.get_queenCells_display }}</td></tr>
-          {% endif %}
-          <tr><td>Colony health : </td><td>{% with h=ins.scoredHealth %}{% if h is not None %}{{ h }}%{% else %}Not scored{% endif %}{% endwith %}</td></tr>
-          <tr><td>Notes : </td><td>{{ ins.notes }}</td></tr>
-        </table>
+<div class="bd-detail-page">
+  <div id="ins-header" class="bd-detail-header">
+    <h1 class="bd-page-title">Inspection details</h1>
+    {% if usrInfo.isOwner %}
+      <div class="dropdown">
+        <a class="btn btn-warning" href="{% url 'beedb:inspectMod' ins.id %}">Edit</a>
+        <button type="button" class="btn btn-warning dropdown-toggle" data-bs-toggle="dropdown">
+          Actions
+        </button>
+        <div class="dropdown-menu dropdown-menu-end">
+          <a class="dropdown-item" href="{% url 'beedb:inspectPhotoAdd' ins.id %}">Add photo</a>
+          <a class="dropdown-item" href="{% url 'beedb:inspectDel' ins.id %}">Delete</a>
+        </div>
       </div>
-    </div>
-  </div> 
+    {% endif %}
+  </div>
 
-  <a href="{% url 'beedb:colDetail' ins.colony.id %}{{usrInfo.getParams}}" class="btn btn-outline-secondary" role="button">Colony</a>
+  <div id="col_detail" class="bd_content_block">
+    <dl class="bd-facts">
+      {% if not usrInfo.isOwner %}<dt>Beekeeper</dt><dd>{{ usrInfo.procBeek.username }}</dd>{% endif %}
+      <dt>Apiary</dt><dd><a href="{% url 'beedb:apDetail' ins.colony.apiary.id %}{{usrInfo.getParams}}">{{ ins.colony.apiary.apiaryID }}</a></dd>
+      <dt>Colony</dt><dd><a href="{% url 'beedb:colDetail' ins.colony.id %}{{usrInfo.getParams}}">{{ ins.colony.colonyID }}</a></dd>
+      <dt>Date</dt><dd>{{ ins.dt }}</dd>
+      <dt>Bee numbers</dt><dd>{{ ins.numChoiceDisplay }}</dd>
+      <dt>Eggs</dt><dd>{{ ins.get_eggs_display }}</dd>
+      <dt>Varroa</dt><dd>{{ ins.get_varroa_display }}</dd>
+      <dt>Weight</dt><dd>{{ ins.weightChoiceDisplay }}</dd>
+      <dt>Disease</dt><dd>{{ ins.get_disease_display }}</dd>
+      <dt>Temper</dt><dd>{{ ins.get_temper_display }}</dd>
+      <dt>Brood frames</dt><dd>{{ ins.broodFrames }}</dd>
+      <dt>Queen seen</dt><dd>{{ ins.queen_seen|yesno:"Yes,No" }}</dd>
+      {% if trackQueens %}
+        <div id="ins_marked_queen"><dt>Marked queen seen</dt><dd>{{ ins.markedQueenSeen|yesno:"Yes,No" }}</dd></div>
+        <div id="ins_queen_cells"><dt>Queen cells</dt><dd>{{ ins.get_queenCells_display }}</dd></div>
+      {% endif %}
+      <dt>Colony health</dt><dd>{% with h=ins.scoredHealth %}{% if h is not None %}{{ h }}%{% else %}Not scored{% endif %}{% endwith %}</dd>
+      <dt>Notes</dt><dd>{{ ins.notes }}</dd>
+    </dl>
+  </div>
 
   {% if insPics %}
-  <div id="ins_pictures">
+  <div id="ins_pictures" class="mb-3">
     {% for picture in insPics %}
       <div class="responsive">
         <div class="gallery">
@@ -67,5 +65,7 @@ Inspection Details
     <div class="clearfix"></div>
   </div>
   {% endif %}
+
+  <a href="{% url 'beedb:colDetail' ins.colony.id %}{{usrInfo.getParams}}" class="btn btn-outline-secondary" role="button">Colony</a>
 </div>
 {% endblock %}

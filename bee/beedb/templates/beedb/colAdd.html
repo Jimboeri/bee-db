@@ -5,9 +5,9 @@ Colony Add
 {% endblock %}
 
 {% block web-body %}
-<div class="beedb_background">
+<div>
   <div id="col-header"><h1 class="bd-page-title">New colony</h1></div>
-    <div id="ap_detail" class="content_block">
+    <div id="ap_detail">
       <div id="ap_det_table">
         <table>
           <tr><th>Apiary Name: </th><th>{{ ap.apiaryID }}</th></tr>
@@ -15,21 +15,21 @@ Colony Add
         </table>
       </div>
       <div>
-        <span id="add_type_1" class="">
+        <span id="add_type_1">
           {% if col_add_type == 0 or col_add_type == 1 %}
             <a href="{% url 'beedb:colAdd' ap.id 1 %}" class="btn btn btn-warning" role="button">Swarm</a>
           {% else %}
             <a href="{% url 'beedb:colAdd' ap.id 1 %}" class="btn btn btn-light" role="button">Swarm</a>
           {% endif %}
         </span> 
-        <span id="add_type_2" class="">
+        <span id="add_type_2">
           {% if col_add_type == 0 or col_add_type == 2 %}
             <a href="{% url 'beedb:colAdd' ap.id 2 %}" class="btn btn btn-warning" role="button">Purchase/gift</a>
           {% else %}
             <a href="{% url 'beedb:colAdd' ap.id 2 %}" class="btn btn btn-light" role="button">Purchase/gift</a>
           {% endif %}
         </span>
-        <span id="add_type_3" class="">
+        <span id="add_type_3">
           {% if col_add_type == 0 or col_add_type == 3 %}
             <a href="{% url 'beedb:colAdd' ap.id 3 %}" class="btn btn btn-warning" role="button">Initial setup</a>
           {% else %}
@@ -48,7 +48,7 @@ Colony Add
               {{ form.as_table }}
             </table>
             <input type="submit" value="Submit">
-            <span id="ap_cancel_button" class="cancel_button">
+            <span id="ap_cancel_button">
               <a href="{% url 'beedb:apDetail' ap.id %}" class="btn btn-outline-secondary" role="button">Cancel</a>
             </span>
           </form>

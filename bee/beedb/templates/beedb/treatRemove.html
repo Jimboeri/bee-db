@@ -10,7 +10,7 @@ Treatment removal
 {% endblock %}
 
 {% block web-body %}
-<div class="bd-form treatment-form">
+<div class="bd-form">
   <h1 class="bd-page-title">Remove {{ treat.treatmentType }}</h1>
   <p class="bd-page-subtitle">
     <a href="{% url 'beedb:apDetail' treat.colony.apiary.id %}">{{ treat.colony.apiary.apiaryID }}</a> &middot;

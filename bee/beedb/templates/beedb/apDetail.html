@@ -10,115 +10,110 @@
     crossorigin="anonymous"></script>
 {% endblock %}
 
+{% comment %}A detail page in the one style (card 964): see style.css.{% endcomment %}
+
 {% block title %}
 Apiary Details
 {% endblock %}
 
 {% block web-body %}
-<div id="ap-header"><h1 class="bd-page-title">Apiary information</h1>
+<div class="bd-detail-page">
+<div id="ap-header" class="bd-detail-header">
+  <h1 class="bd-page-title">Apiary information</h1>
+  {% if usrInfo.isOwner %}
+    <div class="dropdown">
+      <button type="button" class="btn btn-warning dropdown-toggle" data-bs-toggle="dropdown">
+        Actions
+      </button>
+      <div class="dropdown-menu dropdown-menu-end">
+        <a class="dropdown-item" href="{% url 'beedb:apMod' ap.id %}">Update apiary details</a>
+        {% if ap.isRetired %}
+          <form action="{% url 'beedb:apReinstate' ap.id %}" method="POST">
+            {% csrf_token %}
+            <button type="submit" class="dropdown-item">Reinstate apiary</button>
+          </form>
+        {% else %}
+          <a class="dropdown-item" href="{% url 'beedb:colAdd' ap.id  0 %}">Add colony</a>
+        {% endif %}
+        {% if not ap.isRetired %}
+          <a class="dropdown-item" href="{% url 'beedb:apDiaryAdd' ap.id %}">Add reminder</a>
+          <a class="dropdown-item" href="{% url 'beedb:exAdd' ap.id %}">Record honey extraction</a>
+        {% endif %}
+        <a class="dropdown-item" href="{% url 'beedb:apPhotoAdd' ap.id %}">Add photo</a>
+        {% if ap.canRetire %}{# only once it has no current colonies #}
+          <a class="dropdown-item" href="{% url 'beedb:apRetire' ap.id %}">Retire apiary</a>
+        {% endif %}
+      </div>
+    </div>
+  {% endif %}
 </div>
 <div id="ap_detail" class="bd_content_block">
-  <div id="ap_det_table">
-    <table>
-      {% if usrInfo.isOwner %}
-      <div class="dropdown text-end">
-        <button type="button" class="btn btn-warning dropdown-toggle" data-bs-toggle="dropdown">
-          Actions
-        </button>
-        <div class="dropdown-menu">
-          <a class="dropdown-item" href="{% url 'beedb:apMod' ap.id %}">Update apiary details</a>
-          {% if ap.isRetired %}
-            <form action="{% url 'beedb:apReinstate' ap.id %}" method="POST">
-              {% csrf_token %}
-              <button type="submit" class="dropdown-item">Reinstate apiary</button>
-            </form>
-          {% else %}
-            <a class="dropdown-item" href="{% url 'beedb:colAdd' ap.id  0 %}">Add colony</a>
-          {% endif %}
-          {% if not ap.isRetired %}
-            <a class="dropdown-item" href="{% url 'beedb:apDiaryAdd' ap.id %}">Add reminder</a>
-            <a class="dropdown-item" href="{% url 'beedb:exAdd' ap.id %}">Record honey extraction</a>
-          {% endif %}
-          <a class="dropdown-item" href="{% url 'beedb:apPhotoAdd' ap.id %}">Add photo</a>
-          {% if ap.canRetire %}{# only once it has no current colonies #}
-            <a class="dropdown-item" href="{% url 'beedb:apRetire' ap.id %}">Retire apiary</a>
-          {% endif %}
-        </div>
-      </div> 
-      {% else %}
-        <tr><th>Beekeeper: </th><th>{{ usrInfo.procBeek.username }}</th></tr>
-      {% endif %}
-      <tr><th>Apiary Name: </th><th>{{ ap.apiaryID }}
-        {% if ap.isRetired %}<span class="badge text-bg-secondary">Retired {{ ap.status_dt|date:"j M Y" }}</span>{% endif %}</th></tr>
-      <tr><td>Description: </td><td class = "wrap_cell">{{ ap.descr }}</td></tr>
-    </table>
-  </div>
+  <dl class="bd-facts" id="ap_det_table">
+    {% if not usrInfo.isOwner %}<dt>Beekeeper</dt><dd>{{ usrInfo.procBeek.username }}</dd>{% endif %}
+    <dt>Apiary</dt>
+    <dd><strong>{{ ap.apiaryID }}</strong>
+      {% if ap.isRetired %}<span class="badge text-bg-secondary">Retired {{ ap.status_dt|date:"j M Y" }}</span>{% endif %}</dd>
+    <dt>Description</dt><dd>{{ ap.descr }}</dd>
+  </dl>
 </div>
 
 <div id="ap_colonies" class="bd_content_block">
-  <H4>Colonies</H4>   
-    <table class="table">
-      {% for colony in liveCol %}
-        <tr>
-          <td> <a href="{% url 'beedb:colDetail' colony.colony.id %}{{usrInfo.getParams}}">{{colony.colony.colonyID}}</a> </td>
-          <td>{{colony.colony.descr}}</td>
-          <td>
-            {% for badge in colony.badges %}
-              <span class = "badge text-bg-warning">{{badge}}</span>
-            {% endfor %}
-          </td>
-          <td class="col-thumb-cell text-end">
-            {% if colony.thumb %}
-              <a href="{% url 'beedb:colDetail' colony.colony.id %}{{usrInfo.getParams}}">
-                <img class="col-thumb" width="60" height="60" style="width:60px;height:60px;max-width:none;object-fit:cover;" src="{{ colony.thumb.thumbnailUrl }}" alt="{{ colony.thumb.title }}" title="{{ colony.thumb.title }}">
-              </a>
-            {% endif %}
-          </td>
-        </tr>
-      {% endfor %}
-    </table>      
+  <h4>Colonies</h4>
+  <ul class="bd-rows">
+    {% for colony in liveCol %}
+      <li>
+        <a class="bd-row-lead" href="{% url 'beedb:colDetail' colony.colony.id %}{{usrInfo.getParams}}">{{colony.colony.colonyID}}</a>
+        <span class="flex-grow-1">{{colony.colony.descr}}
+          {% for badge in colony.badges %}
+            <span class="badge text-bg-warning">{{badge}}</span>
+          {% endfor %}
+        </span>
+        {% if colony.thumb %}
+          <a href="{% url 'beedb:colDetail' colony.colony.id %}{{usrInfo.getParams}}">
+            <img class="col-thumb" width="60" height="60" src="{{ colony.thumb.thumbnailUrl }}" alt="{{ colony.thumb.title }}" title="{{ colony.thumb.title }}">
+          </a>
+        {% endif %}
+      </li>
+    {% endfor %}
+  </ul>
 </div>
 
 {% if reminders %}
 <div id="ap_reminders" class="bd_content_block">
-  <H4>Reminders</H4>
-  <table class="table table-borderless">
+  <h4>Reminders</h4>
+  <ul class="bd-rows">
     {% for d in reminders %}
-      <tr class="d-flex">
-        <td><a href="{% url 'beedb:diaryDetail' d.id %}{{usrInfo.getParams}}">{{ d.dueDt|date:"D d/m/Y" }}</a></td>
-        <td>{% if d.colony %}{{ d.colony.colonyID }}{% else %}<em>Apiary</em>{% endif %}</td>
-        <td>{{ d.subject }}</td>
-        {% if d.dueDt < today %}
-          <td><span class="badge text-bg-warning">Overdue</span></td>
-        {% endif %}
-      </tr>
+      <li>
+        <a class="bd-row-lead" href="{% url 'beedb:diaryDetail' d.id %}{{usrInfo.getParams}}">{{ d.dueDt|date:"D d/m/Y" }}</a>
+        <span>{% if d.colony %}{{ d.colony.colonyID }}{% else %}<em>Apiary</em>{% endif %}</span>
+        <span>{{ d.subject }}</span>
+        {% if d.dueDt < today %}<span class="badge text-bg-warning">Overdue</span>{% endif %}
+      </li>
     {% endfor %}
-  </table>
+  </ul>
 </div>
 {% endif %}
 
 {% if honey.extractions or not ap.isRetired %}
 <div id="ap_honey" class="bd_content_block">
-  <H4>Honey this season ({{ honey.label }})</H4>
+  <h4>Honey this season ({{ honey.label }})</h4>
   {% if honey.extractions %}
     <p id="ap_honey_total"><strong>{{ honey.kg }} kg</strong> from {{ honey.extractions|length }} extraction{{ honey.extractions|length|pluralize }}</p>
-    <table class="table table-borderless">
+    <ul class="bd-rows">
       {% for ex in honey.extractions %}
-        <tr class="d-flex">
-          <td><a href="{% url 'beedb:exDetail' ex.id %}{{usrInfo.getParams}}">{{ ex.dt|date:"D d/m/Y" }}</a></td>
-          <td class="text-nowrap">{{ ex.kg }} kg</td>
-          <td>{{ ex.honeyType }}</td>
-          <td class="text-muted">{% for col in ex.colonies %}{{ col.colonyID }}{% if not forloop.last %}, {% endif %}{% endfor %}</td>
-        </tr>
+        <li>
+          <a class="bd-row-lead" href="{% url 'beedb:exDetail' ex.id %}{{usrInfo.getParams}}">{{ ex.dt|date:"D d/m/Y" }}</a>
+          <span class="text-nowrap">{{ ex.kg }} kg</span>
+          <span>{{ ex.honeyType }}</span>
+          <span class="text-muted">{% for col in ex.colonies %}{{ col.colonyID }}{% if not forloop.last %}, {% endif %}{% endfor %}</span>
+        </li>
       {% endfor %}
-    </table>
+    </ul>
   {% else %}
     <p class="text-muted">No honey extracted yet this season.{% if usrInfo.isOwner %} <a href="{% url 'beedb:exAdd' ap.id %}">Record an extraction</a>{% endif %}</p>
   {% endif %}
 </div>
 {% endif %}
-
-<a href="{% url 'beedb:index' %}{{usrInfo.getParams}}" class="btn btn-outline-secondary" role="button">Return to Apiaries</a>
 
 {% if apPics %}
   {% include "beedb/_photoGallery.html" with pics=apPics galleryId="ap_pictures" %}
@@ -128,8 +123,11 @@ Apiary Details
 {% endif %}
 
 {% if ap.latitude and ap.longitude %}
-  <div id="map"></div>
+  <div id="map" class="mb-3"></div>
 {% endif %}
+
+<a href="{% url 'beedb:index' %}{{usrInfo.getParams}}" class="btn btn-outline-secondary" role="button">Return to Apiaries</a>
+</div>
 
 
 {% if ap.latitude and ap.longitude %}
