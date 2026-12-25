@@ -14,7 +14,7 @@ Queen {{ queen.ref }}
 
 <div id="queen_detail" class="bd_content_block">
   <div class="text-end">
-    <a class="btn btn-info" href="{% url 'beedb:queenMod' queen.id %}">Change</a>
+    <a class="btn btn-warning" href="{% url 'beedb:queenMod' queen.id %}">Change</a>
   </div>
   <table>
     <tr><td>Status : </td><td><strong>{{ queen.get_status_display }}</strong> <span class="text-muted">since {{ queen.statusDt|date:"d M Y" }}</span></td></tr>
@@ -54,5 +54,5 @@ Queen {{ queen.ref }}
   {% endif %}
 </div>
 
-<a href="{% url 'beedb:queenList' %}" class="btn btn-warning" role="button">Back to queens</a>
+<a href="{% url 'beedb:queenList' %}" class="btn btn-outline-secondary" role="button">Back to queens</a>
 {% endblock %}

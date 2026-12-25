@@ -19,15 +19,15 @@ Retire Apiary
           <li><a href="{% url 'beedb:colDetail' col.id %}">{{ col.colonyID }}</a></li>
         {% endfor %}
       </ul>
-      <a href="{% url 'beedb:apDetail' ap.id %}" class="btn btn-warning" role="button">Back</a>
+      <a href="{% url 'beedb:apDetail' ap.id %}" class="btn btn-outline-secondary" role="button">Back</a>
     {% else %}
       <p>A retired apiary is hidden from your apiary list and map. Its history
         (colonies, inspections, photos and reports) is kept, and you can
         reinstate it at any time from its page.</p>
       <form action="{% url 'beedb:apRetire' ap.id %}" method="POST">
         {% csrf_token %}
-        <button type="submit" class="btn btn-warning">Retire apiary</button>
-        <a href="{% url 'beedb:apDetail' ap.id %}" class="btn btn-link btn-outline-warning" role="button">Cancel</a>
+        <button type="submit" class="btn btn-primary">Retire apiary</button>
+        <a href="{% url 'beedb:apDetail' ap.id %}" class="btn btn-outline-secondary" role="button">Cancel</a>
       </form>
     {% endif %}
   </div>

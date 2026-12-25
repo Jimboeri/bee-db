@@ -36,8 +36,8 @@ Colony Combine Confirmation
         <p id="combine_queen_moves">Queen <a href="{% url 'beedb:queenDetail' queen2.id %}">{{ queen2 }}</a> moves to {{ col1.colonyID }}.</p>
       {% endif %}
       <div class="btn-group">
-        <button type="submit" class="btn btn-success">Yes, combine</button>
-        <a class="btn btn-warning" href="{% url 'beedb:colDetail' col1.id %}">Cancel</a>
+        <button type="submit" class="btn btn-primary">Yes, combine</button>
+        <a class="btn btn-outline-secondary" href="{% url 'beedb:colDetail' col1.id %}">Cancel</a>
       </div>
     </form>
   </div>

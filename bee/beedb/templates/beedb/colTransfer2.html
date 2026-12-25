@@ -18,7 +18,7 @@ Colony Sell / transfer / gift
         </table>
         Confirm transfer to:
         <p>
-          <a href="{% url 'beedb:colTransfer3' col.id newbeek.id %}" class="btn btn-info" role="button" >
+          <a href="{% url 'beedb:colTransfer3' col.id newbeek.id %}" class="btn btn-warning" role="button" >
             {{ newbeek.name }}
           </a>
         </p>
@@ -26,6 +26,6 @@ Colony Sell / transfer / gift
     </div>
   </div>
 
-  <a href="{% url 'beedb:colDetail' col.id %}" class="btn btn-info" role="button">Cancel</a>
+  <a href="{% url 'beedb:colDetail' col.id %}" class="btn btn-outline-secondary" role="button">Cancel</a>
 </div>
 {% endblock %}
