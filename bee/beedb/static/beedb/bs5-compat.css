@@ -43,24 +43,6 @@ legend {
   float: none;
 }
 
-/* Cancel buttons ("btn btn-link btn-outline-warning", 32 of them): a
-   blue link in a yellow outline, as with Bootstrap 4, where btn-link no
-   longer hides the outline. */
-.btn-link.btn-outline-warning {
-  --bs-btn-color: #007bff;
-  --bs-btn-border-color: #ffc107;
-  --bs-btn-hover-color: #212529;
-  --bs-btn-hover-bg: #ffc107;
-  --bs-btn-hover-border-color: #ffc107;
-  --bs-btn-active-color: #212529;
-  --bs-btn-active-bg: #ffc107;
-  --bs-btn-active-border-color: #ffc107;
-  --bs-btn-focus-shadow-rgb: 255, 193, 7;
-}
-.btn-link.btn-outline-warning:hover {
-  text-decoration: none;
-}
-
 /* Bootstrap 4's spacing: 15px either side of the page (Bootstrap 5 uses
    12px). Rows use Bootstrap 5's own gutters, so g-* classes work (card 958). */
 .container,
@@ -70,7 +52,8 @@ legend {
 
 /* Bootstrap 4's colours for primary, success and info. Bootstrap 5's
    info is a pale cyan that is hard to read on the cream background.
-   Warning, danger and secondary did not change.
+   Warning, danger and secondary did not change. Buttons use only
+   primary, warning, secondary and danger (card 960).
    Links are dark brown, the menu highlight's colour (card 955): about
    6.4:1 on the cream background, where the old amber was 1.6:1. */
 :root {
@@ -119,76 +102,6 @@ body .alert a {
   --bs-btn-disabled-border-color: #007bff;
   --bs-btn-focus-shadow-rgb: 38, 143, 255;
 }
-.btn-outline-primary {
-  --bs-btn-color: #007bff;
-  --bs-btn-border-color: #007bff;
-  --bs-btn-hover-color: #fff;
-  --bs-btn-hover-bg: #007bff;
-  --bs-btn-hover-border-color: #007bff;
-  --bs-btn-active-color: #fff;
-  --bs-btn-active-bg: #007bff;
-  --bs-btn-active-border-color: #007bff;
-  --bs-btn-disabled-color: #007bff;
-  --bs-btn-disabled-border-color: #007bff;
-  --bs-btn-focus-shadow-rgb: 0, 123, 255;
-}
-.btn-success {
-  --bs-btn-color: #fff;
-  --bs-btn-bg: #28a745;
-  --bs-btn-border-color: #28a745;
-  --bs-btn-hover-color: #fff;
-  --bs-btn-hover-bg: #218838;
-  --bs-btn-hover-border-color: #1e7e34;
-  --bs-btn-active-color: #fff;
-  --bs-btn-active-bg: #1e7e34;
-  --bs-btn-active-border-color: #1c7430;
-  --bs-btn-disabled-color: #fff;
-  --bs-btn-disabled-bg: #28a745;
-  --bs-btn-disabled-border-color: #28a745;
-  --bs-btn-focus-shadow-rgb: 72, 180, 97;
-}
-.btn-outline-success {
-  --bs-btn-color: #28a745;
-  --bs-btn-border-color: #28a745;
-  --bs-btn-hover-color: #fff;
-  --bs-btn-hover-bg: #28a745;
-  --bs-btn-hover-border-color: #28a745;
-  --bs-btn-active-color: #fff;
-  --bs-btn-active-bg: #28a745;
-  --bs-btn-active-border-color: #28a745;
-  --bs-btn-disabled-color: #28a745;
-  --bs-btn-disabled-border-color: #28a745;
-  --bs-btn-focus-shadow-rgb: 40, 167, 69;
-}
-.btn-info {
-  --bs-btn-color: #fff;
-  --bs-btn-bg: #17a2b8;
-  --bs-btn-border-color: #17a2b8;
-  --bs-btn-hover-color: #fff;
-  --bs-btn-hover-bg: #138496;
-  --bs-btn-hover-border-color: #117a8b;
-  --bs-btn-active-color: #fff;
-  --bs-btn-active-bg: #117a8b;
-  --bs-btn-active-border-color: #10707f;
-  --bs-btn-disabled-color: #fff;
-  --bs-btn-disabled-bg: #17a2b8;
-  --bs-btn-disabled-border-color: #17a2b8;
-  --bs-btn-focus-shadow-rgb: 58, 176, 195;
-}
-.btn-outline-info {
-  --bs-btn-color: #17a2b8;
-  --bs-btn-border-color: #17a2b8;
-  --bs-btn-hover-color: #fff;
-  --bs-btn-hover-bg: #17a2b8;
-  --bs-btn-hover-border-color: #17a2b8;
-  --bs-btn-active-color: #fff;
-  --bs-btn-active-bg: #17a2b8;
-  --bs-btn-active-border-color: #17a2b8;
-  --bs-btn-disabled-color: #17a2b8;
-  --bs-btn-disabled-border-color: #17a2b8;
-  --bs-btn-focus-shadow-rgb: 23, 162, 184;
-}
-
 /* Menu bar: Bootstrap 4's grey, and the page you are on keeps the
    brown highlight from style.css (Bootstrap 5 marks the link, not the
    list item, and clears its background). */

@@ -16,7 +16,7 @@ Colony Details
             {% if usrInfo.isOwner %}
               <div class="btn-group">
                 {% if col.status == "C" %}{# only current colonies are inspected #}
-                  <a class="btn btn-info" href="{% url 'beedb:inspectAdd' col.id %}">Inspect</a>
+                  <a class="btn btn-warning" href="{% url 'beedb:inspectAdd' col.id %}">Inspect</a>
                 {% endif %}
                 <button type="button" class="btn btn-warning dropdown-toggle" data-bs-toggle="dropdown">
                   Other actions
@@ -79,7 +79,7 @@ Colony Details
                 {% endif %}
                 {% if not col.queenRight %}<span class="badge text-bg-warning" id="col_not_queenright">Not queen-right</span>{% endif %}
                 {% if col.status == "C" %}
-                  <a class="btn btn-sm btn-outline-info ms-2" href="{% url 'beedb:colQueen' col.id %}" id="col_queen_action">{% if queen %}Replace queen{% else %}Introduce queen{% endif %}</a>
+                  <a class="btn btn-sm btn-warning ms-2" href="{% url 'beedb:colQueen' col.id %}" id="col_queen_action">{% if queen %}Replace queen{% else %}Introduce queen{% endif %}</a>
                 {% endif %}
               </td>
             </tr>
@@ -173,7 +173,7 @@ Colony Details
     </div>
     {% endif %}
 
-    <a href="{% url 'beedb:apDetail' col.apiary.id %}{{usrInfo.getParams}}" class="btn btn-warning" role="button">Return to Apiary</a>
+    <a href="{% url 'beedb:apDetail' col.apiary.id %}{{usrInfo.getParams}}" class="btn btn-outline-secondary" role="button">Return to Apiary</a>
 
     {% if pastTreatments %}
     <div id="col_treatments" class="bd_content_block">

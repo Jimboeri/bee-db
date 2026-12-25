@@ -12,7 +12,7 @@ Honey extraction
     {% if usrInfo.isOwner %}
       <div class="text-end">
         <div class="btn-group">
-          <a class="btn btn-info" href="{% url 'beedb:exMod' ex.id %}">Change</a>
+          <a class="btn btn-warning" href="{% url 'beedb:exMod' ex.id %}">Change</a>
           <a class="btn btn-outline-danger" href="{% url 'beedb:exDel' ex.id %}">Delete</a>
         </div>
       </div>
@@ -37,5 +37,5 @@ Honey extraction
   </table>
 </div>
 
-<a href="{% url 'beedb:apDetail' ex.apiary.id %}{{usrInfo.getParams}}" class="btn btn-warning" role="button">Back to apiary</a>
+<a href="{% url 'beedb:apDetail' ex.apiary.id %}{{usrInfo.getParams}}" class="btn btn-outline-secondary" role="button">Back to apiary</a>
 {% endblock %}

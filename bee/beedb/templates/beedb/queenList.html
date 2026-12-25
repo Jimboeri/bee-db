@@ -15,7 +15,7 @@ Queens
     <h1 class="bd-page-title">Queens</h1>
     <p class="bd-page-subtitle">{% with n=queens|length %}{% if showAll %}{{ n }} queen{{ n|pluralize }}, including past ones{% else %}{{ n }} current queen{{ n|pluralize }}{% endif %}{% endwith %}</p>
   </div>
-  <a class="btn btn-info" href="{% url 'beedb:queenAdd' %}" id="queen_add">Add a queen</a>
+  <a class="btn btn-warning" href="{% url 'beedb:queenAdd' %}" id="queen_add">Add a queen</a>
 </div>
 
 <ul class="nav nav-pills mb-2">

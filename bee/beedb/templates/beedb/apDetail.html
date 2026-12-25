@@ -118,7 +118,7 @@ Apiary Details
 </div>
 {% endif %}
 
-<a href="{% url 'beedb:index' %}{{usrInfo.getParams}}" class="btn btn-warning" role="button">Return to Apiaries</a>
+<a href="{% url 'beedb:index' %}{{usrInfo.getParams}}" class="btn btn-outline-secondary" role="button">Return to Apiaries</a>
 
 {% if apPics %}
   {% include "beedb/_photoGallery.html" with pics=apPics galleryId="ap_pictures" %}

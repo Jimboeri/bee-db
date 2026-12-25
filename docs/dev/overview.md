@@ -50,6 +50,22 @@ about (the apiary, the colony, a date), rather than putting that in the
 title. Sections of the page take `<h4>`. The styles are in `style.css`, and
 `test_page_titles` checks that every page has exactly one title.
 
+## Buttons
+
+Every button takes its colour from what it does (card 960):
+
+| What it does | Class | Examples |
+|---|---|---|
+| The main action on the page | `btn btn-primary` | Save, Submit, Add apiary, Yes, combine, Done |
+| Any other action | `btn btn-warning` | Edit, Update, Inspect, the Actions menus |
+| Go back or cancel | `btn btn-outline-secondary` | Cancel, Back, Back to reports, Colony |
+| Delete or remove | `btn btn-outline-danger` | Delete, Remove treatment |
+| Confirm a deletion | `btn btn-danger` | Confirm deletion |
+
+Don't use `btn-info`, `btn-success`, a `btn-link` inside an outline, or
+`btn-outline-warning`: amber text on the cream background is unreadable
+(about 1.5:1). `test_buttons` checks the rule.
+
 ## Report pages
 
 The apiary and colony reports set the layout for every report (card 958):

@@ -14,7 +14,7 @@ Reminder entry Details
           {% if usrInfo.isOwner %}
           <div class="text-end">
             <div class="btn-group">
-              <a class="btn btn-info" href="{% url 'beedb:diaryMod' diary.id %}">Update</a>
+              <a class="btn btn-warning" href="{% url 'beedb:diaryMod' diary.id %}">Update</a>
               <a class="btn btn-warning" href="{% url 'beedb:colDiaryComplete' diary.id %}">Mark completed</a>
             </div>
           </div>
@@ -37,9 +37,9 @@ Reminder entry Details
     </div>
   </div>
   {% if diary.colony %}
-    <a href="{% url 'beedb:colDetail' diary.colony.id %}{{usrInfo.getParams}}" class="btn btn-info" role="button">Colony</a>
+    <a href="{% url 'beedb:colDetail' diary.colony.id %}{{usrInfo.getParams}}" class="btn btn-outline-secondary" role="button">Colony</a>
   {% elif diary.apiary %}
-    <a href="{% url 'beedb:apDetail' diary.apiary.id %}{{usrInfo.getParams}}" class="btn btn-info" role="button">Apiary</a>
+    <a href="{% url 'beedb:apDetail' diary.apiary.id %}{{usrInfo.getParams}}" class="btn btn-outline-secondary" role="button">Apiary</a>
   {% endif %}
 </div>
 {% endblock %}

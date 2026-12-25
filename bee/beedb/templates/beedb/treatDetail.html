@@ -15,7 +15,7 @@ Treatment Details
       {% if usrInfo.isOwner %}
         <div class="text-end">
             <div class="btn-group">
-            <a class="btn btn-info" href="{% url 'beedb:treatMod' treat.id %}">Update</a>
+            <a class="btn btn-warning" href="{% url 'beedb:treatMod' treat.id %}">Update</a>
             {% if treat.completed is not True %}
               {% if treat.treatmentType.requireRemoval %}
                 <a class="btn btn-warning" href="{% url 'beedb:treatComplete' treat.id %}">Mark treatment removed</a>
@@ -41,6 +41,6 @@ Treatment Details
     </table>
   </div>
 </div>
-<a href="{% url 'beedb:colDetail' treat.colony.id %}{{usrInfo.getParams}}" class="btn btn-info" role="button">Back</a>
+<a href="{% url 'beedb:colDetail' treat.colony.id %}{{usrInfo.getParams}}" class="btn btn-outline-secondary" role="button">Back</a>
 
 {% endblock %}

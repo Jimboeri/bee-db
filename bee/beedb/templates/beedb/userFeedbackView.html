@@ -37,11 +37,11 @@ Add Feedback
     </div>
       {% if user.is_staff or user.is_superuser %}
         <span id="fb_update_button" class="">
-          <a href="{% url 'beedb:adminfbMod' fb.id %}" class="btn btn-link btn-warning" role="button">Update</a>
+          <a href="{% url 'beedb:adminfbMod' fb.id %}" class="btn btn-warning" role="button">Update</a>
         </span>
       {% endif %}
       <span id="fb_cancel_button" class="cancel_button">
-        <a href="{% url 'beedb:fbIndex' %}" class="btn btn-link btn-outline-warning" role="button">Back</a>
+        <a href="{% url 'beedb:fbIndex' %}" class="btn btn-outline-secondary" role="button">Back</a>
       </span>
   </div>
  

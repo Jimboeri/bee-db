@@ -16,7 +16,7 @@ Delete honey extraction
       <tr><td>Colonies : </td><td>{% for col in ex.colonies %}{{ col.colonyID }}{% if not forloop.last %}, {% endif %}{% endfor %}</td></tr>
     </table>
     <input type="submit" value="Confirm deletion" class="btn btn-danger mt-2">
-    <a href="{% url 'beedb:exDetail' ex.id %}" class="btn btn-link btn-outline-warning mt-2" role="button">Cancel</a>
+    <a href="{% url 'beedb:exDetail' ex.id %}" class="btn btn-outline-secondary mt-2" role="button">Cancel</a>
   </form>
 </div>
 {% endblock %}

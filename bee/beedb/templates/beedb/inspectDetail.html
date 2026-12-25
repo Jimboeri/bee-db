@@ -13,7 +13,7 @@ Inspection Details
         <table>
           {% if usrInfo.isOwner %}
             <div class="dropdown text-end">
-              <a class="btn btn-info" href="{% url 'beedb:inspectMod' ins.id %}">Edit</a>
+              <a class="btn btn-warning" href="{% url 'beedb:inspectMod' ins.id %}">Edit</a>
               <button type="button" class="btn btn-warning dropdown-toggle" data-bs-toggle="dropdown">
                 Actions
               </button>
@@ -47,7 +47,7 @@ Inspection Details
     </div>
   </div> 
 
-  <a href="{% url 'beedb:colDetail' ins.colony.id %}{{usrInfo.getParams}}" class="btn btn-info" role="button">Colony</a>
+  <a href="{% url 'beedb:colDetail' ins.colony.id %}{{usrInfo.getParams}}" class="btn btn-outline-secondary" role="button">Colony</a>
 
   {% if insPics %}
   <div id="ins_pictures">
