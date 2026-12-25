@@ -22,10 +22,10 @@ Reminder entry Details
             <tr><th>Beekeeper: </th><th>{{ usrInfo.procBeek.username }}</th></tr>
           {% endif %}
           {% if diary.apiary %}
-            <tr><th>Apiary : </th><th><a href="{% url 'beedb:apDetail' diary.apiary.id %}{{usrInfo.getParams}}" class="text-info">{{ diary.apiary.apiaryID }}</a></th></tr>
+            <tr><th>Apiary : </th><th><a href="{% url 'beedb:apDetail' diary.apiary.id %}{{usrInfo.getParams}}">{{ diary.apiary.apiaryID }}</a></th></tr>
           {% endif %}
           {% if diary.colony %}
-            <tr><th>Colony : </th><th><a href="{% url 'beedb:colDetail' diary.colony.id %}{{usrInfo.getParams}}" class="text-info">{{ diary.colony.colonyID }}</a></th></tr>
+            <tr><th>Colony : </th><th><a href="{% url 'beedb:colDetail' diary.colony.id %}{{usrInfo.getParams}}">{{ diary.colony.colonyID }}</a></th></tr>
           {% endif %}
           <tr><td>Subject : </td><td class = "wrap_cell">{{ diary.subject }}</td></tr>
           <tr><td>Description : </td><td class = "wrap_cell">{{ diary.details }}</td></tr>

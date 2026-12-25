@@ -18,7 +18,7 @@ Queen {{ queen.ref }}
   </div>
   <table>
     <tr><td>Status : </td><td><strong>{{ queen.get_status_display }}</strong> <span class="text-muted">since {{ queen.statusDt|date:"d M Y" }}</span></td></tr>
-    <tr><td>Colony : </td><td>{% if queen.colony %}<a href="{% url 'beedb:colDetail' queen.colony.id %}" class="text-info">{{ queen.colony.colonyID }}</a> <span class="text-muted">({{ queen.colony.apiary.apiaryID }}{% if queen.introducedDt %}, introduced {{ queen.introducedDt|date:"d M Y" }}{% endif %})</span>{% else %}<span class="text-muted">None</span>{% endif %}</td></tr>
+    <tr><td>Colony : </td><td>{% if queen.colony %}<a href="{% url 'beedb:colDetail' queen.colony.id %}">{{ queen.colony.colonyID }}</a> <span class="text-muted">({{ queen.colony.apiary.apiaryID }}{% if queen.introducedDt %}, introduced {{ queen.introducedDt|date:"d M Y" }}{% endif %})</span>{% else %}<span class="text-muted">None</span>{% endif %}</td></tr>
     <tr><td>Emerged : </td><td>{% if queen.emergedDt %}{{ queen.emergedDt|date:"d M Y" }}{% else %}{{ queen.year }}{% endif %} <span class="text-muted">({{ queen.ageYears }} year{{ queen.ageYears|pluralize }} old)</span></td></tr>
     <tr><td>Marking colour : </td><td>{% with q=queen %}{% include "beedb/_queenColour.html" %}{% endwith %}</td></tr>
     <tr><td>Wing clipped : </td><td>{{ queen.clipped|yesno:"Yes,No" }}</td></tr>
@@ -39,7 +39,7 @@ Queen {{ queen.ref }}
       <tbody>
       {% for r in reigns %}
         <tr>
-          <td><a href="{% url 'beedb:colDetail' r.colony.id %}" class="text-info">{{ r.colony.colonyID }}</a> <span class="text-muted">({{ r.colony.apiary.apiaryID }})</span></td>
+          <td><a href="{% url 'beedb:colDetail' r.colony.id %}">{{ r.colony.colonyID }}</a> <span class="text-muted">({{ r.colony.apiary.apiaryID }})</span></td>
           <td>{{ r.start|date:"d M Y" }}</td>
           <td>{% if r.end %}{{ r.end|date:"d M Y" }}{% else %}Now{% endif %}</td>
           <td>{{ r.inspections }}</td>

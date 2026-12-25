@@ -19,7 +19,7 @@ Honey extraction
     {% else %}
       <tr><th>Beekeeper: </th><th>{{ usrInfo.procBeek.username }}</th></tr>
     {% endif %}
-    <tr><th>Apiary : </th><th><a href="{% url 'beedb:apDetail' ex.apiary.id %}{{usrInfo.getParams}}" class="text-info">{{ ex.apiary.apiaryID }}</a></th></tr>
+    <tr><th>Apiary : </th><th><a href="{% url 'beedb:apDetail' ex.apiary.id %}{{usrInfo.getParams}}">{{ ex.apiary.apiaryID }}</a></th></tr>
     <tr><td>Date extracted : </td><td>{{ ex.dt|date:"D d M Y" }}</td></tr>
     {% if ex.honeyType %}<tr><td>Honey type : </td><td class="wrap_cell">{{ ex.honeyType }}</td></tr>{% endif %}
     <tr><td>Total honey : </td><td id="ex_total"><strong>{{ ex.kg }} kg</strong>{% if ex.isMixed %} <span class="text-muted">(colonies mixed, weighed together)</span>{% endif %}</td></tr>
